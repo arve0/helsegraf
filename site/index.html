@@ -45,7 +45,7 @@
     </select>
   </label>
   <label class="ctl check" title="HRV under baseline, hvilepuls ≥ 5 over normalen, søvnscore under 60. To tegn samtidig gir en dårlig dag."><input type="checkbox" id="use-signs"> Varseltegn</label>
-  <label class="ctl check" title="Marker også perioder som er klart bedre enn normalt (snitt ≥ 2 × terskel og ingen varseltegn)"><input type="checkbox" id="show-good"> Vis spesielt gode</label>
+  <label class="ctl check" title="Marker også gode perioder: snitt ≥ +terskel over normalen og ingen varseltegn"><input type="checkbox" id="show-good"> Vis gode perioder</label>
   <details class="ctl metrics-pick">
     <summary>Metrikker i score</summary>
     <div id="score-metrics"></div>
@@ -90,7 +90,7 @@
 
   <section class="panel">
     <h2>Perioder <span class="muted" id="period-count"></span></h2>
-    <p class="muted small">Normalt er bra. Dårlige perioder er dager der helsescoren (<span id="period-smooth">7-dagers snitt</span>) faller under −terskel, eller der to varseltegn slår ut samtidig. Klikk for å zoome inn.</p>
+    <p class="muted small">Normalt er bra. Dårlige perioder er dager der helsescoren (<span id="period-smooth">7-dagers snitt</span>) faller under −terskel, eller der to varseltegn slår ut samtidig. Gode perioder er dager der snittet ligger over +terskel uten varseltegn. Klikk for å zoome inn.</p>
     <div id="periods" class="periods"></div>
   </section>
 
@@ -104,7 +104,7 @@
       <select name="category" aria-label="Kategori">
         <option value="trening">Trening</option><option value="jobb">Jobb</option>
         <option value="liv">Liv</option><option value="sykdom">Sykdom</option>
-        <option value="reise">Reise</option><option value="annet">Annet</option>
+        <option value="reise">Reise</option><option value="ferie">Ferie</option><option value="familie">Familie</option><option value="annet">Annet</option>
       </select>
       <input type="text" name="label" placeholder="Beskrivelse" required maxlength="200">
       <button type="submit" id="event-submit">Legg til</button>

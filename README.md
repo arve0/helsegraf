@@ -74,7 +74,7 @@ start,slutt,kategori,beskrivelse
 2026-10-04,,trening,Oslo maraton
 ```
 
-Kategorier: `trening`, `jobb`, `liv`, `sykdom`, `reise`, `annet`. Tom `slutt` betyr én dag. Kommentarlinjer øverst (`#`) beholdes når siden skriver til fila. Etter manuelle endringer viser `serve` dem med en gang. For den publiserte siden må du kjøre `uv run garmin-graf build` eller pushe.
+Kategorier: `trening`, `jobb`, `liv`, `sykdom`, `reise`, `ferie`, `familie`, `annet`. Tom `slutt` betyr én dag. Kommentarlinjer øverst (`#`) beholdes når siden skriver til fila. Etter manuelle endringer viser `serve` dem med en gang. For den publiserte siden må du kjøre `uv run garmin-graf build` eller pushe.
 
 **På den publiserte siden** (GitHub Pages) finnes det ingen server som kan skrive fila. Da lagres nye hendelser bare i nettleseren (localStorage) og merkes med kilde «nettleser». Bruk «Kopier nettleserhendelser som CSV» og lim inn i `events.csv`. Åpner du siden lokalt via `serve` senere, får du en knapp for å flytte dem rett inn i `events.csv`.
 
@@ -85,7 +85,7 @@ Treningsøkter fra klokka hentes automatisk og vises som treningsbelastning per 
 - **Hendelser** øverst, fargekodet etter kategori. Hver hendelse vises også som et svakt farget bånd med tydelige kanter gjennom alle grafene, så du kan se helsedataene før, under og etter.
 - **Helsescore** er et samlet mål på hvordan dagen var sammenlignet med din egen normal (0 = normal, positivt = bedre). De stiplede linjene viser terskelen.
 - **HRV, søvnscore, søvntid, hvilepuls, stress, Body Battery og treningsbelastning** vises som små grafer med samme tidsakse. Prikkene er dagsverdier og linjen er et sentrert glidende snitt (standard 7 dager, velges med «Snittvindu»). Det grå båndet i HRV-grafen er Garmins egen baseline.
-- **Røde bånd** markerer dårlige perioder og går gjennom alle grafene. Normalt regnes som bra, så bare avvik nedover markeres. **Grønne bånd** for spesielt gode perioder kan slås på.
+- **Røde bånd** markerer dårlige perioder og går gjennom alle grafene. **Grønne bånd** markerer gode perioder, der snittet ligger minst én terskel over normalen og ingen varseltegn er aktive. De kan slås av med «Vis gode perioder».
 - Hold musepekeren over en graf for å se alle verdier og aktiviteter for den dagen.
 - **Klikk og dra** over en graf for å markere en periode og zoome inn på den. **Dobbeltklikk**, **Esc** eller **← Tilbake** går tilbake til forrige utsnitt. Knappene for 3 mnd–Alt nullstiller.
 
@@ -99,12 +99,12 @@ Innstillinger øverst:
 | Snittvindu | Antall dager i det glidende snittet for linjene og periodene (1–30, 1 = av). Kortere vindu gir flere og kortere perioder, lengre vindu viser de store trendene. |
 | Referanse | Hvordan normalen regnes. *Siste 180 dager, uten dårlige dager* (standard) følger sesong og form over tid. *Hele datasettet, uten dårlige dager* gir én fast normal. I begge holdes dårlige dager utenfor, så en lang dårlig periode ikke blir «normal». |
 | Varseltegn | Slår av/på de tre varseltegnene (HRV under baseline, hvilepuls ≥ 5 over normalen, søvnscore under 60). To tegn samtidig gir en dårlig dag, uansett score. |
-| Vis spesielt gode | Markerer også perioder med snitt ≥ 2 × terskel og ingen varseltegn. |
+| Vis gode perioder | Markerer gode perioder (på som standard): de starter ved snitt ≥ +terskel uten varseltegn og varer til snittet er under +terskel/2. |
 | Metrikker i score | Velg hvilke metrikker som teller i helsescoren |
 
 Under grafene finner du:
 
-- **Perioder**: kort for hver dårlig (eller spesielt god) periode med hva som utløste den (lav score og/eller varseltegn), hvor mange dager hvert varseltegn var aktivt, de tre metrikkene som avvek mest, treningsbelastning sammenlignet med normalen og hendelser i eller rett før perioden. Klikk for å zoome inn.
+- **Perioder**: kort for hver dårlig eller god periode med hva som utløste den (lav score og/eller varseltegn), hvor mange dager hvert varseltegn var aktivt, de tre metrikkene som avvek mest, treningsbelastning sammenlignet med normalen og hendelser i eller rett før perioden. Klikk for å zoome inn.
 - **Hendelser**: tabell med gjennomsnittlig helsescore 2 uker før, under og 2 uker etter hver hendelse. Her ser du for eksempel om en jobbinnspurt faktisk slo ut, og hvor lang tid du brukte på å hente deg inn.
 
 ### Korrelere to metrikker
@@ -229,7 +229,7 @@ Alt regnes ut i nettleseren (`analyse()` i `site/app.js`), så du kan justere in
    - HRV-snitt under Garmins nedre baseline-grense
    - hvilepuls-snitt ≥ normal + 5 slag/min
    - søvnscore under 60 minst 2 av 3 netter
-6. **Dårlige perioder med hysterese:** starter når snittet er ≤ −terskel *eller* minst 2 varseltegn er aktive, og varer til snittet er over −terskel/2 *og* færre enn 2 tegn er aktive. Opphold på inntil 3 dager slås sammen, og perioder kortere enn minimumslengden forkastes.
+6. **Dårlige perioder med hysterese:** starter når snittet er ≤ −terskel *eller* minst 2 varseltegn er aktive, og varer til snittet er over −terskel/2 *og* færre enn 2 tegn er aktive. Opphold på inntil 3 dager slås sammen, og perioder kortere enn minimumslengden forkastes. **Gode perioder** er speilbildet: de starter ved snitt ≥ +terskel uten varseltegn og varer til snittet er under +terskel/2 eller et varseltegn slår ut.
 7. **Kobling mot hendelser:** for hver periode vises hendelser som overlapper eller starter inntil 14 dager før, og treningsbelastning sammenlignet med snittet. For hver hendelse vises snittscoren før, under og etter.
 
 Valgene er testet på egne data. Med terskel 1,0 blir 18 % av dagene markert dårlige, mot 27 % med den første metoden (symmetrisk ±0,5 rundt medianen). I en simulert dårlig periode på 120 dager holder den nye metoden perioden markert hele veien (100/100/80 % i hver tredjedel) uten falske gode dager etterpå. En glidende 90-dagers normal mistet perioden gradvis (88/63/18 %) og fant 48 «gode» dager rett etter.

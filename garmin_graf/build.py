@@ -269,7 +269,7 @@ def build_events(path: Path = EVENTS_CSV) -> list[dict[str, Any]]:
 
 
 CSV_FIELDS = ("start", "slutt", "kategori", "beskrivelse")
-CATEGORIES = ("trening", "jobb", "liv", "sykdom", "reise", "annet")
+CATEGORIES = ("trening", "jobb", "liv", "sykdom", "reise", "ferie", "familie", "annet")
 
 
 def write_events_csv(events: list[dict[str, Any]], path: Path = EVENTS_CSV) -> None:

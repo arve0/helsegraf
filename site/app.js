@@ -11,7 +11,7 @@ const METRICS = [
   { key: "load", label: "Treningsbelastning", unit: "", dir: 0, score: false, bars: true, dec: 0 },
 ];
 const CATS = {
-  trening: "Trening", jobb: "Jobb", liv: "Liv", sykdom: "Sykdom", reise: "Reise", annet: "Annet",
+  trening: "Trening", jobb: "Jobb", liv: "Liv", sykdom: "Sykdom", reise: "Reise", ferie: "Ferie", familie: "Familie", annet: "Annet",
 };
 const LS_EVENTS = "garmin-graf:events";
 const LS_SETTINGS = "garmin-graf:settings";
@@ -49,7 +49,7 @@ const state = {
   editing: null,     // {source, idx} når en hendelse redigeres
   meta: {},
   settings: Object.assign(
-    { rangeDays: 365, threshold: 1.0, minLen: 5, smoothWindow: 7, baseline: "robust", useSigns: true, showGood: false, version: 2, scoreKeys: METRICS.filter((m) => m.score).map((m) => m.key) },
+    { rangeDays: 365, threshold: 1.0, minLen: 5, smoothWindow: 7, baseline: "robust", useSigns: true, showGood: true, version: 3, scoreKeys: METRICS.filter((m) => m.score).map((m) => m.key) },
     lsGet(LS_SETTINGS, {}),
   ),
   analysis: null,
@@ -60,6 +60,11 @@ const state = {
 // Lagrede innstillinger fra før får derfor ny standard for referanse og terskel én gang.
 if ((state.settings.version ?? 1) < 2) {
   Object.assign(state.settings, { baseline: "robust", threshold: 1.0, version: 2 });
+  lsSet(LS_SETTINGS, state.settings);
+}
+// v3: gode perioder (snitt ≥ +terskel) vises igjen som standard.
+if (state.settings.version < 3) {
+  Object.assign(state.settings, { showGood: true, version: 3 });
   lsSet(LS_SETTINGS, state.settings);
 }
 const allEvents = () => [
@@ -161,11 +166,11 @@ function computePass(excl) {
       if (k >= 2 || (v != null && v <= -threshold / 2)) { dayState[i] = "bad"; continue; }
       cur = null;
     } else if (cur === "good") {
-      if (k === 0 && v != null && v >= threshold) { dayState[i] = "good"; continue; }
+      if (k === 0 && v != null && v >= threshold / 2) { dayState[i] = "good"; continue; }
       cur = null;
     }
     if (k >= 2 || (v != null && v <= -threshold)) cur = "bad";
-    else if (showGood && k === 0 && v != null && v >= 2 * threshold) cur = "good";
+    else if (showGood && k === 0 && v != null && v >= threshold) cur = "good";
     dayState[i] = cur;
   }
   return { ref, z, score, smooth, signs, dayState, metrics };
@@ -268,7 +273,7 @@ function buildCharts() {
   const legend = document.createElement("div");
   legend.className = "legend";
   legend.innerHTML =
-    `<span><span class="swatch" style="background:var(--good-band);outline:1px solid var(--good)"></span>Spesielt god periode ▲</span>` +
+    `<span><span class="swatch" style="background:var(--good-band);outline:1px solid var(--good)"></span>God periode ▲</span>` +
     `<span><span class="swatch" style="background:var(--bad-band);outline:1px solid var(--bad)"></span>Dårlig periode ▼</span>` +
     `<span><span class="swatch" style="background:var(--ref-band)"></span>Garmins HRV-baseline</span>` +
     `<span><span class="swatch" style="background:var(--line);height:3px"></span><span class="smooth-label">${state.settings.smoothWindow === 1 ? "Linje gjennom dagsverdier" : `${state.settings.smoothWindow}-dagers glidende snitt`}</span></span>` +
@@ -690,10 +695,10 @@ function renderPeriods() {
   const good = visible.filter((p) => p.kind === "good").length;
   const bad = visible.length - good;
   $("#period-count").textContent = state.settings.showGood
-    ? `· ${bad} dårlige, ${good} spesielt gode i visningen`
+    ? `· ${bad} dårlige, ${good} gode i visningen`
     : `· ${bad} dårlige i visningen`;
   const root = $("#periods");
-  if (!visible.length) { root.innerHTML = `<div class="empty">Ingen dårlige perioder i utsnittet med valgt terskel og lengde.</div>`; return; }
+  if (!visible.length) { root.innerHTML = `<div class="empty">Ingen perioder i utsnittet med valgt terskel og lengde.</div>`; return; }
   root.innerHTML = visible.map((p, k) => {
     const drivers = p.drivers.slice(0, 3).map((d) =>
       `<li>${esc(d.m.label)}: ${fmt(d.avg, d.m.dec)}${d.m.unit ? " " + esc(d.m.unit) : ""} <span class="muted">(${signed(d.delta, d.m.dec || 1)} mot normal)</span></li>`).join("");
@@ -702,7 +707,7 @@ function renderPeriods() {
     const why = p.kind === "good" ? "" : p.byScore && p.bySigns ? "lav score og varseltegn" : p.bySigns ? "varseltegn" : "lav score";
     const evs = p.events.map((e) => `<span class="tag"><span class="dot" style="background:var(--cat-${CATS[e.category] ? e.category : "annet"})"></span>${esc(e.label)}</span>`).join("");
     return `<button class="period ${p.kind}" data-k="${k}">
-      <div><span class="kind">${p.kind === "good" ? "▲ Spesielt god periode" : "▼ Dårlig periode"}</span> <span class="muted">· ${p.length} dager · score ${signed(p.score, 2)}</span></div>
+      <div><span class="kind">${p.kind === "good" ? "▲ God periode" : "▼ Dårlig periode"}</span> <span class="muted">· ${p.length} dager · score ${signed(p.score, 2)}</span></div>
       <div>${fmtDate(p.from)} – ${fmtDate(p.to)}${why ? ` <span class="muted small">· utløst av ${why}</span>` : ""}</div>
       <ul>${signs}${drivers}${load}</ul>
       ${evs ? `<div style="margin-top:6px">${evs}</div>` : ""}
@@ -1015,7 +1020,7 @@ function scoreInfoHTML() {
     <msub><mover>${mi("H")}<mo>‾</mo></mover>${mi("d")}</msub><mo>≤</mo><mo>−</mo><mfrac>${mi("T")}<mn>2</mn></mfrac><mspace width="0.8em"/><mtext>eller</mtext><mspace width="0.8em"/><msub>${mi("S")}${mi("d")}</msub><mo>≥</mo><mn>2</mn>
   </mrow></math>
   <p>Nå er <i>T</i> = <b>${fmt(st.threshold, 2)}</b>. Den lavere sluttgrensen hindrer at perioder hakkes opp når snittet vipper rundt terskelen. Opphold på inntil 3 dager slås sammen, og perioder kortere enn <b>${st.minLen}</b> dager vises ikke.
-  ${st.showGood ? `Spesielt gode perioder starter ved <i>H̄</i> ≥ ${fmt(2 * st.threshold, 2)} uten varseltegn og varer til <i>H̄</i> &lt; ${fmt(st.threshold, 2)}.` : "Spesielt gode perioder kan slås på med «Vis spesielt gode»."}</p>
+  ${st.showGood ? `Gode perioder er speilbildet: de starter ved <i>H̄</i> ≥ +${fmt(st.threshold, 2)} uten varseltegn og varer til <i>H̄</i> &lt; +${fmt(st.threshold / 2, 2)} eller et varseltegn slår ut.` : "Gode perioder kan slås på med «Vis gode perioder»."}</p>
 
   <h4>Verdt å vite</h4>
   <p>Metrikkene er ikke uavhengige: Garmin bruker HRV til å beregne stress og Body Battery, og trolig også søvnscoren, så HRV teller i praksis mer enn de andre.
