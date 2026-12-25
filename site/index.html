@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Helsegraf</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Helsegraf</h1>
+    <p class="sub" id="subtitle">Laster data …</p>
+  </div>
+  <span class="badge" id="demo-badge" hidden>Demodata</span>
+</header>
+
+<section class="controls" aria-label="Innstillinger">
+  <div class="seg" role="group" aria-label="Tidsrom" id="range">
+    <button data-days="90">3 mnd</button>
+    <button data-days="182">6 mnd</button>
+    <button data-days="365" class="on">1 år</button>
+    <button data-days="730">2 år</button>
+    <button data-days="0">Alt</button>
+  </div>
+  <button id="corr-btn" class="zoom-back corr-btn" aria-pressed="false">Korrelasjon metrikker</button>
+  <button id="zoom-back" class="zoom-back" hidden title="Tilbake til forrige utsnitt (Esc eller dobbeltklikk)">← Tilbake</button>
+  <span class="ctl view-range"><span id="view-range"></span><span class="muted small hint">· dra i en graf for å zoome</span></span>
+  <label class="ctl" title="Hvor langt under normalen (σ) snittet må falle for en dårlig periode. Perioden slutter ved halve terskelen.">Terskel
+    <input type="range" id="threshold" min="0.3" max="2" step="0.05" value="1">
+    <output id="threshold-out">1,00</output>
+  </label>
+  <label class="ctl">Min. lengde
+    <input type="range" id="minlen" min="3" max="21" step="1" value="5">
+    <output id="minlen-out">5 d</output>
+  </label>
+  <label class="ctl" title="Antall dager i det sentrerte glidende snittet (linjene og periodene)">Snittvindu
+    <input type="range" id="smooth" min="1" max="30" step="1" value="7">
+    <output id="smooth-out">7 d</output>
+  </label>
+  <label class="ctl">Referanse
+    <select id="baseline">
+      <option value="robust">Siste 180 dager, uten dårlige dager</option>
+      <option value="global">Hele datasettet, uten dårlige dager</option>
+    </select>
+  </label>
+  <label class="ctl check" title="HRV under baseline, hvilepuls ≥ 5 over normalen, søvnscore under 60. To tegn samtidig gir en dårlig dag."><input type="checkbox" id="use-signs"> Varseltegn</label>
+  <label class="ctl check" title="Marker også perioder som er klart bedre enn normalt (snitt ≥ 2 × terskel og ingen varseltegn)"><input type="checkbox" id="show-good"> Vis spesielt gode</label>
+  <details class="ctl metrics-pick">
+    <summary>Metrikker i score</summary>
+    <div id="score-metrics"></div>
+  </details>
+</section>
+
+<div class="readout" id="readout" aria-live="polite"></div>
+
+<main>
+  <div id="pick-hint" class="pick-hint" hidden></div>
+  <div class="charts" id="charts"></div>
+
+  <section id="corr" class="charts corr" hidden aria-label="Korrelasjon">
+    <div class="corr-head">
+      <h2 id="corr-title"></h2>
+      <div class="corr-actions">
+        <button id="corr-swap" class="zoom-back" title="Bytt x- og y-akse">⇄ Bytt akser</button>
+        <button id="corr-reset" class="zoom-back">✕ Tilbake til grafer</button>
+      </div>
+    </div>
+    <div class="corr-controls">
+      <label class="ctl">Gjennomsnittsvindu
+        <input type="range" id="corr-window" min="1" max="42" step="1" value="7">
+        <output id="corr-window-out">7 d</output>
+      </label>
+      <label class="ctl">Forsinkelse
+        <input type="range" id="corr-lag" min="-21" max="21" step="1" value="0">
+        <output id="corr-lag-out">0 d</output>
+      </label>
+      <span class="muted small" id="corr-lag-help"></span>
+    </div>
+    <div class="corr-stats" id="corr-stats"></div>
+    <svg id="corr-scatter" class="corr-svg"></svg>
+    <div class="legend" id="corr-legend"></div>
+    <h3 class="corr-sub">Korrelasjon ved ulike forsinkelser <span class="muted small">· klikk en stolpe for å velge</span></h3>
+    <svg id="corr-lagchart" class="corr-svg"></svg>
+    <h3 class="corr-sub">Over tid <span class="muted small">· begge som avvik fra snittet i utsnittet (σ), med valgt vindu</span></h3>
+    <svg id="corr-series" class="corr-svg"></svg>
+    <div class="legend" id="corr-series-legend"></div>
+    <p class="muted small corr-note">Glidende snitt gjør at nabodager henger sammen, så r sier noe om hvor sterk sammenhengen er, men lite om hvor sikker den er. Sammenheng er heller ikke årsak.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Perioder <span class="muted" id="period-count"></span></h2>
+    <p class="muted small">Normalt er bra. Dårlige perioder er dager der helsescoren (<span id="period-smooth">7-dagers snitt</span>) faller under −terskel, eller der to varseltegn slår ut samtidig. Klikk for å zoome inn.</p>
+    <div id="periods" class="periods"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Hendelser</h2>
+    <p class="muted small"><span id="events-mode">Fra <code>events.csv</code>.</span> Score er gjennomsnittlig helsescore; positiv er bedre enn normalt.</p>
+    <form id="event-form" class="event-form">
+      <input type="date" name="start" required aria-label="Start">
+      <span class="muted">–</span>
+      <input type="date" name="end" aria-label="Slutt (valgfri)" title="Slutt (valgfri)">
+      <select name="category" aria-label="Kategori">
+        <option value="trening">Trening</option><option value="jobb">Jobb</option>
+        <option value="liv">Liv</option><option value="sykdom">Sykdom</option>
+        <option value="reise">Reise</option><option value="annet">Annet</option>
+      </select>
+      <input type="text" name="label" placeholder="Beskrivelse" required maxlength="200">
+      <button type="submit" id="event-submit">Legg til</button>
+      <button type="button" id="event-cancel" class="ghost" hidden>Avbryt</button>
+      <button type="button" id="copy-csv" class="ghost" hidden>Kopier nettleserhendelser som CSV</button>
+      <button type="button" id="move-local" class="ghost" hidden>Flytt nettleserhendelser til events.csv</button>
+    </form>
+    <div id="event-status" class="event-status small" aria-live="polite"></div>
+    <div class="table-wrap"><table id="events-table"></table></div>
+  </section>
+
+  <p class="panel muted small about">Helsescoren er appens egen formel, ikke et tall fra Garmin. Trykk ⓘ ved «Helsescore» for detaljer. Dette er et verktøy for egen refleksjon, ikke en medisinsk vurdering.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

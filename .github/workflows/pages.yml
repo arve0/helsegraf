@@ -1,0 +1,57 @@
+name: Oppdater data og publiser
+
+on:
+  schedule:
+    - cron: "15 5 * * *" # hver morgen (UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      # Rådata caches mellom kjøringer slik at bare nye dager hentes.
+      - uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: garmin-raw-${{ github.run_id }}
+          restore-keys: garmin-raw-
+
+      - name: Hent og bygg data
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+        run: |
+          if [ -n "$GARMIN_PERSONAL_API_KEY" ]; then
+            uv run garmin-graf update --days "${{ vars.GARMIN_DAYS || 730 }}"
+          else
+            echo "::warning::Secret GARMIN_PERSONAL_API_KEY mangler – publiserer demodata"
+            uv run garmin-graf demo
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

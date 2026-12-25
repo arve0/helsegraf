@@ -1,0 +1,8 @@
+# Rådata og bygde data er personlige helsedata – sjekkes ikke inn som standard
+data/raw/
+site/data/*.json
+.venv/
+__pycache__/
+*.pyc
+data/demo-raw/
+events.csv
