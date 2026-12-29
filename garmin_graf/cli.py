@@ -15,7 +15,7 @@ def main(argv: list[str] | None = None) -> int:
     p_fetch = sub.add_parser("fetch", help="hent rådata fra Garmin Personal API")
     p_fetch.add_argument("--days", type=int, default=730, help="antall dager bakover (standard 730)")
     p_fetch.add_argument("--refresh-days", type=int, default=7, help="hent alltid de siste N dagene på nytt")
-    p_fetch.add_argument("--only", nargs="*", help="bare disse endepunktene, f.eks. hrv sleep")
+    p_fetch.add_argument("--only", nargs="*", help="bare disse endepunktene, f.eks. hrv sleep (fit = økter fra klokkeappen)")
 
     sub.add_parser("build", help="bygg site/data/*.json fra rådata")
 
@@ -24,6 +24,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p_update = sub.add_parser("update", help="fetch + build")
     p_update.add_argument("--days", type=int, default=730)
+
+    sub.add_parser("skjermtid", help="samle skjermtid fra iPhone og denne Macen (Biome) og bygg på nytt")
 
     p_serve = sub.add_parser("serve", help="start lokal webserver for site/")
     p_serve.add_argument("--port", type=int, default=8000)
@@ -42,7 +44,11 @@ def main(argv: list[str] | None = None) -> int:
             hint = " Nøkkelen er ugyldig eller utløpt – lag en ny i Garmin Connect." if status in (401, 403) else ""
             print(f"Feil ved henting fra Garmin: {exc}.{hint}", file=sys.stderr)
             return 1
-    if args.cmd in ("build", "update"):
+    if args.cmd in ("skjermtid", "update") and sys.platform == "darwin":
+        from . import RAW_DIR
+        from .skjermtid import collect
+        collect(RAW_DIR)
+    if args.cmd in ("build", "update", "skjermtid"):
         from .build import build
         build()
     if args.cmd == "demo":
