@@ -19,6 +19,9 @@ export const TMP = path.join(ROOT, "tmp", "test", IMPL);
 export const FIXTURES = path.join(ROOT, "tests", "fixtures");
 export const EXPECTED = path.join(ROOT, "tests", "expected");
 export const PORT = Number(process.env.GG_PORT ?? (IMPL === "python" ? 8765 : 8766));
+/** Appmodus (bare GG_IMPL=ts): Vite uten ferdigbygde data, med proxy til det falske Garmin-API-et. */
+export const APP_PORT = 8768;
+export const FAKE_GARMIN_PORT = 8767;
 /** Siste dag i testdataene, brukt som «i dag» når det hentes. */
 export const TODAY = "2026-04-30";
 
@@ -72,8 +75,22 @@ export function fetch(o: FetchOpts): Promise<RunResult> {
   return runAsync("node", ["app/cli/fetch.ts", "--raw", o.raw, ...days], env);
 }
 
-/** Kommando for Playwrights webServer: serverer testsiden fra tmp/test/<impl>/site. */
-export function serveCommand(): { command: string; env: Record<string, string> } {
+type Server = { command: string; env: Record<string, string>; port: number };
+
+/** Playwrights webServer: testsiden fra tmp/test/<impl>/site, og for ts også appmodus. */
+export function serveCommands(): Server[] {
+  const main = { ...serveCommand(), port: PORT };
+  if (IMPL !== "ts") return [main];
+  const app = {
+    command: `npx vite --config app/vite.config.ts --port ${APP_PORT} --strictPort --bypass-lock`,
+    env: { GG_GARMIN_URL: `http://127.0.0.1:${FAKE_GARMIN_PORT}` },
+    port: APP_PORT,
+  };
+  return [main, app];
+}
+
+/** Kommando som serverer testsiden fra tmp/test/<impl>/site. */
+function serveCommand(): { command: string; env: Record<string, string> } {
   const site = path.join(TMP, "site");
   const prepare = "node tests/support/prepare.ts";
   if (IMPL === "python") {
@@ -82,5 +99,5 @@ export function serveCommand(): { command: string; env: Record<string, string> }
       env: { GARMIN_GRAF_SITE: site, GARMIN_GRAF_OUT: path.join(site, "data"), GARMIN_GRAF_EVENTS: path.join(TMP, "events.csv") },
     };
   }
-  return { command: `${prepare} && npx vite --config app/vite.config.ts --port ${PORT} --strictPort`, env: { GG_DATA_DIR: path.join(site, "data") } };
+  return { command: `${prepare} && npx vite --config app/vite.config.ts --port ${PORT} --strictPort --bypass-lock`, env: { GG_DATA_DIR: path.join(site, "data") } };
 }

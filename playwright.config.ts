@@ -3,9 +3,7 @@
 //   mise run test                 alle tester mot Python-versjonen
 //   GG_IMPL=ts mise run test      samme tester mot den nye TypeScript/Tauri-versjonen
 import { defineConfig } from "@playwright/test";
-import { PORT, serveCommand } from "./tests/support/impl.ts";
-
-const serve = serveCommand();
+import { APP_PORT, IMPL, PORT, serveCommands } from "./tests/support/impl.ts";
 
 export default defineConfig({
   testDir: "tests/spec",
@@ -24,12 +22,14 @@ export default defineConfig({
     { name: "data", testMatch: /(data|fetch)\.spec\.ts/ },
     { name: "api", testMatch: /api\.spec\.ts/ },
     { name: "ui", testMatch: /ui\.spec\.ts/ },
+    // Appmodus (innlogging, henting og lagring i appen) finnes bare i den nye versjonen.
+    ...(IMPL === "ts" ? [{ name: "app", testMatch: /app\.spec\.ts$/, use: { baseURL: `http://127.0.0.1:${APP_PORT}` } }] : []),
   ],
-  webServer: {
-    command: serve.command,
-    env: serve.env,
-    url: `http://127.0.0.1:${PORT}/`,
+  webServer: serveCommands().map((s) => ({
+    command: s.command,
+    env: s.env,
+    url: `http://127.0.0.1:${s.port}/`,
     reuseExistingServer: false,
     timeout: 60_000,
-  },
+  })),
 });

@@ -25,7 +25,7 @@ import { FIXTURES } from "./impl.ts";
 export const API_KEY = "test-nokkel-123";
 const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
 
-export type LoggedRequest = { method: string; path: string; query: Record<string, string>; auth: string | undefined };
+export type LoggedRequest = { method: string; path: string; query: Record<string, string>; auth: string | undefined; origin: string | undefined };
 
 type Rec = Record<string, unknown>;
 
@@ -78,8 +78,9 @@ export class FakeGarmin {
     this.server = http.createServer((req, res) => this.handle(req, res));
   }
 
-  async start(): Promise<string> {
-    await new Promise<void>((ok) => this.server.listen(0, "127.0.0.1", ok));
+  /** Start på en ledig port (eller `port`). Returnerer adressen. */
+  async start(port = 0): Promise<string> {
+    await new Promise<void>((ok, fail) => { this.server.once("error", fail); this.server.listen(port, "127.0.0.1", ok); });
     this.baseUrl = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}`;
     return this.baseUrl;
   }
@@ -101,7 +102,7 @@ export class FakeGarmin {
     const url = new URL(req.url ?? "/", "http://x");
     const query = Object.fromEntries(url.searchParams);
     const auth = req.headers.authorization;
-    this.requests.push({ method: req.method ?? "GET", path: url.pathname, query, auth });
+    this.requests.push({ method: req.method ?? "GET", path: url.pathname, query, auth, origin: req.headers.origin });
     const json = (status: number, body: unknown) => {
       res.writeHead(status, { "content-type": "application/json" });
       res.end(JSON.stringify(body));

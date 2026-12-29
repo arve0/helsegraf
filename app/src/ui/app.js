@@ -1611,6 +1611,7 @@ export async function start(b) {
   const { daily = [], activities = [], events = [], meta = {} } = await backend.load();
   if (!daily.length) {
     $("#subtitle").textContent = "Fant ingen data.";
+    document.body.classList.add("no-data");
     $("#charts").innerHTML = `<div class="empty">${backend.emptyHtml}</div>`;
     return;
   }

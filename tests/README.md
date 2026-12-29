@@ -9,7 +9,7 @@ passere for begge.
 mise run test                       # alle tester mot Python-versjonen
 mise run test --project ui          # bare én gruppe (data, api eller ui)
 mise run test -g "Dagbok"           # bare tester med «Dagbok» i navnet
-GG_IMPL=ts mise run test            # samme tester mot TypeScript/Tauri-versjonen
+mise run test:ts                    # samme tester mot TypeScript/Tauri-versjonen (+ appmodus)
 mise run test:rapport               # åpne HTML-rapporten fra siste kjøring
 ```
 
@@ -35,6 +35,7 @@ tests/fixtures/lag_testdata.py ──► tests/fixtures/raw/        fiktive råd
 | `spec/fetch.spec.ts` | **Henting.** Starter et falskt Garmin-API (`support/garmin-fake.ts`) og kjører `fetch` mot det. Sjekker innlogging (API-nøkkel → token), at alle dager hentes uten overlapp, hvilke FIT-filer som lastes ned, at ny henting bare tar siste uke, feilmelding ved feil nøkkel, og at henting + build gir fasiten. |
 | `spec/api.spec.ts` | **API** for den lokale serveren (`GET/PUT /api/events`): validering, opphavssjekk og at `events.csv` skrives riktig. Bare Python-versjonen. |
 | `spec/ui.spec.ts` | **Nettleser (ende til ende).** Siden med testdata i Chromium: alle grafer med ⓘ, tidsrom, verdier ved musepekeren, at hendelsesetiketter ikke overlapper, perioder og varseltegn, zoom, korrelasjon, innstillinger og redigering av hendelser. |
+| `spec/app.spec.ts` | **Appmodus** (bare `GG_IMPL=ts`): innlogging med API-nøkkel, henting fra det falske Garmin-API-et via Vite-proxyen, bygging i nettleseren, lagring i IndexedDB, utlogging og import/eksport av hendelser som CSV. Kjører mot en egen Vite-server på port 8768 med proxy til det falske API-et på port 8767. |
 | `support/impl.ts` | Kommandoene for hver implementasjon (`GG_IMPL=python` eller `ts`): `build`, `fetch` og `serve`. Det eneste stedet som vet hvordan programmet startes. |
 | `support/prepare.ts` | Bygger testsiden i `tmp/test/<impl>/` før nettlesertestene (kjøres av `webServer` i `playwright.config.ts`). |
 | `support/garmin-fake.ts` | Falskt Garmin Personal API som serverer testdataene og logger alle forespørsler. |
