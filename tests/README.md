@@ -6,10 +6,11 @@ er de også spesifikasjonen for den nye TypeScript/Tauri-versjonen i `app/`: sam
 passere for begge.
 
 ```sh
-mise run test                       # alle tester mot Python-versjonen
-mise run test --project ui          # bare én gruppe (data, api eller ui)
-mise run test -g "Dagbok"           # bare tester med «Dagbok» i navnet
-mise run test:ts                    # samme tester mot TypeScript/Tauri-versjonen (+ appmodus)
+mise run test                       # alle tester, først mot Python, så mot TypeScript/Tauri
+mise run test:python                # bare Python-versjonen
+mise run test:ts                    # bare den nye versjonen (app/), inkludert appmodus
+mise run test:ts --project ui       # bare én gruppe (data, api, ui eller app)
+mise run test:ts -g "Dagbok"        # bare tester med «Dagbok» i navnet
 mise run test:rapport               # åpne HTML-rapporten fra siste kjøring
 ```
 

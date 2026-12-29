@@ -1,63 +1,137 @@
 # garmin-graf – Helsegraf
 
-En liten, statisk webapp som viser søvnkvalitet, HRV og andre helsemetrikker fra Garmin-klokka (laget for Forerunner 955) over tid. Den finner automatisk **gode og dårlige perioder** og legger dem ved siden av **livshendelsene** dine (trening, jobbstress, sykdom, ferie …), slik at det blir enkelt å se sammenhenger.
+Helsegraf viser søvnkvalitet, HRV og andre helsemetrikker fra Garmin-klokka (laget for Forerunner 955) over tid. Den finner automatisk **gode og dårlige perioder** og legger dem ved siden av **livshendelsene** dine (trening, jobbstress, sykdom, ferie …), slik at det blir enkelt å se sammenhenger.
 
-Appen er bare HTML, CSS og JavaScript, med data i JSON-filer. Den kjører lokalt og kan publiseres på GitHub Pages uten noen server.
+Helsegraf er en **app for Mac, Windows og Linux** (Tauri). Dataene hentes rett fra Garmin og lagres bare på din maskin. Grafene kan også publiseres som en statisk nettside på GitHub Pages.
+
+> Prosjektet er midt i en overgang fra Python til TypeScript/Tauri. Den nye appen ligger i `app/` og gjør alt den gamle Python-versjonen gjorde, bortsett fra å samle inn skjermtid fra macOS. Python-versjonen (`garmin_graf/`, `site/`) virker fortsatt og testes med de samme testene. Se [Utvikling](#utvikling).
 
 ---
 
-## Bruk
+## Kom i gang
 
-### 1. Forutsetninger
+### 1. Installer appen
 
-- [uv](https://docs.astral.sh/uv/) (installerer Python og avhengigheter automatisk): `brew install uv`
-- En Garmin Connect-konto med data fra klokka
+Last ned siste versjon for ditt operativsystem fra **Releases** på GitHub (`.dmg` for Mac, `.msi`/`.exe` for Windows, `.AppImage`/`.deb` for Linux). Eller bygg den selv med `mise run app:bygg` (se [Utvikling](#utvikling)).
 
-### 2. Prøv med demodata først
+Appen er ikke signert med et Apple-sertifikat ennå. På Mac sier macOS derfor at den «ikke kan åpnes» første gang. Høyreklikk på Helsegraf i Programmer, velg **Åpne** og bekreft. Alternativt: `xattr -dr com.apple.quarantine /Applications/Helsegraf.app`.
 
-```sh
-uv run garmin-graf demo     # lager 2 år med syntetiske data
-uv run garmin-graf serve    # åpne http://localhost:8000
-```
-
-Demodataene inneholder innplantede perioder (forkjølelse, prosjektinnspurt, ferie, maratonblokk) slik at du ser hvordan periodeanalysen fungerer. Siden viser merket «Demodata» så lenge disse brukes.
-
-### 3. Lag en personlig API-nøkkel hos Garmin
+### 2. Lag en personlig API-nøkkel hos Garmin
 
 1. Logg inn på [Garmin Connect](https://connect.garmin.com) i nettleseren.
 2. Gå til **Innstillinger → Personal API Key** (`connect.garmin.com/app/settings/personalApiToken`).
 3. Velg **Create Key**, godta vilkårene og velg varighet (30 dager, 90 dager, 180 dager eller 1 år).
-4. Kopier nøkkelen – den vises bare én gang.
+4. Kopier nøkkelen. Den vises bare én gang.
 
-Lagre nøkkelen i standardfila som Garmins klient leser:
+### 3. Logg inn
+
+Start Helsegraf, lim inn nøkkelen og trykk **Logg inn og hent data**. Appen sjekker nøkkelen hos Garmin, lagrer den i **nøkkelringen** på maskinen (macOS-nøkkelringen, Windows Credential Manager eller Secret Service på Linux) og henter 2 år med data. Det tar 1–2 minutter første gang.
+
+- **Oppdater fra Garmin** henter nye dager. Bare de siste 7 dagene hentes på nytt, så det går raskt.
+- **Logg ut** sletter nøkkelen og tokenet fra maskinen. Dataene blir liggende.
+- **Nøkkelen utløper** etter perioden du valgte (maks 1 år). Da sier appen fra at nøkkelen er ugyldig eller utløpt. Lag en ny i Garmin Connect og logg inn med den.
+- **Prøv med demodata** på innloggingssiden viser 2 år med syntetiske data, uten nøkkel.
+
+Rådataene, hendelsene og tokenet lagres i appens lokale lager (IndexedDB i appens datamappe). Appen kontakter bare `personal.connectapi.garmin.com`.
+
+### 4. Hendelser og skjermtid i appen
+
+Under **Hendelser** legger du til, redigerer og sletter livshendelser. De lagres i appen. **Importer CSV** henter inn en `events.csv` (samme format som under; like hendelser hoppes over), og **Eksporter CSV** lagrer dem som fil, f.eks. som sikkerhetskopi eller til GitHub Pages.
+
+Skjermtid samles inn på Macen av Python-versjonen (se [Skjermtid](#skjermtid-fra-iphone-og-mac-valgfritt-bare-macos)). **Importer skjermtid** leser `data/raw/skjermtid/perioder.json` inn i appen.
+
+---
+
+## Utvikling
+
+Alle verktøy (Node, Rust, uv, Java for klokkeappene) installeres isolert i prosjektet med [mise](https://mise.jdx.dev):
 
 ```sh
-mkdir -p ~/.config/garmin
-pbpaste > ~/.config/garmin/connect-personal-api-key   # eller lim inn med en editor
-chmod 600 ~/.config/garmin/connect-personal-api-key
+mise install          # første gang
+mise tasks            # se alle oppgaver
 ```
 
-Alternativt kan du sette miljøvariabelen `GARMIN_PERSONAL_API_KEY`.
+| Kommando | Hva den gjør |
+|---|---|
+| `mise run dev` | Appen i vanlig nettleser på http://127.0.0.1:5173. Endringer i TypeScript, HTML og CSS vises med en gang (Vite) |
+| `mise run app:dev` | Appen i Tauri-vinduet. Vite som over; endringer i Rust (`app/src-tauri/src/`) bygges og startes på nytt automatisk (ca. 2 s) |
+| `mise run app:bygg` | Installerbar app i `app/src-tauri/target/release/bundle/` (`.app` og `.dmg` på Mac) |
+| `mise run app:demo` | Demodata i nettleseren, i statisk modus som på GitHub Pages |
+| `mise run hent` | Kommandolinje: hent rådata til `data/raw/` med nøkkelen i `~/.config/garmin/` |
+| `mise run bygg` | Kommandolinje: bygg JSON fra `data/raw/` og `events.csv` og vis dem i nettleseren |
+| `mise run test` | Alle testene mot begge versjonene (se [Tester](#tester)) |
 
-### 4. Hent dine egne data
+**Hvordan nettleseren når Garmin:** Garmin tillater ikke kall fra nettsider (CORS). Under `mise run dev` går kallene derfor via en proxy i Vite: siden spør `/garmin/…` på localhost, og Vite sender videre til `personal.connectapi.garmin.com` uten nettsidens Origin. I Tauri-appen går kallene direkte via Tauri sin HTTP-plugin, som bare får lov til å snakke med Garmins domene. I nettleseren lagres nøkkelen i IndexedDB for `127.0.0.1:5173`, ikke i nøkkelringen.
+
+**Hvor koden ligger:**
+
+```
+app/
+  index.html, src/style.css   siden
+  src/ui/app.js               grafer, analyse, perioder, korrelasjon, hendelser
+  src/main.ts                 oppstart: statisk modus (data/meta.json finnes) eller appmodus
+  src/app.ts                  appmodus: innlogging, henting, lagring, CSV
+  src/platform.ts             forskjeller mellom Tauri og nettleser (HTTP, nøkkellagring)
+  src/store.ts                lokalt lager (IndexedDB)
+  src/core/                   ren logikk, brukes av både appen og kommandolinja:
+    garmin.ts                   klient for Garmin Personal API
+    sync.ts                     henting i biter, FIT-nedlasting
+    build.ts, fit.ts,           normalisering til daily/activities/events
+    screen.ts, events.ts
+    demo.ts                     demodata
+  cli/                        kommandolinje (Node): fetch.ts, build.ts
+  src-tauri/                  Rust-skallet: vindu, HTTP-plugin, nøkkelring (src/lib.rs)
+  vite.config.ts              utviklingsserver, proxy til Garmin
+```
+
+---
+
+## Publisering
+
+### Publiser appen (GitHub Releases)
+
+1. Øk versjonsnummeret i `app/src-tauri/tauri.conf.json` (og `Cargo.toml`).
+2. Lag en tag og push den:
+   ```sh
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+3. Arbeidsflyten `.github/workflows/release.yml` bygger appen for macOS (Apple Silicon og Intel), Windows og Linux og legger filene i et **utkast** under Releases. Se over utkastet og trykk **Publish release**.
+
+Appene er ikke signert. For å slippe advarselen på Mac trengs et Apple Developer-medlemskap: legg sertifikatet og innloggingen inn som secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) og send dem som `env` til `tauri-action`. Se [Tauri: macOS Code Signing](https://v2.tauri.app/distribute/sign/macos/).
+
+### Publiser grafene på GitHub Pages
+
+> ⚠️ **Personvern:** GitHub Pages-sider er offentlige, også fra private repoer (unntatt på GitHub Enterprise). Helsedataene og hendelsene dine blir lesbare for alle som har lenken.
+
+1. Push repoet til GitHub.
+2. Under **Settings → Secrets and variables → Actions**, legg til secret `GARMIN_PERSONAL_API_KEY` med nøkkelen din.
+3. Under **Settings → Pages**, velg **Source: GitHub Actions**.
+4. Kjør arbeidsflyten **«Oppdater data og publiser»** manuelt én gang (Actions-fanen → Run workflow).
+
+Arbeidsflyten (`.github/workflows/pages.yml`) kjører hver morgen, ved push til `main` og manuelt. Den bygger appen med Vite, henter nye data med `node app/cli/fetch.ts`, bygger JSON-filene til `dist/data/` og publiserer `dist/`. Siden ser `data/meta.json` og starter i statisk modus: samme grafer, men uten innlogging, og nye hendelser lagres bare i nettleseren. Rådata caches mellom kjøringer, så helsedata sjekkes **ikke** inn i repoet. Mangler secreten, publiseres demodata. Valgfritt: sett repo-variabelen `GARMIN_DAYS` for å hente lenger historikk. Husk å oppdatere secreten når nøkkelen utløper.
+
+Hendelser fra appen kommer med hvis du eksporterer dem til `events.csv` og sjekker inn fila (den er ignorert av git som standard, fordi den er personlig).
+
+### Eldre Python-versjon
+
+Python-versjonen gjør det samme fra kommandolinja, med en lokal server som skriver rett til `events.csv`. Den trengs fortsatt for å samle inn skjermtid.
 
 ```sh
-uv run garmin-graf update   # = fetch + build, henter 2 år bakover første gang
-uv run garmin-graf serve
+uv run garmin-graf demo       # demodata
+uv run garmin-graf update     # hent + skjermtid + bygg (nøkkel i ~/.config/garmin/connect-personal-api-key)
+uv run garmin-graf serve      # http://localhost:8000
 ```
 
-Etterpå går `update` raskt: bare de siste 7 dagene (og nye dager) hentes på nytt. Nyttige valg:
+Nøkkelen leses fra `~/.config/garmin/connect-personal-api-key` (eller `GARMIN_PERSONAL_API_KEY`). Samme fil og tokenbuffer brukes av `mise run hent`.
 
-```sh
-uv run garmin-graf fetch --days 1095          # 3 år bakover
-uv run garmin-graf fetch --only hrv sleep     # bare enkelte endepunkter
-uv run garmin-graf fetch --refresh-days 14    # hent de siste 14 dagene på nytt
-uv run garmin-graf build                      # bygg nettsidens JSON på nytt fra rådata
-```
+---
 
-### 5. Legg inn livshendelser
+## Funksjoner
 
-Den enkleste måten er rett i nettsiden når du kjører den lokalt med `uv run garmin-graf serve`. Under **Hendelser** kan du:
+### Livshendelser
+
+I appen redigeres hendelsene under **Hendelser** (se over). Med Python-versjonen (`uv run garmin-graf serve`) skrives de rett til `events.csv`. Under **Hendelser** kan du:
 
 - **legge til** en hendelse (startdato, valgfri sluttdato, kategori og beskrivelse),
 - **redigere** en hendelse (den fylles inn i skjemaet; trykk «Lagre endring»),
@@ -154,7 +228,7 @@ Siden får fire ekstra grafer når det finnes data:
 
 **Forbehold:** formatet er udokumentert og leses med et enkelt mønster, så det kan slutte å virke etter en macOS-oppdatering. På Macen teller tid med en app i forgrunnen, også om du har gått fra maskinen uten at skjermen er låst. Bruksperiodene lagres i `data/raw/skjermtid/`, som ikke er i git. GitHub-arbeidsflyten har ikke tilgang til Macen din, så skjermtid kommer bare med når du bygger lokalt.
 
-### 6. Les grafene
+### Les grafene
 
 - **Hendelser** øverst, fargekodet etter kategori. Hver hendelse vises også som et svakt farget bånd med tydelige kanter gjennom alle grafene, så du kan se helsedataene før, under og etter.
 - **Helsescore** er et samlet mål på hvordan dagen var sammenlignet med din egen normal (0 = normal, positivt = bedre). De stiplede linjene viser terskelen.
@@ -199,44 +273,29 @@ Da erstattes grafene av korrelasjonsvisningen for utsnittet du har valgt (1 mnd�
 
 Treningsbelastning regnes som 0 på dager uten økt, men bare etter første registrerte økt. Før det er den ukjent. Husk at glidende snitt gjør nabodager avhengige av hverandre: r sier noe om hvor sterk sammenhengen er, men ikke hvor sikker den er.
 
-### 7. Publiser på GitHub Pages
-
-> ⚠️ **Personvern:** GitHub Pages-sider er offentlige, også fra private repoer (unntatt på GitHub Enterprise). Helsedataene og hendelsene dine blir lesbare for alle som har lenken. Tenk gjennom hva du legger i `events.csv`.
-
-**Alternativ A – automatisk oppdatering med GitHub Actions** (anbefalt)
-
-1. Push repoet til GitHub.
-2. Under **Settings → Secrets and variables → Actions**, legg til secret `GARMIN_PERSONAL_API_KEY` med nøkkelen din.
-3. Under **Settings → Pages**, velg **Source: GitHub Actions**.
-4. Kjør workflowen **«Oppdater data og publiser»** manuelt én gang (Actions-fanen → Run workflow).
-
-Workflowen (`.github/workflows/pages.yml`) kjører hver morgen, ved push til `main` og manuelt. Den henter nye data, bygger og publiserer `site/`. Rådata caches mellom kjøringer, så helsedata sjekkes **ikke** inn i repoet. Mangler secreten, publiseres demodata. Valgfritt: sett repo-variabelen `GARMIN_DAYS` for å hente lenger historikk.
-
-Husk at nøkkelen utløper (maks 1 år). Lag da en ny og oppdater secreten.
-
-**Alternativ B – manuelt**
-
-Kjør `uv run garmin-graf update` lokalt og publiser innholdet i `site/` hvor som helst som serverer statiske filer. Merk at `site/data/*.json` er ignorert i `.gitignore`; fjern den linjen hvis du vil sjekke inn dataene og la Pages servere fra en mappe i stedet.
-
 ---
 
 ## Slik fungerer det
 
 ```
-Garmin Personal API ──fetch──▶ data/raw/<type>/<fra>_<til>.json   (urørte API-svar)
+Garmin Personal API ──sync──▶ rådata (urørte API-svar i biter + FIT-filer fra klokkeappene)
+                                 appen: IndexedDB     kommandolinja: data/raw/<type>/<fra>_<til>.json
                                        │
-events.csv ────────────────────────build──▶ site/data/daily.json       (én rad per dag)
-                                       ├──▶ site/data/activities.json  (én rad per økt)
-                                       ├──▶ site/data/events.json
-                                       └──▶ site/data/meta.json
-                                                   │
-                     site/index.html + app.js ◀────┘  (analyse og grafer i nettleseren)
+hendelser ─────────────────────── build ──▶ daily     (én rad per dag)
+(appen eller events.csv)               ├──▶ activities (én rad per økt)
+                                       ├──▶ events
+                                       └──▶ meta
+                                               │
+                    grafer og analyse ◀────────┘  (app.js, i appen eller på GitHub Pages)
 ```
+
+Appen gjør alt dette selv. Kommandolinja (og GitHub Pages) skriver resultatet som JSON-filer som siden leser i statisk modus.
 
 ### Prosjektstruktur
 
 | Fil | Innhold |
 |---|---|
+| `garmin_graf/` | Python-versjonen: |
 | `garmin_graf/fetch.py` | Henter rådata i biter, med gjenforsøk ved 429/5xx og hopper over biter som allerede er hentet |
 | `garmin_graf/build.py` | Normaliserer rådata til dagsrader. Tolerant uttrekk av feltnavn (se under) |
 | `garmin_graf/skjermtid.py` | Leser skjermtid for iPhone og Mac fra kopien av Biome og lager sammendrag per dag |
@@ -246,9 +305,12 @@ events.csv ───────────────────────
 | `garmin_graf/demo.py` | Syntetiske data i samme form som API-et |
 | `garmin_graf/cli.py` | Kommandoene `fetch`, `build`, `update`, `demo`, `serve` |
 | `garmin_graf/server.py` | Lokal webserver med API for å lese og skrive `events.csv` (`GET`/`PUT /api/events`) |
-| `site/` | Den statiske appen. Ingen byggesteg og ingen eksterne biblioteker; grafene er håndskrevet SVG |
+| `app/` | Den nye appen (TypeScript, Vite, Tauri). Se [Utvikling](#utvikling) |
+| `site/` | Siden for Python-versjonen. Ingen byggesteg; grafene er håndskrevet SVG |
 | `events.csv` | Livshendelsene dine |
 | `.github/workflows/pages.yml` | Planlagt henting og publisering til GitHub Pages |
+| `.github/workflows/release.yml` | Bygger appen for macOS, Windows og Linux når en `v*`-tag pushes |
+| `.github/workflows/test.yml` | Kjører testene ved hver push |
 | `tests/` | Tester med fiktive testdata (Playwright): data, henting mot et falskt Garmin-API, API og nettleser. Se [tests/README.md](tests/README.md) |
 | `playwright.config.ts`, `package.json` | Testoppsett |
 
@@ -258,8 +320,10 @@ events.csv ───────────────────────
 mise run test
 ```
 
-kjører alle testene (44 stk., ca. 10 sekunder) mot fiktive testdata i `tests/fixtures/`, uten å
-røre dine egne data eller kontakte Garmin. Testene sammenligner byggeresultatet med en fasit i
+kjører alle testene mot fiktive testdata i `tests/fixtures/`, først mot Python-versjonen og så mot
+den nye appen (`mise run test:python` / `mise run test:ts` for én av dem). Tar under et halvt minutt,
+uten å røre dine egne data eller kontakte Garmin. For appen testes også innlogging, henting via
+Vite-proxyen, lagring og CSV-import/-eksport (`tests/spec/app.spec.ts`). Testene sammenligner byggeresultatet med en fasit i
 `tests/expected/`, henter fra et falskt Garmin-API og klikker seg gjennom siden i Chromium. De er
 skrevet som spesifikasjon, slik at en ny implementasjon kan testes med de samme testene. Se
 [tests/README.md](tests/README.md) for hvordan de henger sammen og hvordan du endrer testdata.
@@ -333,7 +397,8 @@ Dette er et verktøy for egen refleksjon og mønstergjenkjenning, ikke en medisi
 
 ### Personvern
 
-- API-nøkkelen ligger i `~/.config/garmin/` lokalt og som GitHub-secret i CI. Den sjekkes aldri inn.
+- I appen ligger API-nøkkelen i nøkkelringen på maskinen, og dataene i appens lokale lager. Tauri-appen får bare lov til å kontakte `personal.connectapi.garmin.com` (HTTP-pluginen og CSP).
+- For kommandolinja ligger nøkkelen i `~/.config/garmin/`, og som GitHub-secret i CI. Den sjekkes aldri inn.
 - `data/raw/` og `site/data/*.json` er ignorert av git.
 - Den lokale serveren lytter bare på `127.0.0.1`, og skriving til `events.csv` godtas bare fra siden selv (Origin-sjekk), så andre nettsider du har åpne kan ikke endre fila.
 - Det du publiserer på GitHub Pages er offentlig.

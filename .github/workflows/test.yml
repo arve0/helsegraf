@@ -16,8 +16,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Tester mot fiktive testdata
+      - name: Typesjekk
+        run: npx tsc -p .
+      - name: Tester mot Python-versjonen
         run: npx playwright test
+      - name: Tester mot TypeScript/Tauri-versjonen
+        run: npx playwright test
+        env:
+          GG_IMPL: ts
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
