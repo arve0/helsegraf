@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any
 
 from . import EVENTS_CSV, RAW_DIR, SITE_DATA_DIR
+from .fit import DAGBOK_NAME, dagbok_fields, dagbok_ids, dagbok_trips, watch_events
+from .skjermtid import daily_fields as screen_fields, sleep_starts
 
 log = logging.getLogger(__name__)
 
@@ -133,6 +135,15 @@ def build_daily() -> list[dict[str, Any]]:
         put(d, "deepH", hours(find(r, "deepSleepSeconds", "deepSleepDurationInSeconds")))
         put(d, "remH", hours(find(r, "remSleepSeconds", "remSleepInSeconds", "remSleepDurationInSeconds")))
         put(d, "awakeH", hours(find(r, "awakeSleepSeconds", "awakeDurationInSeconds")))
+        put(d, "awakeCount", find(r, "awakeCount"))
+        put(d, "spo2", rnd(r.get("averageSpO2Value"), 0))
+        put(d, "spo2Low", rnd(r.get("lowestSpO2Value"), 0))
+        put(d, "resp", rnd(r.get("averageRespirationValue"), 1))
+        # Innsovning som timer fra midnatt (23:30 = −0,5, 00:45 = 0,75), lagret på søvndatoen.
+        local = r.get("sleepStartTimestampLocal")
+        if isinstance(local, (int, float)):
+            h = (local / 1000 % 86400) / 3600
+            put(d, "bedH", round(h - 24 if h > 15 else h, 2))
         put(d, "hrv", rnd(find(r, "avgOvernightHrv"), 0), overwrite=False)
         put(d, "rhr", rnd(find(r, "restingHeartRate"), 0), overwrite=False)
 
@@ -173,9 +184,21 @@ def build_daily() -> list[dict[str, Any]]:
         put(d, "sleepH", hours(find(r, "sleepingSeconds")), overwrite=False)
 
     for a in build_activities():
+        if a.get("dagbok"):
+            continue
         d = a["date"]
         put(d, "load", round((days[d].get("load") or 0) + (a.get("load") or 0), 0))
         put(d, "activeMin", round((days[d].get("activeMin") or 0) + (a.get("min") or 0), 0))
+
+    # Skjermtid fra iPhone (bare når den er samlet inn lokalt med `garmin-graf skjermtid`).
+    for d, fields in screen_fields(_raw_dir, sleep_starts(load("sleep"))).items():
+        for k, v in fields.items():
+            put(d, k, v)
+
+    # Dagbok fra klokka: hodepine, trøtthet, alkohol og oppvåkninger.
+    for d, fields in dagbok_fields(_raw_dir, max(days) if days else None, activity_ids()).items():
+        for k, v in fields.items():
+            put(d, k, v)
 
     estimate_missing_hrv(days)
     return [{"date": d, **v} for d, v in sorted(days.items()) if d]
@@ -244,10 +267,21 @@ def build_activities() -> list[dict[str, Any]]:
             "load": rnd(find(a, "activityTrainingLoad", "trainingLoad"), 0),
             "aerobicTE": rnd(find(a, "aerobicTrainingEffect"), 1),
         })
+    # Dagbok-aktivitetene (ca. 2 sekunder) bærer bare hendelser. De merkes og holdes
+    # utenfor treningstallene, men trengs for å laste ned FIT-fila.
+    dagbok = dagbok_ids(_raw_dir)
+    for a in out:
+        if a["name"] == DAGBOK_NAME or str(a["id"]) in dagbok:
+            a["dagbok"] = True
     out = [a for a in out if a["date"]]
     out.sort(key=lambda a: a["date"])
     _activities_cache = out
     return out
+
+
+def activity_ids() -> set[str]:
+    """Id-ene til alle aktiviteter som finnes i Garmin Connect (også Dagbok)."""
+    return {str(a["id"]) for a in build_activities()}
 
 
 def build_events(path: Path = EVENTS_CSV) -> list[dict[str, Any]]:
@@ -293,11 +327,11 @@ def write_events_csv(events: list[dict[str, Any]], path: Path = EVENTS_CSV) -> N
 
 
 def write_events_json() -> list[dict[str, Any]]:
-    """Oppdater site/data/events.json fra events.csv, og behold eventuelle demohendelser."""
+    """Oppdater site/data/events.json fra events.csv, og behold demo- og klokkehendelser."""
     demo: list[dict[str, Any]] = []
     existing = SITE_DATA_DIR / "events.json"
     if existing.exists():
-        demo = [e for e in json.loads(existing.read_text(encoding="utf-8")) if e.get("demo")]
+        demo = [e for e in json.loads(existing.read_text(encoding="utf-8")) if e.get("demo") or e.get("watch")]
     events = build_events()
     write("events.json", events + demo)
     return events
@@ -335,11 +369,11 @@ def build(raw_dir: Path = RAW_DIR, demo: bool = False) -> None:
     _raw_dir = raw_dir
     daily = build_daily()
     activities = build_activities()
-    events = build_events()
+    events = build_events() + watch_events(activities, raw_dir) + dagbok_trips(raw_dir, activity_ids())
     if demo:
         events += [{**e, "demo": True} for e in build_events(raw_dir / "demo-events.csv")]
     write("daily.json", daily)
-    write("activities.json", activities)
+    write("activities.json", [a for a in activities if not a.get("dagbok")])
     write("events.json", events)
     write("meta.json", {
         "built": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -351,7 +385,7 @@ def build(raw_dir: Path = RAW_DIR, demo: bool = False) -> None:
     for row in daily:
         for k in row:
             filled[k] += 1
-    log.info("Bygget %d dager, %d aktiviteter, %d hendelser", len(daily), len(activities), len(events))
+    log.info("Bygget %d dager, %d aktiviteter, %d hendelser", len(daily), sum(not a.get("dagbok") for a in activities), len(events))
     log.info("Dager med verdi per felt: %s", ", ".join(f"{k}={v}" for k, v in sorted(filled.items()) if k != "date"))
     for key, label in (("hrv", "HRV"), ("sleepScore", "søvnscore"), ("rhr", "hvilepuls")):
         gaps = find_gaps(daily, key)

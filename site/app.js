@@ -1,15 +1,125 @@
 "use strict";
 
 // ---------- Konfigurasjon ----------
+// Forklaring i ⓘ-boksen for nivågrafene fra Dagbok.
+function levelInfo(name, levels) {
+  const rows = levels.map(([v, l, d]) => `<tr><td class="num">${v}</td><td>${l}</td><td>${d}</td></tr>`).join("");
+  return {
+    title: `${name}: høyeste nivå per dag`,
+    html: `<p>Registreres med <b>Dagbok</b>-appen på klokka. Grafen viser det <b>høyeste nivået</b> du registrerte hver dag, ikke snitt eller sum: registrerer du «Lett» om morgenen og «Sterk» om ettermiddagen, får dagen 3.</p>
+  <table class="info-table"><thead><tr><th class="num">Verdi</th><th>Nivå</th><th>Beskrivelse</th></tr></thead><tbody>${rows}</tbody></table>
+  <p>Dager uten registrering får 0, men bare fra og med første gang du registrerte noe i Dagbok. Før det er verdien ukjent. Det forutsetter at du registrerer hver gang.</p>`,
+  };
+}
+
 const METRICS = [
   { key: "hrv", label: "HRV (natt)", unit: "ms", dir: 1, score: true, band: ["hrvLow", "hrvHigh"], dec: 0 },
   { key: "sleepScore", label: "Søvnscore", unit: "", dir: 1, score: true, dec: 0 },
   { key: "sleepH", label: "Søvntid", unit: "t", dir: 1, score: false, dec: 1 },
+  { key: "deepMin", label: "Dyp søvn", unit: "min", dir: 1, score: false, dec: 0 },
+  { key: "remMin", label: "REM-søvn", unit: "min", dir: 1, score: false, dec: 0 },
+  { key: "awakeCount", label: "Oppvåkninger (klokka)", unit: "", dir: -1, score: false, bars: true, dec: 0, optional: true },
+  { key: "spo2", label: "Oksygen (SpO2) natt", short: "SpO2", unit: "%", dir: 1, score: false, dec: 0, optional: true },
+  { key: "spo2Low", label: "Oksygen (SpO2) laveste", short: "SpO2 laveste", unit: "%", dir: 1, score: false, dec: 0, optional: true },
+  { key: "resp", label: "Pust natt", short: "Pust", unit: "/min", dir: 0, score: false, dec: 1, optional: true },
+  { key: "bedDev", label: "Leggetid (avvik fra normal)", short: "Leggetid", unit: "t", dir: 0, score: false, dec: 1, signed: true, zero: true,
+    hover: (d) => d.bedH != null ? ` (sovnet ${clock(d.bedH)})` : "" },
   { key: "rhr", label: "Hvilepuls", unit: "bpm", dir: -1, score: true, dec: 0 },
   { key: "stress", label: "Stress", unit: "", dir: -1, score: true, dec: 0 },
   { key: "bbHigh", label: "Body Battery maks", unit: "", dir: 1, score: true, dec: 0 },
+  // Skjermtid fra iPhone og Mac (garmin-graf skjermtid). Vises bare når det finnes data.
+  { key: "phoneH", label: "Skjermtid iPhone", unit: "t", dir: -1, score: false, dec: 1, optional: true },
+  { key: "macH", label: "Skjermtid Mac", unit: "t", dir: -1, score: false, dec: 1, optional: true },
+  { key: "screenEveH", label: "Skjerm etter kl. 21:30", unit: "t", dir: -1, score: false, dec: 1, optional: true },
+  { key: "screenGapMin", label: "Skjermfri før søvn", unit: "min", dir: 1, score: false, dec: 0, optional: true },
+  // Dagbok fra klokka (klokke/dagbok). Vises bare når det finnes registreringer.
+  { key: "alcohol", label: "Alkohol før natta", unit: "enh.", dir: -1, score: false, bars: true, dec: 0, optional: true },
+  { key: "wakeups", label: "Registrerte oppvåkninger", unit: "", dir: -1, score: false, bars: true, dec: 0, optional: true },
+  { key: "headache", label: "Hodepine (høyeste nivå per dag)", short: "Hodepine", unit: "", dir: -1, score: false, bars: true, dec: 0, optional: true,
+    info: levelInfo("Hodepine", [
+      [1, "Lett", "merkes, men hindrer deg ikke"],
+      [2, "Middels", "forstyrrer, vanskelig å konsentrere seg"],
+      [3, "Sterk", "må stoppe, hvile eller ta smertestillende"]]) },
+  { key: "fatigue", label: "Trøtthet (høyeste nivå per dag)", short: "Trøtthet", unit: "", dir: -1, score: false, bars: true, dec: 0, optional: true,
+    info: levelInfo("Trøtthet", [
+      [1, "Litt trøtt", "litt tung, men fungerer som vanlig"],
+      [2, "Trøtt", "merkbart sliten og tregere enn vanlig"],
+      [3, "Veldig trøtt", "sliter med å holde fokus, vil sove"],
+      [4, "Utslitt", "klarer nesten ingenting, må hvile"]]) },
   { key: "load", label: "Treningsbelastning", unit: "", dir: 0, score: false, bars: true, dec: 0 },
 ];
+
+// Forklaringer i ⓘ-boksen for hver graf. «Datoen» er alltid dagen verdien vises på.
+const info = (title, ...ps) => ({ title, html: ps.map((p) => `<p>${p}</p>`).join("") });
+const INFO = {
+  hrv: info("HRV (natt)",
+    "Hjertefrekvensvariasjon: hvor mye tiden mellom hjerteslagene varierer, målt i millisekunder. Tallet er Garmins <b>snitt gjennom natta</b>, og høyere er stort sett bedre: det tyder på at kroppen er uthvilt og i ro.",
+    "Det grå båndet er Garmins egen <b>baseline</b> (normalområdet ditt de siste ukene). Snitt av de siste 3 nettene under båndet gir varseltegnet «HRV under baseline».",
+    "Åpne ringer er <b>estimerte netter</b>: når enkeltnetter mangler, regnes de ut fra Garmins 7-dagers snitt (typisk feil 2 ms). Datoen er morgenen du våknet. HRV er mest nyttig sammenlignet med deg selv, ikke med andre."),
+  sleepScore: info("Søvnscore",
+    "Garmins samlede vurdering av natta, 0–100. Den bygger på søvntid, fordelingen mellom dyp, lett og REM-søvn, oppvåkninger, stress og hvilepuls under søvn.",
+    "Over 80 regnes som bra, under 60 som dårlig. Søvnscore under 60 minst 2 av de siste 3 nettene gir varseltegnet «Søvnscore under 60». Datoen er morgenen du våknet."),
+  sleepH: info("Søvntid",
+    "Hvor mange timer du sov, uten våkentid. Tallet kommer fra Garmins søvnregistrering (bevegelse og puls). Lurer på dagtid er ikke med.",
+    "Voksne trenger typisk 7–9 timer. Datoen er morgenen du våknet."),
+  deepMin: info("Dyp søvn",
+    "Minutter med dyp søvn (N3), anslått av klokka fra puls, HRV og bevegelse. Dyp søvn er viktigst for fysisk restitusjon og kommer mest tidlig på natta.",
+    "Vanlig er 13–23 % av søvntida, ofte 60–110 minutter. Klokka anslår søvnfasene grovere enn et søvnlaboratorium, så se på trender mer enn enkeltnetter."),
+  remMin: info("REM-søvn",
+    "Minutter med REM-søvn (drømmesøvn), anslått av klokka. REM er viktig for hukommelse og humør og kommer mest mot morgenen, så kort søvn eller tidlig vekking kutter mest REM.",
+    "Vanlig er 20–25 % av søvntida, ofte 90–120 minutter. Alkohol om kvelden demper REM. Se på trender mer enn enkeltnetter."),
+  awakeCount: info("Oppvåkninger (klokka)",
+    "Garmins egen telling av våkenperioder per natt, anslått fra bevegelse og puls. Den registreres automatisk; korte oppvåkninger der du ligger stille blir trolig ikke med, og urolig søvn kan telles som våken.",
+    "Fra august 2025. 3 eller flere oppvåkninger minst 2 av de siste 3 nettene gir varseltegnet «3+ oppvåkninger». Sammenlign gjerne med <i>Registrerte oppvåkninger</i> fra Dagbok."),
+  spo2: info("Oksygen (SpO2) natt",
+    "Snittet av oksygenmetningen i blodet gjennom natta, målt med lys fra baksiden av klokka (pulsoksymeter). Friske voksne ligger typisk på 95–100 %.",
+    "Målingen fra håndleddet er mindre presis enn en fingersensor, og bevegelse, løs rem, kalde hender og å ligge på armen gir lavere tall. Se på trender. Forutsetter at Pulse Ox under søvn er slått på i klokka (fra august 2025)."),
+  spo2Low: info("Oksygen (SpO2) laveste",
+    "Laveste oksygenmetning klokka målte i løpet av natta. Korte dykk under 90 % er vanlig i målinger fra håndleddet og skyldes ofte at du ligger på armen eller beveger deg.",
+    "Mange netter med lave verdier, særlig sammen med kraftig snorking, pustestopp som andre merker eller at du våkner og gisper, er verdt å nevne for en lege. Klokka kan ikke stille diagnoser."),
+  resp: info("Pust natt",
+    "Snitt antall åndedrag per minutt gjennom natta, anslått av klokka fra pulsen (HRV). Friske voksne har typisk 12–20 i hvile, og din egen verdi er som regel svært stabil.",
+    "Forhøyet pust flere netter på rad, gjerne sammen med høy hvilepuls og lav HRV, er et vanlig tegn på sykdom. Minst 2 over normalen din minst 2 av de siste 3 nettene gir varseltegnet «Pust ≥ 2 over normalen». Alkohol og høy temperatur i soverommet kan også gi høyere tall."),
+  bedDev: info("Leggetid (avvik fra normal)",
+    "Hvor mange timer tidligere (−) eller senere (+) du sovnet enn normalt. Tidspunktet er når klokka mener du sovnet, ikke når du la deg. Hold over grafen for å se klokkeslettet.",
+    "<b>Normal leggetid</b> er medianen av innsovningstidene i et vindu sentrert på dagen, like langt som «Snittvindu» (med 1 dag blir avviket alltid 0). Verdien vises på søvndatoen, altså morgenen du våknet.",
+    "Tidlig leggetid gir ofte flere oppvåkninger, mest fordi natta blir lengre. Prøv korrelasjonsmodus mot <i>Oppvåkninger (klokka)</i>."),
+  rhr: info("Hvilepuls",
+    "Garmins hvilepuls: laveste 30-minutterssnitt i løpet av døgnet, som regel under søvn, i slag per minutt. Lavere er stort sett bedre.",
+    "Forhøyet hvilepuls i flere dager er et vanlig tegn på sykdom, stress, alkohol eller for lite restitusjon. Snitt av de siste 3 dagene minst 5 slag over normalen din gir varseltegnet «Hvilepuls ≥ 5 over normalen»."),
+  stress: info("Stress",
+    "Garmins snittstress gjennom døgnet, 0–100, regnet ut fra HRV mens du er i ro. 0–25 er hvile, 26–50 lavt, 51–75 middels og over 75 høyt. Trening telles ikke.",
+    "Tallet måler fysiologisk belastning, ikke hvordan du føler deg: sykdom, alkohol og koffein gir også høyt stress."),
+  bbHigh: info("Body Battery maks",
+    "Høyeste Body Battery i løpet av døgnet, 0–100. Garmin regner ut Body Battery fra HRV, stress, søvn og aktivitet, og det lades mest om natta.",
+    "Toppen om morgenen viser hvor godt du ladet i natt. Ligger den lavt flere dager på rad, får du for lite restitusjon."),
+  phoneH: info("Skjermtid iPhone",
+    "Timer med en app i forgrunnen på iPhonen den dagen, lest fra macOS (<i>Del på tvers av enheter</i>). Låseskjerm og hjemskjerm telles ikke, og heller ikke apper som typisk brukes via CarPlay (kart, musikk, podkast).",
+    "Første og siste dag med data er ufullstendige og vises ikke."),
+  macH: info("Skjermtid Mac",
+    "Timer med en app i forgrunnen på denne Macen den dagen. Innloggingsvindu og skjermsparer telles ikke.",
+    "Første og siste dag med data er ufullstendige og vises ikke."),
+  screenEveH: info("Skjerm etter kl. 21:30",
+    "Bruk av iPhone eller Mac fra kl. 21:30 til du sovnet (tidspunktet fra klokka). Samtidig bruk telles én gang. Verdien vises på søvndatoen, altså morgenen etter.",
+    "Skjermbruk sent på kvelden kan utsette innsovning og redusere søvnkvaliteten."),
+  screenGapMin: info("Skjermfri før søvn",
+    "Minutter fra du sist brukte iPhone eller Mac til du sovnet, ifølge klokka. Høyere er bedre; mange anbefaler minst 30–60 minutter. Verdien vises på søvndatoen."),
+  alcohol: info("Alkohol før natta",
+    "Enheter registrert i Dagbok-appen, summert per natt: alkohol fra kl. 06 til midnatt teller for natta etter, slik at verdien står på samme dato som søvnen og HRV-en den natta.",
+    "Dager uten registrering får 0 fra første Dagbok-registrering. Prøv korrelasjonsmodus mot HRV (natt) eller Hvilepuls."),
+  wakeups: info("Registrerte oppvåkninger",
+    "Antall ganger du har registrert «Våknet» i Dagbok-appen. Registreringer etter kl. 18 teller for neste dato, slik at verdien står på samme dato som søvnen.",
+    "Dager uten registrering får 0 fra første Dagbok-registrering. Sammenlign med <i>Oppvåkninger (klokka)</i> for å se om klokka fanger dem opp."),
+  _events: info("Hendelser",
+    "Livshendelser som kan forklare gode og dårlige perioder: sykdom, reiser, ferie, jobb og lignende. Båndene går gjennom alle grafene, så du ser hva som skjedde samtidig.",
+    "Hendelsene kommer fra tre steder: <code>events.csv</code>, som du redigerer under «Hendelser» lenger ned (lokalt lagres endringene rett i fila, på GitHub Pages bare i nettleseren), øktene fra Treningslogg-appen og reiser registrert i Dagbok-appen på klokka.",
+    "Fargen viser kategorien. Hold over et bånd for navn og datoer. Periodekortene lister hendelser i perioden og de 14 dagene før."),
+  load: info("Treningsbelastning",
+    "Sum av Garmins treningsbelastning (EPOC) for øktene den dagen, anslått ut fra pulsen. Dager uten økt får 0, men bare etter første registrerte økt.",
+    "Belastning brukes ikke i helsescoren, men vises i periodekortene sammenlignet med normalen din. Dagbok-aktivitetene er holdt utenfor."),
+};
+for (const m of METRICS) if (!m.info && INFO[m.key]) m.info = INFO[m.key];
+
 const CATS = {
   trening: "Trening", jobb: "Jobb", liv: "Liv", sykdom: "Sykdom", reise: "Reise", ferie: "Ferie", familie: "Familie", annet: "Annet",
 };
@@ -27,6 +137,10 @@ const iso = (t) => new Date(t).toISOString().slice(0, 10);
 const dFmt = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const dShort = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short", timeZone: "UTC" });
 const fmtDate = (s) => dFmt.format(toDate(s));
+// Kort navn der det er trangt (avlesning, korrelasjon); grafens tittel bruker hele label.
+const short = (m) => m.short || m.label;
+// Timer fra midnatt (−1,25) som klokkeslett («22:45»).
+const clock = (h) => { const m = Math.round((((h % 24) + 24) % 24) * 60); return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const svgEl = (tag, attrs = {}) => {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -45,6 +159,7 @@ const state = {
   api: false,        // true når siden kjøres via `garmin-graf serve` (kan skrive events.csv)
   fileEvents: [],    // events.csv
   demoEvents: [],    // demohendelser (skrivebeskyttet)
+  watchEvents: [],   // økter fra klokkeappen (skrivebeskyttet)
   localEvents: lsGet(LS_EVENTS, []), // lagret i nettleseren
   editing: null,     // {source, idx} når en hendelse redigeres
   meta: {},
@@ -71,6 +186,7 @@ const allEvents = () => [
   ...state.fileEvents.map((e, i) => ({ ...e, source: "fil", idx: i })),
   ...state.localEvents.map((e, i) => ({ ...e, source: "nettleser", idx: i })),
   ...state.demoEvents.map((e, i) => ({ ...e, source: "demo", idx: i })),
+  ...state.watchEvents.map((e, i) => ({ ...e, source: "klokke", idx: i })),
 ].sort((a, b) => a.start.localeCompare(b.start));
 
 // ---------- Analyse ----------
@@ -90,10 +206,14 @@ const SIGNS = {
   hrv: "HRV under baseline",
   rhr: "Hvilepuls ≥ 5 over normalen",
   sleep: "Søvnscore under 60",
+  wake: "3+ oppvåkninger",
+  resp: "Pust ≥ 2 over normalen",
 };
 const BASELINE_DAYS = 180;
 const RHR_SIGN_BPM = 5;
 const SLEEP_SIGN_SCORE = 60;
+const RESP_SIGN = 2;         // åndedrag per minutt over normalen
+const WAKE_SIGN_COUNT = 3;   // oppvåkninger (Garmins awakeCount) per natt
 
 // Robust normal (median og spredning) per dag for én metrikk.
 // mode "robust": de siste 180 dagene før dagen, uten dager i `excl` (dårlige dager).
@@ -107,9 +227,11 @@ function baselineSeries(key, mode, excl) {
     const st = robustStats(days.filter((_, j) => ok(j)).map((d) => d[key]));
     return out.fill(st);
   }
-  // Oppstart: for de første dagene finnes ikke nok historikk; bruk de første 180 dagene.
+  // Oppstart: for de første dagene finnes ikke nok historikk; bruk de første 180 dagene
+  // fra første dag med verdi (metrikker som pust og oppvåkninger starter senere enn resten).
   const startVals = [];
-  for (let j = 0; j < Math.min(n, BASELINE_DAYS); j++) if (ok(j)) startVals.push(days[j][key]);
+  const first = days.findIndex((d) => d[key] != null);
+  for (let j = Math.max(0, first); first >= 0 && j < Math.min(n, first + BASELINE_DAYS); j++) if (ok(j)) startVals.push(days[j][key]);
   const startStats = robustStats(startVals);
   for (let i = 0; i < n; i++) {
     const w = [];
@@ -139,7 +261,8 @@ function computePass(excl) {
   });
   const smooth = rolling(score, smoothWindow);
 
-  // Varseltegn per dag
+  // Varseltegn per dag. Pust er ikke med i scoren (dir 0), men trenger en normal for tegnet.
+  const respRef = baselineSeries("resp", baseline, excl);
   const last3 = (i, key) => [i - 2, i - 1, i].filter((j) => j >= 0 && days[j][key] != null).map((j) => days[j][key]);
   const signs = days.map((d, i) => {
     if (!useSigns) return [];
@@ -153,6 +276,10 @@ function computePass(excl) {
     if (r.length >= 2 && ref.rhr[i] && mean(r) >= ref.rhr[i].med + RHR_SIGN_BPM) out.push("rhr");
     const sl = last3(i, "sleepScore");
     if (sl.length >= 2 && sl.filter((v) => v < SLEEP_SIGN_SCORE).length >= 2) out.push("sleep");
+    const rs = last3(i, "resp");
+    if (rs.length >= 2 && respRef[i] && rs.filter((v) => v >= respRef[i].med + RESP_SIGN).length >= 2) out.push("resp");
+    const aw = last3(i, "awakeCount");
+    if (aw.length >= 2 && aw.filter((v) => v >= WAKE_SIGN_COUNT).length >= 2) out.push("wake");
     return out;
   });
 
@@ -176,7 +303,26 @@ function computePass(excl) {
   return { ref, z, score, smooth, signs, dayState, metrics };
 }
 
+// Sentrert glidende median med samme vindu og krav som rolling().
+function rollingMedian(arr, w) {
+  const before = Math.floor((w - 1) / 2), after = w - 1 - before;
+  const need = Math.ceil(w / 2);
+  return arr.map((_, i) => {
+    const v = [];
+    for (let j = i - before; j <= i + after; j++) if (j >= 0 && j < arr.length && arr[j] != null) v.push(arr[j]);
+    return v.length >= need ? median(v) : null;
+  });
+}
+
+// Leggetid som avvik fra normal: innsovning minus medianen i «Snittvindu».
+function computeBedDev() {
+  const bed = state.days.map((d) => d.bedH ?? null);
+  const med = rollingMedian(bed, state.settings.smoothWindow);
+  state.days.forEach((d, i) => { d.bedDev = bed[i] != null && med[i] != null ? Math.round((bed[i] - med[i]) * 100) / 100 : null; });
+}
+
 function analyse() {
+  computeBedDev();
   const { days } = state;
   const { minLen } = state.settings;
   const n = days.length;
@@ -249,7 +395,7 @@ function buildCharts() {
   overlaySvg = svgEl("svg", { class: "event-overlay", "aria-hidden": "true" });
   root.appendChild(overlaySvg);
   const specs = [
-    { key: "_events", label: "Hendelser", events: true },
+    { key: "_events", label: "Hendelser", events: true, info: INFO._events },
     { key: "_score", label: "Helsescore", unit: "σ", dec: 2, score: true },
     ...METRICS,
   ];
@@ -263,6 +409,7 @@ function buildCharts() {
     charts.push({ spec, svg, wrap, stat: wrap.querySelector(".chart-stat") });
     wrap.addEventListener("click", () => onPickChart(spec));
     if (spec.key === "_score") addScoreInfo(wrap);
+    else if (spec.info) addMetricInfo(wrap, spec.info);
     svg.addEventListener("pointermove", (ev) => onHover(ev, svg));
     svg.addEventListener("pointerleave", () => { if (!state.drag) { state.hover = null; drawHover(); } });
     svg.addEventListener("pointerdown", (ev) => onDragStart(ev, svg));
@@ -348,7 +495,7 @@ function drawChart(c) {
   svg.innerHTML = `<defs><pattern id="gap-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--grid)" stroke-width="2"/></pattern></defs>`;
   const raw = spec.key === "_score" ? analysis.score : days.map((d) => d[spec.key] ?? null);
   const smooth = spec.key === "_score" ? analysis.smooth
-    : spec.bars ? rolling(raw.map((v, i) => (v == null && i < days.length ? 0 : v)), state.settings.smoothWindow)
+    : spec.bars && !spec.optional ? rolling(raw.map((v, i) => (v == null && i < days.length ? 0 : v)), state.settings.smoothWindow)
     : rolling(raw, state.settings.smoothWindow);
   const vis = [];
   for (let i = view.from; i <= view.to; i++) {
@@ -364,6 +511,7 @@ function drawChart(c) {
   }
   let lo = Math.min(...vis), hi = Math.max(...vis);
   if (spec.bars || spec.key === "load") lo = 0;
+  if (spec.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
   if (spec.key === "_score") {
     // Tilpass til synlige verdier, men behold 0 (= din normal) som referanse.
     lo = Math.min(lo, 0); hi = Math.max(hi, 0);
@@ -391,7 +539,7 @@ function drawChart(c) {
           const x0 = Math.max(M.l, x(g0 - 0.5)), x1 = Math.min(width - M.r, x(i - 0.5));
           const r = svgEl("rect", { x: x0, y: 0, width: x1 - x0, height: h, fill: "url(#gap-hatch)" });
           const title = svgEl("title");
-          title.textContent = `Ingen ${spec.label.toLowerCase()} fra Garmin ${fmtDate(days[g0].date)} – ${fmtDate(days[i - 1].date)} (${i - g0} dager)`;
+          title.textContent = `Ingen ${short(spec).toLowerCase()} fra Garmin ${fmtDate(days[g0].date)} – ${fmtDate(days[i - 1].date)} (${i - g0} dager)`;
           r.appendChild(title);
           svg.appendChild(r);
           if (x1 - x0 > 56) {
@@ -413,6 +561,7 @@ function drawChart(c) {
     tx.textContent = fmt(t, Math.abs(hi - lo) < 5 ? 1 : 0);
     svg.appendChild(tx);
   }
+  if (spec.zero) svg.appendChild(svgEl("line", { x1: M.l, x2: width - M.r, y1: y(0), y2: y(0), stroke: "var(--ink-2)", "stroke-width": 1 }));
   if (spec.key === "_score") {
     svg.appendChild(svgEl("line", { x1: M.l, x2: width - M.r, y1: y(0), y2: y(0), stroke: "var(--ink-2)", "stroke-width": 1 }));
     const thr = state.settings.threshold;
@@ -473,13 +622,22 @@ function drawChart(c) {
   c.cross = svgEl("line", { y1: 0, y2: h, stroke: "var(--ink-2)", "stroke-width": 1, visibility: "hidden" });
   c.marker = svgEl("circle", { r: 4, fill: spec.key === "_score" ? "var(--ink)" : "var(--line)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" });
   c.sel = svgEl("rect", { y: 0, height: h, class: "sel", visibility: "hidden" });
-  svg.append(c.sel, c.cross, c.marker);
+  c.value = svgEl("text", { class: "hover-label", visibility: "hidden" });
+  svg.append(c.sel, c.cross, c.marker, c.value);
   c.x = x; c.y = y; c.raw = raw;
+}
+
+// Bredden på en tekst i SVG-ens skrift (11px), målt med canvas.
+const measureCtx = document.createElement("canvas").getContext("2d");
+function textWidth(text, px = 11) {
+  measureCtx.font = `${px}px ${getComputedStyle(document.body).fontFamily}`;
+  return measureCtx.measureText(text).width;
 }
 
 function drawEvents(c, width, x) {
   const { days, view } = state;
   const events = allEvents();
+  // Hvert felt har en liste med opptatte [fra, til]-intervaller (bånd + etikett).
   const lanes = [];
   const placed = [];
   for (const e of events) {
@@ -487,11 +645,14 @@ function drawEvents(c, width, x) {
     const en = Math.round((toDate(e.end) - days[0].t) / DAY);
     if (en < view.from || s > view.to) continue;
     const x0 = x(Math.max(s, view.from) - 0.5), x1 = Math.max(x0 + 4, x(Math.min(en, view.to) + 0.5));
-    const labelW = Math.min(220, e.label.length * 6.2 + 8);
-    let lane = lanes.findIndex((end) => end < x0);
-    if (lane === -1) { lane = lanes.length; lanes.push(0); }
-    lanes[lane] = x1 + 4 + labelW;
-    placed.push({ e, x0, x1, lane });
+    const labelW = textWidth(e.label) + 4;
+    // Etiketten står til høyre for båndet, eller til venstre hvis den ikke får plass.
+    const left = x1 + 4 + labelW > width;
+    const from = left ? x0 - 4 - labelW : x0, to = left ? x1 : x1 + 4 + labelW;
+    let lane = lanes.findIndex((occ) => occ.every(([a, b]) => to + 6 <= a || from >= b + 6));
+    if (lane === -1) { lane = lanes.length; lanes.push([]); }
+    lanes[lane].push([from, to]);
+    placed.push({ e, x0, x1, lane, left });
   }
   const rowH = 18;
   const h = Math.max(1, lanes.length) * rowH + 4;
@@ -502,13 +663,13 @@ function drawEvents(c, width, x) {
     t.textContent = "Ingen hendelser i valgt periode – legg til i events.csv eller under";
     c.svg.appendChild(t);
   }
-  for (const { e, x0, x1, lane } of placed) {
+  for (const { e, x0, x1, lane, left } of placed) {
     const g = svgEl("g");
     const yy = 2 + lane * rowH;
     g.appendChild(svgEl("rect", { x: x0, y: yy + 3, width: x1 - x0, height: 8, rx: 3, fill: `var(--cat-${CATS[e.category] ? e.category : "annet"})` }));
     const t = svgEl("text", { x: x1 + 4, y: yy + 11 });
     t.textContent = e.label;
-    if (x1 + 4 + e.label.length * 6 > width) { t.setAttribute("x", x0 - 4); t.setAttribute("text-anchor", "end"); }
+    if (left) { t.setAttribute("x", x0 - 4); t.setAttribute("text-anchor", "end"); }
     const title = svgEl("title");
     title.textContent = `${CATS[e.category] || e.category}: ${e.label} (${fmtDate(e.start)}${e.end !== e.start ? " – " + fmtDate(e.end) : ""})`;
     g.append(t, title);
@@ -635,6 +796,24 @@ function zoomBack() {
   }
 }
 
+// Dagens verdi som tall ved siden av prikken (eller over søylen) i grafen.
+function showValue(c, i, xx) {
+  const v = c.raw?.[i];
+  if (v == null) { c.value.setAttribute("visibility", "hidden"); return; }
+  const sp = c.spec;
+  const est = state.days[i]?.[sp.key + "Est"] ? " (est.)" : "";
+  const text = (sp.key === "_score" || sp.signed ? signed(v, sp.dec) : fmt(v, sp.dec ?? 0)) + (sp.unit && sp.key !== "_score" ? " " + sp.unit : "") + est + (sp.hover ? sp.hover(state.days[i]) : "");
+  c.value.textContent = text;
+  const w = textWidth(text, 12);
+  const right = xx + 8 + w <= c.svg.clientWidth - M.r;
+  const yv = c.y(v);
+  const yy = Math.max(12, sp.bars ? yv - 5 : yv - 7);
+  c.value.setAttribute("x", sp.bars ? xx : right ? xx + 8 : xx - 8);
+  c.value.setAttribute("y", yy);
+  c.value.setAttribute("text-anchor", sp.bars ? "middle" : right ? "start" : "end");
+  c.value.setAttribute("visibility", "visible");
+}
+
 function drawHover() {
   const i = state.hover;
   const drag = state.drag && state.drag.moved ? state.drag : null;
@@ -648,7 +827,12 @@ function drawHover() {
       } else c.sel.setAttribute("visibility", "hidden");
     }
     if (!c.cross) continue;
-    if (i == null) { c.cross.setAttribute("visibility", "hidden"); c.marker?.setAttribute("visibility", "hidden"); continue; }
+    if (i == null) {
+      c.cross.setAttribute("visibility", "hidden");
+      c.marker?.setAttribute("visibility", "hidden");
+      c.value?.setAttribute("visibility", "hidden");
+      continue;
+    }
     const xx = c.x(i);
     c.cross.setAttribute("x1", xx); c.cross.setAttribute("x2", xx); c.cross.setAttribute("visibility", "visible");
     if (c.marker) {
@@ -657,6 +841,7 @@ function drawHover() {
         c.marker.setAttribute("cx", xx); c.marker.setAttribute("cy", c.y(v)); c.marker.setAttribute("visibility", "visible");
       } else c.marker.setAttribute("visibility", "hidden");
     }
+    if (c.value) showValue(c, i, xx);
   }
   // Readouten har alltid samme struktur (verdirad + én ekstralinje med fast høyde),
   // slik at høyden ikke endrer seg når man beveger musa.
@@ -666,7 +851,7 @@ function drawHover() {
   const cells = [
     `<span class="day">${drag ? dragLabel(drag) : d ? fmtDate(d.date) : "Ingen dag valgt"}</span>`,
     `<span class="cell"><span class="lbl">Score</span> <b>${d ? signed(sc, 2) : "–"}</b></span>`,
-    ...METRICS.map((m) => `<span class="cell"><span class="lbl">${esc(m.label)}</span> <b>${d ? fmt(d[m.key], m.dec) : "–"}</b>${m.unit ? " " + esc(m.unit) : ""}${d && d[m.key + "Est"] ? ` <span class="lbl" title="Estimert fra Garmins 7-dagers snitt">(est.)</span>` : ""}</span>`),
+    ...METRICS.map((m) => `<span class="cell"><span class="lbl">${esc(short(m))}</span> <b>${d ? (m.signed ? signed(d[m.key], m.dec) : fmt(d[m.key], m.dec)) : "–"}</b>${m.unit ? " " + esc(m.unit) : ""}${d && d[m.key + "Est"] ? ` <span class="lbl" title="Estimert fra Garmins 7-dagers snitt">(est.)</span>` : ""}</span>`),
   ];
   let extra = `<span class="muted">Hold over en graf for å se dagsverdier</span>`;
   if (d) {
@@ -701,7 +886,7 @@ function renderPeriods() {
   if (!visible.length) { root.innerHTML = `<div class="empty">Ingen perioder i utsnittet med valgt terskel og lengde.</div>`; return; }
   root.innerHTML = visible.map((p, k) => {
     const drivers = p.drivers.slice(0, 3).map((d) =>
-      `<li>${esc(d.m.label)}: ${fmt(d.avg, d.m.dec)}${d.m.unit ? " " + esc(d.m.unit) : ""} <span class="muted">(${signed(d.delta, d.m.dec || 1)} mot normal)</span></li>`).join("");
+      `<li>${esc(short(d.m))}: ${fmt(d.avg, d.m.dec)}${d.m.unit ? " " + esc(d.m.unit) : ""} <span class="muted">(${signed(d.delta, d.m.dec || 1)} mot normal)</span></li>`).join("");
     const load = p.loadRatio == null ? "" : `<li>Trening: ${fmt(p.loadRatio * 100)} % av normal belastning</li>`;
     const signs = p.signCounts.map((x) => `<li class="sign">⚠ ${esc(SIGNS[x.k])}: ${x.n} av ${p.length} dager</li>`).join("");
     const why = p.kind === "good" ? "" : p.byScore && p.bySigns ? "lav score og varseltegn" : p.bySigns ? "varseltegn" : "lav score";
@@ -724,7 +909,7 @@ function renderPeriods() {
 function renderEvents() {
   const events = allEvents().reverse();
   const cell = (v) => `<td class="num ${v > 0.15 ? "pos" : v < -0.15 ? "neg" : ""}">${signed(v, 2)}</td>`;
-  const srcLabel = { fil: "events.csv", nettleser: "nettleser", demo: "demo" };
+  const srcLabel = { fil: "events.csv", nettleser: "nettleser", demo: "demo", klokke: "klokke" };
   const rows = events.map((e) => {
     const s = eventScore(e);
     const editable = e.source === "fil" ? state.api : e.source === "nettleser";
@@ -1003,11 +1188,13 @@ function scoreInfoHTML() {
   <p>Sentrert snitt over <b>${st.smoothWindow}</b> ${st.smoothWindow === 1 ? "dag (ingen glatting)" : "dager"}; <i>n<sub>d</sub></i> er antall dager med verdi, minst ${Math.ceil(st.smoothWindow / 2)}. Velges med «Snittvindu».</p>
 
   <h4>5. Varseltegn ${st.useSigns ? "" : "(slått av nå)"}</h4>
-  <p>Tre konkrete tegn, hvert vurdert over de siste 3 dagene (minst 2 med verdi). Antall aktive tegn dag <i>d</i> kalles <i>S<sub>d</sub></i>.</p>
+  <p>Fem konkrete tegn, hvert vurdert over de siste 3 dagene (minst 2 med verdi). Antall aktive tegn dag <i>d</i> kalles <i>S<sub>d</sub></i>.</p>
   <ul class="info-list">
     <li><b>HRV under baseline:</b> snitt av siste 3 netter under Garmins nedre baseline-grense (uten baseline: normal − 1 MAD-σ).</li>
     <li><b>Hvilepuls forhøyet:</b> snitt av siste 3 dager ≥ normal + ${RHR_SIGN_BPM} slag/min.</li>
     <li><b>Dårlig søvn:</b> søvnscore under ${SLEEP_SIGN_SCORE} minst 2 av siste 3 netter.</li>
+    <li><b>Forhøyet pust:</b> minst ${RESP_SIGN} åndedrag per minutt over normalen minst 2 av siste 3 netter. Et vanlig tegn på sykdom. Finnes fra august 2025.</li>
+    <li><b>Urolige netter:</b> ${WAKE_SIGN_COUNT} eller flere oppvåkninger (Garmins telling) minst 2 av siste 3 netter. Finnes fra august 2025.</li>
   </ul>
 
   <h4>6. Dårlige perioder (med hysterese)</h4>
@@ -1028,11 +1215,21 @@ function scoreInfoHTML() {
 }
 
 function addScoreInfo(wrap) {
+  addInfo(wrap, "Slik regnes helsescoren", scoreInfoHTML);
+}
+
+// Info-boks for en graf med `info: { title, html }` i METRICS.
+function addMetricInfo(wrap, info) {
+  addInfo(wrap, info.title, () =>
+    `<div class="info-head"><h3>${esc(info.title)}</h3><button class="info-close" aria-label="Lukk">✕</button></div>${info.html}`);
+}
+
+function addInfo(wrap, label, htmlFn) {
   const title = wrap.querySelector(".chart-title");
   const btn = document.createElement("button");
   btn.className = "info-btn";
   btn.type = "button";
-  btn.setAttribute("aria-label", "Informasjon om helsescoren");
+  btn.setAttribute("aria-label", `Informasjon: ${label}`);
   btn.setAttribute("aria-expanded", "false");
   btn.innerHTML = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="4.6" r="1" fill="currentColor"/><rect x="7.25" y="6.6" width="1.5" height="5.4" rx="0.75" fill="currentColor"/></svg><span class="info-tip" role="tooltip">Informasjon</span>`;
   title.appendChild(btn);
@@ -1040,14 +1237,14 @@ function addScoreInfo(wrap) {
   pop.className = "info-pop";
   pop.hidden = true;
   pop.setAttribute("role", "dialog");
-  pop.setAttribute("aria-label", "Slik regnes helsescoren");
+  pop.setAttribute("aria-label", label);
   wrap.appendChild(pop);
 
   let timer = null, pinned = false, closeTimer = null;
   const open = () => {
     clearTimeout(closeTimer);
     if (!pop.hidden) return;
-    pop.innerHTML = scoreInfoHTML();
+    pop.innerHTML = htmlFn();
     pop.querySelector(".info-close").addEventListener("click", (e) => { e.stopPropagation(); close(true); });
     pop.hidden = false;
     btn.setAttribute("aria-expanded", "true");
@@ -1163,7 +1360,7 @@ function setPickHint() {
   }
   el.hidden = !corr.picking;
   if (corr.picking === 1) el.innerHTML = `<b>1/2</b> Klikk på grafen som skal være <b>y-aksen</b> (det du vil forklare, f.eks. Helsescore).`;
-  if (corr.picking === 2) el.innerHTML = `<b>2/2</b> y-akse: <b>${esc(specFor(corr.y).label)}</b>. Klikk på grafen som skal være <b>x-aksen</b> (f.eks. Treningsbelastning).`;
+  if (corr.picking === 2) el.innerHTML = `<b>2/2</b> y-akse: <b>${esc(short(specFor(corr.y)))}</b>. Klikk på grafen som skal være <b>x-aksen</b> (f.eks. Treningsbelastning).`;
 }
 
 function onPickChart(spec) {
@@ -1223,8 +1420,8 @@ function renderCorr() {
   $("#corr-window-out").textContent = w === 1 ? "1 d (ingen)" : `${w} d`;
   $("#corr-lag-out").textContent = `${lag > 0 ? "+" : ""}${lag} d`;
   $("#corr-lag-help").textContent = lag === 0 ? "samme dag"
-    : lag > 0 ? `${sy.label} ${lag} d etter ${sx.label.toLowerCase()}` : `${sy.label} ${-lag} d før ${sx.label.toLowerCase()}`;
-  $("#corr-title").textContent = `${sy.label} mot ${sx.label.toLowerCase()}`;
+    : lag > 0 ? `${short(sy)} ${lag} d etter ${short(sx).toLowerCase()}` : `${short(sy)} ${-lag} d før ${short(sx).toLowerCase()}`;
+  $("#corr-title").textContent = `${short(sy)} mot ${short(sx).toLowerCase()}`;
 
   const xs = trailingMean(seriesFor(corr.x), w), ys = trailingMean(seriesFor(corr.y), w);
   const pairs = pairsFor(xs, ys, lag);
@@ -1285,8 +1482,8 @@ function drawScatter(pairs, fit, sx, sy) {
   const [ylo, yhi] = padRange(Math.min(...pairs.map((p) => p.y)), Math.max(...pairs.map((p) => p.y)));
   const m = { l: 56, r: 12, t: 10, b: 40 };
   const { x, y } = axisFrame(svg, W, H, m, xlo, xhi, ylo, yhi,
-    `${sx.label}${unitOf(sx)}${state.settings.corrWindow > 1 ? `, snitt ${state.settings.corrWindow} d` : ""}`,
-    `${sy.label}${unitOf(sy)}${state.settings.corrLag ? ` (${state.settings.corrLag > 0 ? "+" : ""}${state.settings.corrLag} d)` : ""}`,
+    `${short(sx)}${unitOf(sx)}${state.settings.corrWindow > 1 ? `, snitt ${state.settings.corrWindow} d` : ""}`,
+    `${short(sy)}${unitOf(sy)}${state.settings.corrLag ? ` (${state.settings.corrLag > 0 ? "+" : ""}${state.settings.corrLag} d)` : ""}`,
     decFor(xlo, xhi, sx.dec), decFor(ylo, yhi, sy.dec));
   if (sy.key === "_score" && ylo < 0 && yhi > 0)
     svg.appendChild(svgEl("line", { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: "var(--ink-2)" }));
@@ -1319,7 +1516,7 @@ function drawCorrHover() {
   const sx = specFor(corr.x), sy = specFor(corr.y);
   dot.setAttribute("cx", p.px); dot.setAttribute("cy", p.py); dot.setAttribute("visibility", "visible");
   const W = $("#corr-scatter").clientWidth;
-  lab.textContent = `${fmtDate(state.days[p.i].date)} · ${sx.label} ${fmt(p.x, Math.max(1, sx.dec ?? 0))} · ${sy.label} ${fmt(p.y, Math.max(1, sy.dec ?? 0))}`;
+  lab.textContent = `${fmtDate(state.days[p.i].date)} · ${short(sx)} ${fmt(p.x, Math.max(1, sx.dec ?? 0))} · ${short(sy)} ${fmt(p.y, Math.max(1, sy.dec ?? 0))}`;
   const right = p.px > W * 0.6;
   lab.setAttribute("x", right ? p.px - 12 : p.px + 12); lab.setAttribute("y", p.py - 10);
   lab.setAttribute("text-anchor", right ? "end" : "start");
@@ -1401,8 +1598,8 @@ function drawCorrSeries(xs, ys, sx, sy) {
     svg.appendChild(t);
   }
   $("#corr-series-legend").innerHTML =
-    `<span><span class="swatch" style="background:var(--line);height:3px;vertical-align:3px"></span>${esc(sy.label)} (y)</span>` +
-    `<span><span class="swatch" style="background:var(--cat-jobb);height:3px;vertical-align:3px"></span>${esc(sx.label)} (x)</span>`;
+    `<span><span class="swatch" style="background:var(--line);height:3px;vertical-align:3px"></span>${esc(short(sy))} (y)</span>` +
+    `<span><span class="swatch" style="background:var(--cat-jobb);height:3px;vertical-align:3px"></span>${esc(short(sx))} (x)</span>`;
 }
 
 // ---------- Oppstart ----------
@@ -1426,9 +1623,24 @@ async function main() {
   const map = new Map(daily.map((d) => [d.date, d]));
   const t0 = toDate(daily[0].date).getTime(), t1 = toDate(daily[daily.length - 1].date).getTime();
   for (let t = t0; t <= t1; t += DAY) { const k = iso(t); state.days.push({ ...(map.get(k) || {}), date: k, t }); }
+  // Skjermtid lagres i minutter, men vises i timer.
+  for (const d of state.days) {
+    for (const [from, to] of [["phoneMin", "phoneH"], ["macMin", "macH"], ["screenEveMin", "screenEveH"]]) {
+      if (d[from] != null) d[to] = Math.round(d[from] / 6) / 10;
+    }
+  }
+  for (let i = METRICS.length - 1; i >= 0; i--) {
+    if (METRICS[i].optional && !state.days.some((d) => d[METRICS[i].key] != null)) METRICS.splice(i, 1);
+  }
+  // Dyp søvn og REM lagres i timer, men vises i minutter.
+  for (const d of state.days) {
+    if (d.deepH != null) d.deepMin = Math.round(d.deepH * 60);
+    if (d.remH != null) d.remMin = Math.round(d.remH * 60);
+  }
   state.activities = activities;
   state.demoEvents = events.filter((e) => e.demo);
-  state.fileEvents = events.filter((e) => !e.demo);
+  state.watchEvents = events.filter((e) => e.watch);
+  state.fileEvents = events.filter((e) => !e.demo && !e.watch);
   // Kjøres siden via `garmin-graf serve`, finnes et API som kan skrive events.csv direkte.
   try {
     const r = await fetch("api/events", { cache: "no-store" });

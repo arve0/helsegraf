@@ -78,27 +78,101 @@ Kategorier: `trening`, `jobb`, `liv`, `sykdom`, `reise`, `ferie`, `familie`, `an
 
 **På den publiserte siden** (GitHub Pages) finnes det ingen server som kan skrive fila. Da lagres nye hendelser bare i nettleseren (localStorage) og merkes med kilde «nettleser». Bruk «Kopier nettleserhendelser som CSV» og lim inn i `events.csv`. Åpner du siden lokalt via `serve` senere, får du en knapp for å flytte dem rett inn i `events.csv`.
 
-Treningsøkter fra klokka hentes automatisk og vises som treningsbelastning per dag. Du trenger ikke legge dem inn som hendelser, men det kan være nyttig å merke treningsblokker og konkurranser.
+Treningsøkter fra klokka hentes automatisk og vises som treningsbelastning per dag. Du trenger ikke legge dem inn som hendelser, men det kan være nyttig å merke treningsblokker og konkurranser. Økter fra klokkeappen under blir hendelser automatisk.
+
+### Klokkeapper: Treningslogg og Dagbok
+
+Mappa `klokke/` inneholder to små Connect IQ-apper for Forerunner 955, hver i sin mappe: **Treningslogg** (`klokke/treningslogg/`) for løse treningsøkter og **Dagbok** (`klokke/dagbok/`) for hendelser som hodepine og alkohol. Begge sender data via Garmin Connect, så du trenger ingen egen server.
+
+#### Treningslogg
+
+**Treningslogg** er laget for økter uten fast opplegg: du starter en økt, velger øvelser underveis hvis du vil, og lagrer. Det er ingen sett eller repetisjoner.
+
+**Bruk på klokka:**
+
+1. Åpne *Treningslogg* og velg *Styrke*, *Mobilitet* eller *Kondisjon inne*. Tidtakingen starter med en gang.
+2. **BACK/LAP** velger øvelse. Gruppene er oppvarming (roing, sykling …), stang, frivekt, maskin, kroppsvekt og mobilitet. Øvelser du allerede har gjort i økta, ligger øverst, så det er raskt å veksle i supersett. Klokka gir et kort vibrasjonsblipp som kvittering. Hvert sekund merkes med øvelsen som pågår, så du får tid per øvelse. (Runder brukes ikke, fordi klokka vibrerer lenge ved hver ny runde.)
+3. **START/STOP** gir pausemeny: *Fortsett*, *Lagre* eller *Forkast*.
+
+Økta lagres som en vanlig aktivitet (sport *training*, f.eks. undersport *strength_training*), med puls, og synkroniseres via Garmin Connect. `garmin-graf fetch` laster ned den originale FIT-fila for slike aktiviteter og leser øvelsene. I appen blir økta en hendelse i kategori *trening*, f.eks. «Styrke 43 min: Sykling, Knebøy, Benkpress», med kilde «klokke».
+
+Øvelseslista står i `klokke/treningslogg/source/Ovelser.mc` og kan endres fritt. Bygg appen på nytt etterpå.
+
+#### Dagbok
+
+**Dagbok** registrerer hendelser som kan påvirke helsa:
+
+| Hendelse | Nivåer | Graf i appen |
+|---|---|---|
+| Våknet | ingen, registreres med én gang | *Registrerte oppvåkninger* per natt |
+| Hodepine | Lett, Middels, Sterk (1–3) | *Hodepine (høyeste nivå per dag)*, se ⓘ i grafen |
+| Trøtthet | Litt trøtt, Trøtt, Veldig trøtt, Utslitt (1–4) | *Trøtthet (høyeste nivå per dag)*, se ⓘ i grafen |
+| Alkohol | 1–10 enheter | *Alkohol før natta*, sum per natt |
+| Reise | Hytta, Familie, Hotell, så når den startet (i dag … 3 dager siden) og antall dager (1–14) | Hendelse i kategori *reise* over dagene, f.eks. «Hytta (3 dager)» |
+
+**Bruk på klokka:** Åpne *Dagbok*, velg hendelse og nivå, og så når det skjedde (*Nå*, *15 min siden* … *12 t siden*). Blir du stående på et nivå for hodepine eller trøtthet i 1,5 sekund, vises en kort beskrivelse av nivået. *Våknet* registreres med en gang, så det går raskt midt på natta. Klokka gir et kort blipp, sender hendelsen (ca. 2 sekunder) og lukker appen.
+
+**Hvordan det sendes:** Hver hendelse blir en egen aktivitet på ca. 2 sekunder med sport *annet*, oppkalt etter hendelsen: «Hodepine lett», «Veldig trøtt», «Alkohol 3 enh.», «Våknet 03:10», «Hytta 4 dager». Klokka lagrer aktiviteten og synkroniserer den med Garmin Connect som en vanlig økt: over Bluetooth til Connect-appen på telefonen, eller over wifi hvis det er satt opp på klokka. Er telefonen utenfor rekkevidde, ligger aktiviteten på klokka til neste synkronisering. Selve hendelsen ligger i et eget FIT-felt (`hendelser`), f.eks. `h2-145`: hodepine 2 for 145 minutter siden. For reise er verdien kategori × 100 + antall dager, så `r103-1440` er hytta i 3 dager, startet i går. `garmin-graf fetch` laster ned FIT-fila, og Dagbok-aktivitetene holdes utenfor treningstallene. Blir appen avbrutt før hendelsen er sendt, sendes den neste gang du åpner appen (eller med *Send nå*).
+
+**Fjerne hendelser:** Slett aktiviteten i Garmin Connect (appen: *Aktiviteter* → åpne aktiviteten → *⋯* → *Slett aktivitet*). Navnet viser hvilken hendelse det er. Neste `mise run oppdater` ser at aktiviteten er borte og hopper over den lokale FIT-fila. Sletter du en hendelse som er eldre enn 7 dager, må aktivitetslista hentes på nytt så langt tilbake: `uv run garmin-graf fetch --refresh-days 30`.
+
+**Hvilken dato hendelsen havner på:** Hodepine og trøtthet havner på kalenderdagen. Alkohol og oppvåkninger havner på natta de hører til, altså samme dato som søvnen og HRV-en den natta (Garmin bruker datoen du våkner): alkohol drukket fra kl. 06 til midnatt teller for natta etter, og oppvåkninger registrert etter kl. 18 teller for neste dato. Fra første registrering får dager uten registreringer verdien 0, så snitt og korrelasjoner blir riktige. Det forutsetter at du registrerer alt. Bruk korrelasjonsmodusen, f.eks. *Alkohol før natta* mot *HRV (natt)*.
+
+Hendelsestypene står i `klokke/dagbok/source/Hendelser.mc` og `garmin_graf/fit.py` (`DAGBOK_CODES`). Endrer du dem, oppdater begge.
+
+#### Installasjon (én gang)
+
+1. Installer verktøyene med [mise](https://mise.jdx.dev/): `mise install` (Java 17, uv, en kommandolinjeversjon av SDK Manager og OpenMTP, se `mise.toml`). Les og godta lisensavtalen (`mise run klokke:avtale`, deretter `connect-iq-sdk-manager agreement accept --agreement-hash=<hash>`), logg inn (`connect-iq-sdk-manager login`, åpner Garmins innlogging i nettleseren) og last ned SDK og enhetsfil med `mise run klokke:sdk`. Alternativt: last ned [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/) med grafisk grensesnitt, installer nyeste SDK og enheten *Forerunner 955*.
+2. Bygg begge appene: `mise run klokke:bygg` (eller `./klokke/bygg.sh`). Alle `klokke:`-oppgavene tar valgfritt et appnavn, f.eks. `mise run klokke:installer dagbok`. Appnavnet kan fullføres med Tab (fish får mise-fullføring fra Homebrew automatisk; i zsh/bash, se `mise completion --help`). Skriptet lager en utviklernøkkel i `~/.config/garmin/connectiq-developer-key.der` første gang. Nøkkelen skal ikke inn i git.
+3. Test i simulatoren (valgfritt): `mise run klokke:sim treningslogg` eller `mise run klokke:sim dagbok`.
+4. Koble klokka til med USB og kjør `mise run klokke:installer`. Det bygger appene og kopierer dem til `GARMIN/APPS` på klokka (klokka flytter dem inn i sitt eget lager, så filene forsvinner fra mappa). Mac ser ikke klokka som disk, så skriptet `klokke/mtp.py` bruker MTP-biblioteket som følger med OpenMTP (installert isolert av `mise install`). Koble fra, så ligger appene i aktivitetslista. Andre kommandoer: `mise run klokke:avinstaller` sletter appene, `mise run klokke:logg` henter krasjlogger til `tmp/klokke-logg`, og `python3 klokke/mtp.py ls GARMIN/APPS` lister filer. Står OpenMTP og blar i klokka samtidig, kan den holde den opptatt. Vil du heller bla i filene selv: `mise run openmtp`.
+
+Appen må ikke publiseres i Connect IQ Store for å virke. Vil du slippe USB ved oppdateringer, kan den lastes opp som en beta-app som bare du ser.
+
+### Skjermtid fra iPhone og Mac (valgfritt, bare macOS)
+
+macOS logger hvilken app som er i forgrunnen i den lokale Biome-databasen, både for denne Macen og, når **«Del på tvers av enheter»** er på under Skjermtid på iPhonen, for telefonen. Databasen er beskyttet og krever Full disktilgang. For at verken terminalen eller Python skal trenge den tilgangen, kopierer et lite eget program bare app-strømmen (`App.InFocus`) inn i repoet.
+
+**Oppsett (én gang):**
+
+1. Slå på «Del på tvers av enheter» under Skjermtid på iPhonen.
+2. Kjør `./skjermtid/installer.sh`. Skriptet bygger `~/.local/bin/garmin-graf-skjermtid` fra `skjermtid/kopi.swift` (ca. 50 linjer) og installerer en launchd-jobb som kjører det hver 6. time.
+3. Gi Full disktilgang til `~/.local/bin/garmin-graf-skjermtid`: Systeminnstillinger → Personvern og sikkerhet → Full disktilgang → **+** → ⌘⇧G og lim inn stien. Bygges programmet på nytt, må tilgangen gis på nytt.
+
+Etterpå ber `uv run garmin-graf skjermtid` (og `update`) jobben om en ny kopi, leser bruksperiodene og bygger siden på nytt. Kopiene i `data/raw/skjermtid/biome/` beholdes, så historikken blir liggende selv om macOS bare tar vare på iPhone-data i rundt en uke. Avinstaller med `./skjermtid/installer.sh avinstaller`.
+
+Siden får fire ekstra grafer når det finnes data:
+
+| Graf | Betydning |
+|---|---|
+| Skjermtid iPhone | Timer i bruk per dag, uten bilapper (se under) |
+| Skjermtid Mac | Timer med en app i forgrunnen på denne Macen per dag |
+| Skjerm etter kl. 21:30 | Timer med bruk av iPhone eller Mac fra kl. 21:30 til innsovning (Garmins søvnstart), lagret på søvndatoen. Samtidig bruk telles én gang |
+| Skjermfri før søvn | Minutter fra siste bruk av iPhone eller Mac til innsovning |
+
+**Bilbruk:** Biome logger bare at CarPlay kobles til (`com.apple.CarPlaySplashScreen`), ikke når det kobles fra, så bilturer kan ikke avgrenses. Bruk på bilskjermen ser i liten grad ut til å bli logget som forgrunnsbruk på telefonen. For sikkerhets skyld telles kart-, musikk- og podkastapper på iPhonen ikke med (Apple Kart, Google Maps, Waze, Spotify, Apple Music, Podkaster, Overcast, Pocket Casts, Audible). Lista er `CAR_APPS` i `garmin_graf/skjermtid.py`.
+
+**Forbehold:** formatet er udokumentert og leses med et enkelt mønster, så det kan slutte å virke etter en macOS-oppdatering. På Macen teller tid med en app i forgrunnen, også om du har gått fra maskinen uten at skjermen er låst. Bruksperiodene lagres i `data/raw/skjermtid/`, som ikke er i git. GitHub-arbeidsflyten har ikke tilgang til Macen din, så skjermtid kommer bare med når du bygger lokalt.
 
 ### 6. Les grafene
 
 - **Hendelser** øverst, fargekodet etter kategori. Hver hendelse vises også som et svakt farget bånd med tydelige kanter gjennom alle grafene, så du kan se helsedataene før, under og etter.
 - **Helsescore** er et samlet mål på hvordan dagen var sammenlignet med din egen normal (0 = normal, positivt = bedre). De stiplede linjene viser terskelen.
-- **HRV, søvnscore, søvntid, hvilepuls, stress, Body Battery og treningsbelastning** vises som små grafer med samme tidsakse. Prikkene er dagsverdier og linjen er et sentrert glidende snitt (standard 7 dager, velges med «Snittvindu»). Det grå båndet i HRV-grafen er Garmins egen baseline.
+- **HRV, søvnscore, søvntid, dyp søvn og REM-søvn (minutter), hvilepuls, stress, Body Battery og treningsbelastning** vises som små grafer med samme tidsakse. Prikkene er dagsverdier og linjen er et sentrert glidende snitt (standard 7 dager, velges med «Snittvindu»). Det grå båndet i HRV-grafen er Garmins egen baseline. *Oppvåkninger (klokka)* er Garmins egen telling av våkenperioder per natt (`awakeCount`, finnes fra august 2025). Den registreres automatisk, i motsetning til *Registrerte oppvåkninger* fra Dagbok. *Oksygen (SpO2)* (snitt og laveste) og *Pust* (åndedrag per minutt) kommer fra søvnmålingen og finnes fra august 2025. *Leggetid (avvik fra normal)* viser hvor mange timer tidligere (−) eller senere (+) du sovnet enn medianen i et glidende vindu like langt som «Snittvindu»; hold over grafen for klokkeslettet. Hver graf har en **ⓘ-knapp** som forklarer hva tallet er, hvor det kommer fra og hvilken dato det havner på.
 - **Røde bånd** markerer dårlige perioder og går gjennom alle grafene. **Grønne bånd** markerer gode perioder, der snittet ligger minst én terskel over normalen og ingen varseltegn er aktive. De kan slås av med «Vis gode perioder».
 - Hold musepekeren over en graf for å se alle verdier og aktiviteter for den dagen.
-- **Klikk og dra** over en graf for å markere en periode og zoome inn på den. **Dobbeltklikk**, **Esc** eller **← Tilbake** går tilbake til forrige utsnitt. Knappene for 3 mnd–Alt nullstiller.
+- **Klikk og dra** over en graf for å markere en periode og zoome inn på den. **Dobbeltklikk**, **Esc** eller **← Tilbake** går tilbake til forrige utsnitt. Knappene for 1 mnd–Alt nullstiller.
 
 Innstillinger øverst:
 
 | Innstilling | Hva den gjør |
 |---|---|
-| Tidsrom | 3 mnd – alt |
+| Tidsrom | 1 mnd – alt |
 | Terskel | Hvor langt under normalen (i robuste standardavvik) snittet må falle før en dårlig periode starter (standard 1,0). Perioden slutter først når snittet er tilbake over halve terskelen. |
 | Min. lengde | Korteste periode som vises |
 | Snittvindu | Antall dager i det glidende snittet for linjene og periodene (1–30, 1 = av). Kortere vindu gir flere og kortere perioder, lengre vindu viser de store trendene. |
 | Referanse | Hvordan normalen regnes. *Siste 180 dager, uten dårlige dager* (standard) følger sesong og form over tid. *Hele datasettet, uten dårlige dager* gir én fast normal. I begge holdes dårlige dager utenfor, så en lang dårlig periode ikke blir «normal». |
-| Varseltegn | Slår av/på de tre varseltegnene (HRV under baseline, hvilepuls ≥ 5 over normalen, søvnscore under 60). To tegn samtidig gir en dårlig dag, uansett score. |
+| Varseltegn | Slår av/på de fem varseltegnene (HRV under baseline, hvilepuls ≥ 5 over normalen, søvnscore under 60, pust ≥ 2 over normalen, 3+ oppvåkninger). To tegn samtidig gir en dårlig dag, uansett score. |
 | Vis gode perioder | Markerer gode perioder (på som standard): de starter ved snitt ≥ +terskel uten varseltegn og varer til snittet er under +terskel/2. |
 | Metrikker i score | Velg hvilke metrikker som teller i helsescoren |
 
@@ -113,7 +187,7 @@ Under grafene finner du:
 2. Klikk på grafen som skal være **y-aksen**, altså det du vil forklare (for eksempel Helsescore).
 3. Klikk på grafen som skal være **x-aksen** (for eksempel Treningsbelastning).
 
-Da erstattes grafene av korrelasjonsvisningen for utsnittet du har valgt (3 mnd–Alt eller zoom):
+Da erstattes grafene av korrelasjonsvisningen for utsnittet du har valgt (1 mnd–Alt eller zoom):
 
 - **Punktdiagram** med én prikk per dag. Fargen går fra lys (eldre) til mørk (nyere), og den svarte linja er regresjonslinja. Hold over en prikk for å se dagen.
 - **r** (Pearson), **ρ** (Spearman, tåler uteliggere bedre), **R²** og antall dager, med en tolkning i ord.
@@ -165,6 +239,10 @@ events.csv ───────────────────────
 |---|---|
 | `garmin_graf/fetch.py` | Henter rådata i biter, med gjenforsøk ved 429/5xx og hopper over biter som allerede er hentet |
 | `garmin_graf/build.py` | Normaliserer rådata til dagsrader. Tolerant uttrekk av feltnavn (se under) |
+| `garmin_graf/skjermtid.py` | Leser skjermtid for iPhone og Mac fra kopien av Biome og lager sammendrag per dag |
+| `skjermtid/` | Kopieringsprogrammet (`kopi.swift`) med Full disktilgang og `installer.sh` for launchd-jobben |
+| `garmin_graf/fit.py` | Laster ned og leser FIT-filer fra klokkeappene (øvelser med tid per øvelse, Dagbok-hendelser) |
+| `klokke/` | Connect IQ-appene *Treningslogg* og *Dagbok* (Monkey C), byggeskriptet `bygg.sh` og `mtp.py` for filoverføring over USB |
 | `garmin_graf/demo.py` | Syntetiske data i samme form som API-et |
 | `garmin_graf/cli.py` | Kommandoene `fetch`, `build`, `update`, `demo`, `serve` |
 | `garmin_graf/server.py` | Lokal webserver med API for å lese og skrive `events.csv` (`GET`/`PUT /api/events`) |
@@ -196,8 +274,9 @@ Appen bruker Garmins offisielle Python-klient [`garmin-connect-personal-api-pyth
 | Body Battery | `GET /wellness-service/wellness/bodyBattery/reports/daily?startDate&endDate` | `get_daily_body_battery` | 28 d |
 | Daglig sammendrag (hvilepuls, skritt m.m.) | `GET /usersummary-service/v2/dailysummaries?startDate&endDate` | `get_daily_summaries` | 180 d |
 | Aktiviteter | `GET /activitylist-service/activities/search/activities` | `search_activities` | 90 d, sider à 100 |
+| Original FIT-fil (bare trenings- og styrkeøkter og Dagbok, for klokkeappene) | `GET /download-service/files/activity/{id}` | `download_activity` | én gang per aktivitet |
 
-API-et har flere endepunkter som ikke brukes ennå (SpO2, VO2 maks, vekt, hydrering, fitnessalder, pulssoner, FIT-filer for aktiviteter). Mer om API-et: [Garmin Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) og [Swagger-dokumentasjonen](https://developer.garmin.com/gc-developer-program/personal/swagger-docs/).
+API-et har flere endepunkter som ikke brukes ennå (SpO2, VO2 maks, vekt, hydrering, fitnessalder, pulssoner). Mer om API-et: [Garmin Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) og [Swagger-dokumentasjonen](https://developer.garmin.com/gc-developer-program/personal/swagger-docs/).
 
 ### Normalisering av data
 
@@ -229,6 +308,8 @@ Alt regnes ut i nettleseren (`analyse()` i `site/app.js`), så du kan justere in
    - HRV-snitt under Garmins nedre baseline-grense
    - hvilepuls-snitt ≥ normal + 5 slag/min
    - søvnscore under 60 minst 2 av 3 netter
+   - pust minst 2 åndedrag/min over normalen minst 2 av 3 netter, fra august 2025
+   - 3 eller flere oppvåkninger (Garmins `awakeCount`) minst 2 av 3 netter, fra august 2025
 6. **Dårlige perioder med hysterese:** starter når snittet er ≤ −terskel *eller* minst 2 varseltegn er aktive, og varer til snittet er over −terskel/2 *og* færre enn 2 tegn er aktive. Opphold på inntil 3 dager slås sammen, og perioder kortere enn minimumslengden forkastes. **Gode perioder** er speilbildet: de starter ved snitt ≥ +terskel uten varseltegn og varer til snittet er under +terskel/2 eller et varseltegn slår ut.
 7. **Kobling mot hendelser:** for hver periode vises hendelser som overlapper eller starter inntil 14 dager før, og treningsbelastning sammenlignet med snittet. For hver hendelse vises snittscoren før, under og etter.
 
