@@ -1,0 +1,290 @@
+[
+ {
+  "s": 798357900.0,
+  "e": 798360300.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798361500.0,
+  "e": 798366900.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798372300.0,
+  "e": 798373800.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798375900.0,
+  "e": 798383100.0,
+  "app": "com.microsoft.VSCode",
+  "dev": "mac"
+ },
+ {
+  "s": 798386400.0,
+  "e": 798388500.0,
+  "app": "com.apple.Maps",
+  "dev": "iphone"
+ },
+ {
+  "s": 798404400.0,
+  "e": 798408000.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798407100.0,
+  "e": 798408900.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798410220.0,
+  "e": 798410820.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798444300.0,
+  "e": 798446700.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798447900.0,
+  "e": 798453300.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798458700.0,
+  "e": 798460200.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798462300.0,
+  "e": 798469500.0,
+  "app": "com.microsoft.VSCode",
+  "dev": "mac"
+ },
+ {
+  "s": 798472800.0,
+  "e": 798474900.0,
+  "app": "com.apple.Maps",
+  "dev": "iphone"
+ },
+ {
+  "s": 798490800.0,
+  "e": 798494400.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798493500.0,
+  "e": 798495300.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798494880.0,
+  "e": 798495480.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798530700.0,
+  "e": 798533100.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798534300.0,
+  "e": 798539700.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798545100.0,
+  "e": 798546600.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798548700.0,
+  "e": 798555900.0,
+  "app": "com.microsoft.VSCode",
+  "dev": "mac"
+ },
+ {
+  "s": 798559200.0,
+  "e": 798561300.0,
+  "app": "com.apple.Maps",
+  "dev": "iphone"
+ },
+ {
+  "s": 798577200.0,
+  "e": 798580800.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798579900.0,
+  "e": 798581700.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798582540.0,
+  "e": 798583140.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798617100.0,
+  "e": 798619500.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798620700.0,
+  "e": 798626100.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798631500.0,
+  "e": 798633000.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798635100.0,
+  "e": 798642300.0,
+  "app": "com.microsoft.VSCode",
+  "dev": "mac"
+ },
+ {
+  "s": 798645600.0,
+  "e": 798647700.0,
+  "app": "com.apple.Maps",
+  "dev": "iphone"
+ },
+ {
+  "s": 798663600.0,
+  "e": 798667200.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798666300.0,
+  "e": 798668100.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798669420.0,
+  "e": 798670020.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798703500.0,
+  "e": 798705900.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798707100.0,
+  "e": 798712500.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798717900.0,
+  "e": 798719400.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798721500.0,
+  "e": 798728700.0,
+  "app": "com.microsoft.VSCode",
+  "dev": "mac"
+ },
+ {
+  "s": 798732000.0,
+  "e": 798734100.0,
+  "app": "com.apple.Maps",
+  "dev": "iphone"
+ },
+ {
+  "s": 798750000.0,
+  "e": 798753600.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798752700.0,
+  "e": 798754500.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798758400.0,
+  "e": 798759000.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798789900.0,
+  "e": 798792300.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ },
+ {
+  "s": 798793500.0,
+  "e": 798798900.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798804300.0,
+  "e": 798805800.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798807900.0,
+  "e": 798815100.0,
+  "app": "com.microsoft.VSCode",
+  "dev": "mac"
+ },
+ {
+  "s": 798818400.0,
+  "e": 798820500.0,
+  "app": "com.apple.Maps",
+  "dev": "iphone"
+ },
+ {
+  "s": 798836400.0,
+  "e": 798840000.0,
+  "app": "com.example.chat",
+  "dev": "iphone"
+ },
+ {
+  "s": 798839100.0,
+  "e": 798840900.0,
+  "app": "com.apple.Safari",
+  "dev": "mac"
+ },
+ {
+  "s": 798845280.0,
+  "e": 798845880.0,
+  "app": "com.apple.mobilesafari",
+  "dev": "iphone"
+ }
+]

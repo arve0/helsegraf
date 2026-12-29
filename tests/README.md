@@ -1,0 +1,74 @@
+# Tester
+
+Testene beskriver hva garmin-graf skal gjøre, ikke hvordan koden ser ut. De kjører mot
+**fiktive testdata** og starter programmet som en bruker eller nettleser ville gjort. Derfor
+er de også spesifikasjonen for den nye TypeScript/Tauri-versjonen i `app/`: samme tester skal
+passere for begge.
+
+```sh
+mise run test                       # alle tester mot Python-versjonen
+mise run test --project ui          # bare én gruppe (data, api eller ui)
+mise run test -g "Dagbok"           # bare tester med «Dagbok» i navnet
+GG_IMPL=ts mise run test            # samme tester mot TypeScript/Tauri-versjonen
+mise run test:rapport               # åpne HTML-rapporten fra siste kjøring
+```
+
+Første gang installeres Playwright og Chromium automatisk (via `npm install` og
+`npx playwright install chromium`). Alt kjører lokalt; ingen data sendes noe sted.
+
+## Hvordan det henger sammen
+
+```
+tests/fixtures/lag_testdata.py ──► tests/fixtures/raw/        fiktive rådata (som fra Garmin)
+                                   tests/fixtures/garmin/fit/  FIT-filer det falske API-et serverer
+                                   tests/fixtures/events.csv   fiktive hendelser
+                                          │
+              build (Python eller TS) ◄───┘
+                     │
+                     ▼
+   tmp/test/<impl>/…/daily.json ═══ sammenlignes med ═══ tests/expected/*.json   (fasit)
+```
+
+| Fil | Hva den tester |
+|---|---|
+| `spec/data.spec.ts` | **Datatester.** Bygger rådataene og sammenligner `daily.json`, `activities.json` og `events.json` med fasiten. I tillegg én navngitt test per regel: datoregler for Dagbok, HRV-estimat, skjermtid, Treningslogg, `events.csv` osv. |
+| `spec/fetch.spec.ts` | **Henting.** Starter et falskt Garmin-API (`support/garmin-fake.ts`) og kjører `fetch` mot det. Sjekker innlogging (API-nøkkel → token), at alle dager hentes uten overlapp, hvilke FIT-filer som lastes ned, at ny henting bare tar siste uke, feilmelding ved feil nøkkel, og at henting + build gir fasiten. |
+| `spec/api.spec.ts` | **API** for den lokale serveren (`GET/PUT /api/events`): validering, opphavssjekk og at `events.csv` skrives riktig. Bare Python-versjonen. |
+| `spec/ui.spec.ts` | **Nettleser (ende til ende).** Siden med testdata i Chromium: alle grafer med ⓘ, tidsrom, verdier ved musepekeren, at hendelsesetiketter ikke overlapper, perioder og varseltegn, zoom, korrelasjon, innstillinger og redigering av hendelser. |
+| `support/impl.ts` | Kommandoene for hver implementasjon (`GG_IMPL=python` eller `ts`): `build`, `fetch` og `serve`. Det eneste stedet som vet hvordan programmet startes. |
+| `support/prepare.ts` | Bygger testsiden i `tmp/test/<impl>/` før nettlesertestene (kjøres av `webServer` i `playwright.config.ts`). |
+| `support/garmin-fake.ts` | Falskt Garmin Personal API som serverer testdataene og logger alle forespørsler. |
+
+## Testdataene
+
+`tests/fixtures/lag_testdata.py` lager 120 dager (1. januar – 30. april 2026) med innplantede
+tilfeller: en sykdom i mars (dårlig periode med alle varseltegn), en god periode i april, et hull
+i HRV som estimeres, Dagbok-hendelser rundt dato- og midnattsgrenser, en Dagbok-aktivitet som er
+slettet i Garmin Connect, Treningslogg-økter (én med app-id som bare nuller), en vanlig økt uten
+appfelt og skjermtid med en bilapp som ikke skal telles. Skriptet er deterministisk.
+
+Verdiene er valgt slik at avrunding aldri havner midt mellom to tall, så Python (bankers
+rounding) og JavaScript (`Math.round`) gir samme svar.
+
+## Endre testdata eller oppførsel
+
+1. Endre `tests/fixtures/lag_testdata.py` og kjør `mise run test:testdata`.
+2. Lag ny fasit med `mise run test:oppdater-fasit` (bygger med Python-versjonen).
+3. Se over `git diff tests/` – endringene i fasiten **er** endringen i oppførsel.
+4. Oppdater de navngitte testene i `spec/` hvis en regel er endret, og kjør `mise run test`.
+
+## Grensesnittet en implementasjon må ha
+
+Alle implementasjoner leser samme miljøvariabler (se `garmin_graf/__init__.py`):
+
+| Variabel | Betydning |
+|---|---|
+| `GARMIN_GRAF_RAW` | mappe med rådata (`hrv/`, `sleep/`, …, `fit/`, `skjermtid/`) |
+| `GARMIN_GRAF_OUT` | mappe der `daily.json`, `activities.json`, `events.json` og `meta.json` skrives |
+| `GARMIN_GRAF_EVENTS` | hendelsesfila (CSV: `start,slutt,kategori,beskrivelse`) |
+| `GARMIN_GRAF_TODAY` | «i dag» ved henting (`ÅÅÅÅ-MM-DD`) |
+| `GARMIN_GRAF_PAUSE` | pause mellom kall til Garmin (sekunder) |
+| `GARMIN_PERSONAL_API_KEY`, `GARMIN_PERSONAL_API_BASE_URL` | nøkkel og adresse til Garmin Personal API |
+
+`HOME` settes til en midlertidig mappe under henting, så tokenet ikke lagres i din ekte
+`~/.config/garmin`.

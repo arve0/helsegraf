@@ -1,0 +1,1441 @@
+{
+ "hrvSummaries": [
+  {
+   "calendarDate": "2026-01-01",
+   "weeklyAvg": 31,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-02",
+   "weeklyAvg": 33,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-03",
+   "weeklyAvg": 33,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-04",
+   "weeklyAvg": 34,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-05",
+   "weeklyAvg": 34,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-06",
+   "weeklyAvg": 34,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-07",
+   "weeklyAvg": 35,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-08",
+   "weeklyAvg": 35,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-09",
+   "weeklyAvg": 35,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-10",
+   "weeklyAvg": 35,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-11",
+   "weeklyAvg": 35,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-12",
+   "weeklyAvg": 34,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-13",
+   "weeklyAvg": 33,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-14",
+   "weeklyAvg": 32,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-15",
+   "weeklyAvg": 33,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-16",
+   "weeklyAvg": 32,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-17",
+   "weeklyAvg": 32,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-18",
+   "weeklyAvg": 32,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-19",
+   "weeklyAvg": 32,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-20",
+   "weeklyAvg": 33,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-21",
+   "weeklyAvg": 33,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-22",
+   "weeklyAvg": 33,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-23",
+   "weeklyAvg": 33,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-24",
+   "weeklyAvg": 33,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-25",
+   "weeklyAvg": 33,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-26",
+   "weeklyAvg": 33,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-27",
+   "weeklyAvg": 33,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-28",
+   "weeklyAvg": 34,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-29",
+   "weeklyAvg": 33,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-30",
+   "weeklyAvg": 33,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-01-31",
+   "weeklyAvg": 34,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-01",
+   "weeklyAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-02",
+   "weeklyAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-03",
+   "weeklyAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-04",
+   "weeklyAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-05",
+   "weeklyAvg": 33,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-06",
+   "weeklyAvg": 33,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-07",
+   "weeklyAvg": 32,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-08",
+   "weeklyAvg": 32,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-09",
+   "weeklyAvg": 33,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-10",
+   "weeklyAvg": 33,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-11",
+   "weeklyAvg": 33,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-12",
+   "weeklyAvg": 34,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-13",
+   "weeklyAvg": 34,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-14",
+   "weeklyAvg": 35,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-15",
+   "weeklyAvg": 35,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-16",
+   "weeklyAvg": 35,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-17",
+   "weeklyAvg": 35,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-18",
+   "weeklyAvg": 35,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-19",
+   "weeklyAvg": 35,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-20",
+   "weeklyAvg": 34,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-21",
+   "weeklyAvg": 35,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-22",
+   "weeklyAvg": 34,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-23",
+   "weeklyAvg": 34,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-24",
+   "weeklyAvg": 34,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-25",
+   "weeklyAvg": 34,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-26",
+   "weeklyAvg": 34,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-27",
+   "weeklyAvg": 34,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-02-28",
+   "weeklyAvg": 34,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-01",
+   "weeklyAvg": 34,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-02",
+   "weeklyAvg": 33,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-03",
+   "weeklyAvg": 33,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-04",
+   "weeklyAvg": 33,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-05",
+   "weeklyAvg": 32,
+   "lastNightAvg": 24,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "UNBALANCED"
+  },
+  {
+   "calendarDate": "2026-03-06",
+   "weeklyAvg": 31,
+   "lastNightAvg": 27,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "UNBALANCED"
+  },
+  {
+   "calendarDate": "2026-03-07",
+   "weeklyAvg": 30,
+   "lastNightAvg": 23,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "UNBALANCED"
+  },
+  {
+   "calendarDate": "2026-03-08",
+   "weeklyAvg": 29,
+   "lastNightAvg": 27,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "UNBALANCED"
+  },
+  {
+   "calendarDate": "2026-03-09",
+   "weeklyAvg": 28,
+   "lastNightAvg": 23,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "UNBALANCED"
+  },
+  {
+   "calendarDate": "2026-03-10",
+   "weeklyAvg": 26,
+   "lastNightAvg": 25,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "UNBALANCED"
+  },
+  {
+   "calendarDate": "2026-03-11",
+   "weeklyAvg": 25,
+   "lastNightAvg": 26,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "UNBALANCED"
+  },
+  {
+   "calendarDate": "2026-03-12",
+   "weeklyAvg": 25,
+   "lastNightAvg": 22,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "UNBALANCED"
+  },
+  {
+   "calendarDate": "2026-03-13",
+   "weeklyAvg": 25,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-14",
+   "weeklyAvg": 26,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-15",
+   "weeklyAvg": 27,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-16",
+   "weeklyAvg": 29,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-17",
+   "weeklyAvg": 30,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-18",
+   "weeklyAvg": 31,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-19",
+   "weeklyAvg": 33,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-20",
+   "weeklyAvg": 33,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-21",
+   "weeklyAvg": 33,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-22",
+   "weeklyAvg": 34,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-23",
+   "weeklyAvg": 34,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-24",
+   "weeklyAvg": 35,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-25",
+   "weeklyAvg": 35,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-26",
+   "weeklyAvg": 35,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-27",
+   "weeklyAvg": 35,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-28",
+   "weeklyAvg": 35,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-29",
+   "weeklyAvg": 35,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-30",
+   "weeklyAvg": 34,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-03-31",
+   "weeklyAvg": 34,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-01",
+   "weeklyAvg": 33,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-02",
+   "weeklyAvg": 33,
+   "lastNightAvg": 35,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-03",
+   "weeklyAvg": 33,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-04",
+   "weeklyAvg": 33,
+   "lastNightAvg": 37,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-05",
+   "weeklyAvg": 34,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-06",
+   "weeklyAvg": 35,
+   "lastNightAvg": 42,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-07",
+   "weeklyAvg": 36,
+   "lastNightAvg": 38,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-08",
+   "weeklyAvg": 37,
+   "lastNightAvg": 41,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-09",
+   "weeklyAvg": 38,
+   "lastNightAvg": 43,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-10",
+   "weeklyAvg": 40,
+   "lastNightAvg": 43,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-11",
+   "weeklyAvg": 40,
+   "lastNightAvg": 39,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-12",
+   "weeklyAvg": 41,
+   "lastNightAvg": 39,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-13",
+   "weeklyAvg": 40,
+   "lastNightAvg": 40,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-14",
+   "weeklyAvg": 41,
+   "lastNightAvg": 41,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-15",
+   "weeklyAvg": 41,
+   "lastNightAvg": 39,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-16",
+   "weeklyAvg": 40,
+   "lastNightAvg": 42,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-17",
+   "weeklyAvg": 39,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-18",
+   "weeklyAvg": 39,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-19",
+   "weeklyAvg": 38,
+   "lastNightAvg": 32,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-20",
+   "weeklyAvg": 37,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-21",
+   "weeklyAvg": 36,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-22",
+   "weeklyAvg": 35,
+   "lastNightAvg": 36,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-23",
+   "weeklyAvg": 34,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-24",
+   "weeklyAvg": 34,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-25",
+   "weeklyAvg": 33,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-26",
+   "weeklyAvg": 33,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-27",
+   "weeklyAvg": 33,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-28",
+   "weeklyAvg": 33,
+   "lastNightAvg": 34,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-29",
+   "weeklyAvg": 32,
+   "lastNightAvg": 31,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  },
+  {
+   "calendarDate": "2026-04-30",
+   "weeklyAvg": 32,
+   "lastNightAvg": 33,
+   "baseline": {
+    "lowUpper": 26,
+    "balancedLow": 29,
+    "balancedUpper": 40,
+    "markerValue": 0.5
+   },
+   "status": "BALANCED"
+  }
+ ],
+ "userProfilePk": 1
+}

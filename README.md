@@ -249,6 +249,20 @@ events.csv ───────────────────────
 | `site/` | Den statiske appen. Ingen byggesteg og ingen eksterne biblioteker; grafene er håndskrevet SVG |
 | `events.csv` | Livshendelsene dine |
 | `.github/workflows/pages.yml` | Planlagt henting og publisering til GitHub Pages |
+| `tests/` | Tester med fiktive testdata (Playwright): data, henting mot et falskt Garmin-API, API og nettleser. Se [tests/README.md](tests/README.md) |
+| `playwright.config.ts`, `package.json` | Testoppsett |
+
+### Tester
+
+```sh
+mise run test
+```
+
+kjører alle testene (44 stk., ca. 10 sekunder) mot fiktive testdata i `tests/fixtures/`, uten å
+røre dine egne data eller kontakte Garmin. Testene sammenligner byggeresultatet med en fasit i
+`tests/expected/`, henter fra et falskt Garmin-API og klikker seg gjennom siden i Chromium. De er
+skrevet som spesifikasjon, slik at en ny implementasjon kan testes med de samme testene. Se
+[tests/README.md](tests/README.md) for hvordan de henger sammen og hvordan du endrer testdata.
 
 ### Garmin Personal API
 

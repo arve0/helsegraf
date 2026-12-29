@@ -21,7 +21,7 @@ from garmin_personal_api import (
     resolve_api_key,
 )
 
-from . import RAW_DIR
+from . import PAUSE_SECONDS, RAW_DIR, today as current_day
 from .fit import fetch_fit
 
 log = logging.getLogger(__name__)
@@ -36,8 +36,6 @@ ENDPOINTS: dict[str, tuple[int, Fetcher]] = {
     "summaries": (180, lambda c, s, e: c.get_daily_summaries(s, e)),
     "activities": (90, lambda c, s, e: _all_activities(c, s, e)),
 }
-
-PAUSE_SECONDS = 0.5
 
 
 def _all_activities(client: GarminPersonalApiClient, start: date, end: date) -> list[Any]:
@@ -79,7 +77,7 @@ def _call_with_retry(fn: Callable[[], Any], attempts: int = 4) -> Any:
 
 
 def fetch(days: int, refresh_days: int = 7, only: list[str] | None = None) -> None:
-    today = date.today()
+    today = current_day()
     start = today - timedelta(days=days - 1)
     refresh_from = today - timedelta(days=refresh_days)
 

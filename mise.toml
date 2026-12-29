@@ -2,6 +2,8 @@
 
 [tools]
 uv = "latest"
+# Node kjører testene (Playwright) og bygger appen (Vite/Tauri).
+node = "24"
 # Connect IQ-kompilatoren (monkeyc) trenger Java 17 eller nyere.
 java = "temurin-17"
 # Uoffisiell CLI for Garmins SDK Manager: laster ned Connect IQ SDK og enhetsfiler.
@@ -61,3 +63,26 @@ run = "uv run garmin-graf update"
 [tasks.serve]
 description = "Start lokal server på http://127.0.0.1:8000"
 run = "uv run garmin-graf serve"
+
+# ---------- Tester ----------
+# Se tests/README.md. Ekstra argumenter går videre til Playwright, f.eks.
+# `mise run test --project ui` eller `mise run test -g "Dagbok"`.
+[tasks.test]
+description = "Kjør alle testene (data, henting, API og nettleser) mot fiktive testdata"
+run = [
+  "npm install --no-audit --no-fund --silent",
+  "npx playwright install chromium",
+  "npx playwright test",
+]
+
+[tasks."test:testdata"]
+description = "Lag de fiktive testdataene i tests/fixtures/ på nytt"
+run = "uv run python tests/fixtures/lag_testdata.py"
+
+[tasks."test:oppdater-fasit"]
+description = "Lag ny fasit i tests/expected/ fra Python-versjonen (se over git diff etterpå)"
+run = "uv run python tests/fixtures/oppdater_fasit.py"
+
+[tasks."test:rapport"]
+description = "Åpne rapporten fra siste testkjøring"
+run = "npx playwright show-report"

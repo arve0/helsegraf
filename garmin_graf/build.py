@@ -247,6 +247,7 @@ def build_activities() -> list[dict[str, Any]]:
     if _activities_cache is not None:
         return _activities_cache
     seen: set[Any] = set()
+    starts: dict[Any, str] = {}
     out = []
     for a in load("activities"):
         aid = a.get("activityId")
@@ -254,6 +255,7 @@ def build_activities() -> list[dict[str, Any]]:
             continue
         seen.add(aid)
         start = find_str(a, "startTimeLocal", "startTimeGMT") or ""
+        starts[aid] = start
         atype = a.get("activityType")
         type_key = atype.get("typeKey") if isinstance(atype, dict) else atype
         duration = find(a, "duration", "movingDuration", "elapsedDuration")
@@ -274,7 +276,9 @@ def build_activities() -> list[dict[str, Any]]:
         if a["name"] == DAGBOK_NAME or str(a["id"]) in dagbok:
             a["dagbok"] = True
     out = [a for a in out if a["date"]]
-    out.sort(key=lambda a: a["date"])
+    # Sortert på starttid (ikke bare dato), så rekkefølgen ikke avhenger av hvordan Garmin
+    # leverer aktivitetene samme dag.
+    out.sort(key=lambda a: (starts.get(a["id"], a["date"]), str(a["id"])))
     _activities_cache = out
     return out
 

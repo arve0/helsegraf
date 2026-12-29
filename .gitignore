@@ -9,3 +9,6 @@ events.csv
 klokke/bin/
 tmp/
 .DS_Store
+node_modules/
+test-results/
+playwright-report/

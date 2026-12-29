@@ -1,0 +1,2884 @@
+{
+ "data": [
+  {
+   "calendarDate": "2026-01-01",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8280
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 14,
+    "maxValue": 73,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-01-02",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11682
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 73,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-01-03",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10931
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 25,
+    "maxValue": 80,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-01-04",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6364
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 25,
+    "maxValue": 82,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-01-05",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10217
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 10,
+    "maxValue": 75,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-01-06",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11628
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 16,
+    "maxValue": 73,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-01-07",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6881
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 22,
+    "maxValue": 81,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-01-08",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9096
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 11,
+    "maxValue": 76,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-01-09",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8769
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 22,
+    "maxValue": 77,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-01-10",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6351
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 12,
+    "maxValue": 77,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-01-11",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9520
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 76,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-01-12",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11500
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 20,
+    "maxValue": 76,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-01-13",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6733
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 24,
+    "maxValue": 82,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-01-14",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6886
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 24,
+    "maxValue": 82,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-01-15",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8776
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 20,
+    "maxValue": 76,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-01-16",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7737
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 77,
+    "chargedValue": 67,
+    "drainedValue": 70
+   }
+  },
+  {
+   "calendarDate": "2026-01-17",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9632
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 14,
+    "maxValue": 73,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-01-18",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10936
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 79,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-01-19",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9079
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 17,
+    "maxValue": 76,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-01-20",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9302
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 83,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-01-21",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9109
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 12,
+    "maxValue": 77,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-01-22",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10614
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 25,
+    "maxValue": 80,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-01-23",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6944
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 75,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-01-24",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9435
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 16,
+    "maxValue": 75,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-01-25",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7697
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 10,
+    "maxValue": 75,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-01-26",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11100
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 78,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-01-27",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10729
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 24,
+    "maxValue": 79,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-01-28",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8761
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 20,
+    "maxValue": 83,
+    "chargedValue": 68,
+    "drainedValue": 71
+   }
+  },
+  {
+   "calendarDate": "2026-01-29",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11273
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 73,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-01-30",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7603
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 23,
+    "maxValue": 78,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-01-31",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8829
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 80,
+    "chargedValue": 67,
+    "drainedValue": 70
+   }
+  },
+  {
+   "calendarDate": "2026-02-01",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10974
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 75,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-02-02",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11195
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 19,
+    "maxValue": 83,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-02-03",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9987
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 24,
+    "maxValue": 81,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-02-04",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10907
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 13,
+    "maxValue": 76,
+    "chargedValue": 68,
+    "drainedValue": 71
+   }
+  },
+  {
+   "calendarDate": "2026-02-05",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11209
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 80,
+    "chargedValue": 67,
+    "drainedValue": 70
+   }
+  },
+  {
+   "calendarDate": "2026-02-06",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11710
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 81,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-02-07",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9329
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 20,
+    "maxValue": 76,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-02-08",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7165
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 26,
+    "maxValue": 82,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-02-09",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7078
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 81,
+    "chargedValue": 68,
+    "drainedValue": 71
+   }
+  },
+  {
+   "calendarDate": "2026-02-10",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10792
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 73,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-02-11",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8111
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 19,
+    "maxValue": 82,
+    "chargedValue": 68,
+    "drainedValue": 71
+   }
+  },
+  {
+   "calendarDate": "2026-02-12",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7963
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 12,
+    "maxValue": 73,
+    "chargedValue": 66,
+    "drainedValue": 69
+   }
+  },
+  {
+   "calendarDate": "2026-02-13",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8713
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 73,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-02-14",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8741
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 76,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-02-15",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9858
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 80,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-02-16",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7208
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 10,
+    "maxValue": 74,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-02-17",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10403
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 14,
+    "maxValue": 78,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-02-18",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7478
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 8,
+    "maxValue": 73,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-02-19",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8693
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 17,
+    "maxValue": 82,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-02-20",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6415
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 19,
+    "maxValue": 75,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-02-21",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11677
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 23,
+    "maxValue": 78,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-02-22",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6692
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 17,
+    "maxValue": 75,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-02-23",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11954
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 20,
+    "maxValue": 78,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-02-24",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10806
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 26,
+    "maxValue": 81,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-02-25",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9764
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 17,
+    "maxValue": 79,
+    "chargedValue": 67,
+    "drainedValue": 70
+   }
+  },
+  {
+   "calendarDate": "2026-02-26",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8829
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 20,
+    "maxValue": 82,
+    "chargedValue": 67,
+    "drainedValue": 70
+   }
+  },
+  {
+   "calendarDate": "2026-02-27",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8129
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 19,
+    "maxValue": 76,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-02-28",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11573
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 78,
+    "chargedValue": 68,
+    "drainedValue": 71
+   }
+  },
+  {
+   "calendarDate": "2026-03-01",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7867
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 11,
+    "maxValue": 76,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-03-02",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8271
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 26,
+    "maxValue": 83,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-03-03",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9027
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 19,
+    "maxValue": 76,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-03-04",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10282
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 75,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-03-05",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7319
+    }
+   },
+   "heartRate": {
+    "minValue": 63,
+    "maxValue": 150,
+    "restingValue": 65
+   },
+   "stress": {
+    "avgLevel": 39,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 5,
+    "maxValue": 52,
+    "chargedValue": 52,
+    "drainedValue": 55
+   }
+  },
+  {
+   "calendarDate": "2026-03-06",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10738
+    }
+   },
+   "heartRate": {
+    "minValue": 62,
+    "maxValue": 150,
+    "restingValue": 64
+   },
+   "stress": {
+    "avgLevel": 45,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 5,
+    "maxValue": 47,
+    "chargedValue": 47,
+    "drainedValue": 50
+   }
+  },
+  {
+   "calendarDate": "2026-03-07",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11996
+    }
+   },
+   "heartRate": {
+    "minValue": 63,
+    "maxValue": 150,
+    "restingValue": 65
+   },
+   "stress": {
+    "avgLevel": 44,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 5,
+    "maxValue": 53,
+    "chargedValue": 53,
+    "drainedValue": 56
+   }
+  },
+  {
+   "calendarDate": "2026-03-08",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7440
+    }
+   },
+   "heartRate": {
+    "minValue": 63,
+    "maxValue": 150,
+    "restingValue": 65
+   },
+   "stress": {
+    "avgLevel": 45,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 5,
+    "maxValue": 51,
+    "chargedValue": 51,
+    "drainedValue": 54
+   }
+  },
+  {
+   "calendarDate": "2026-03-09",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7643
+    }
+   },
+   "heartRate": {
+    "minValue": 62,
+    "maxValue": 150,
+    "restingValue": 64
+   },
+   "stress": {
+    "avgLevel": 40,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 5,
+    "maxValue": 48,
+    "chargedValue": 48,
+    "drainedValue": 51
+   }
+  },
+  {
+   "calendarDate": "2026-03-10",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8680
+    }
+   },
+   "heartRate": {
+    "minValue": 62,
+    "maxValue": 150,
+    "restingValue": 64
+   },
+   "stress": {
+    "avgLevel": 45,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 5,
+    "maxValue": 49,
+    "chargedValue": 49,
+    "drainedValue": 52
+   }
+  },
+  {
+   "calendarDate": "2026-03-11",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8776
+    }
+   },
+   "heartRate": {
+    "minValue": 62,
+    "maxValue": 150,
+    "restingValue": 64
+   },
+   "stress": {
+    "avgLevel": 44,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 5,
+    "maxValue": 54,
+    "chargedValue": 54,
+    "drainedValue": 57
+   }
+  },
+  {
+   "calendarDate": "2026-03-12",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6274
+    }
+   },
+   "heartRate": {
+    "minValue": 62,
+    "maxValue": 150,
+    "restingValue": 64
+   },
+   "stress": {
+    "avgLevel": 45,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 5,
+    "maxValue": 54,
+    "chargedValue": 54,
+    "drainedValue": 57
+   }
+  },
+  {
+   "calendarDate": "2026-03-13",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9231
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 12,
+    "maxValue": 77,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-03-14",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6787
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 80,
+    "chargedValue": 67,
+    "drainedValue": 70
+   }
+  },
+  {
+   "calendarDate": "2026-03-15",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9225
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 14,
+    "maxValue": 75,
+    "chargedValue": 66,
+    "drainedValue": 69
+   }
+  },
+  {
+   "calendarDate": "2026-03-16",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11888
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 13,
+    "maxValue": 74,
+    "chargedValue": 66,
+    "drainedValue": 69
+   }
+  },
+  {
+   "calendarDate": "2026-03-17",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9441
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 17,
+    "maxValue": 81,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-03-18",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8273
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 80,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-03-19",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8113
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 74,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-03-20",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8862
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 16,
+    "maxValue": 77,
+    "chargedValue": 66,
+    "drainedValue": 69
+   }
+  },
+  {
+   "calendarDate": "2026-03-21",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7042
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 78,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-03-22",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9340
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 73,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-03-23",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10960
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 12,
+    "maxValue": 75,
+    "chargedValue": 68,
+    "drainedValue": 71
+   }
+  },
+  {
+   "calendarDate": "2026-03-24",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9872
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 16,
+    "maxValue": 80,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-03-25",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6868
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 24,
+    "maxValue": 82,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-03-26",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6347
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 81,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-03-27",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9500
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 17,
+    "maxValue": 74,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-03-28",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10190
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 79,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-03-29",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7598
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 25,
+    "maxValue": 81,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-03-30",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10258
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 22,
+    "maxValue": 82,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-03-31",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6645
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 22,
+    "maxValue": 82,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-04-01",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7333
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 13,
+    "maxValue": 78,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-04-02",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7460
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 83,
+    "chargedValue": 67,
+    "drainedValue": 70
+   }
+  },
+  {
+   "calendarDate": "2026-04-03",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11451
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 83,
+    "chargedValue": 70,
+    "drainedValue": 73
+   }
+  },
+  {
+   "calendarDate": "2026-04-04",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6139
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 10,
+    "maxValue": 74,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-04-05",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10705
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 23,
+    "maxValue": 80,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-04-06",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11163
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 26,
+    "maxValue": 86,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-04-07",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7201
+    }
+   },
+   "heartRate": {
+    "minValue": 51,
+    "maxValue": 150,
+    "restingValue": 53
+   },
+   "stress": {
+    "avgLevel": 22,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 82,
+    "chargedValue": 66,
+    "drainedValue": 69
+   }
+  },
+  {
+   "calendarDate": "2026-04-08",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6719
+    }
+   },
+   "heartRate": {
+    "minValue": 51,
+    "maxValue": 150,
+    "restingValue": 53
+   },
+   "stress": {
+    "avgLevel": 27,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 26,
+    "maxValue": 81,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-04-09",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9678
+    }
+   },
+   "heartRate": {
+    "minValue": 51,
+    "maxValue": 150,
+    "restingValue": 53
+   },
+   "stress": {
+    "avgLevel": 21,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 32,
+    "maxValue": 90,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-04-10",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8918
+    }
+   },
+   "heartRate": {
+    "minValue": 52,
+    "maxValue": 150,
+    "restingValue": 54
+   },
+   "stress": {
+    "avgLevel": 22,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 25,
+    "maxValue": 84,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-04-11",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9483
+    }
+   },
+   "heartRate": {
+    "minValue": 51,
+    "maxValue": 150,
+    "restingValue": 53
+   },
+   "stress": {
+    "avgLevel": 27,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 28,
+    "maxValue": 84,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-04-12",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6066
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 24,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 23,
+    "maxValue": 83,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-04-13",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9306
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 27,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 31,
+    "maxValue": 90,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-04-14",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8881
+    }
+   },
+   "heartRate": {
+    "minValue": 52,
+    "maxValue": 150,
+    "restingValue": 54
+   },
+   "stress": {
+    "avgLevel": 21,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 32,
+    "maxValue": 87,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-04-15",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 8311
+    }
+   },
+   "heartRate": {
+    "minValue": 51,
+    "maxValue": 150,
+    "restingValue": 53
+   },
+   "stress": {
+    "avgLevel": 24,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 28,
+    "maxValue": 88,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-04-16",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10257
+    }
+   },
+   "heartRate": {
+    "minValue": 51,
+    "maxValue": 150,
+    "restingValue": 53
+   },
+   "stress": {
+    "avgLevel": 22,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 26,
+    "maxValue": 90,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-04-17",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7874
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 25,
+    "maxValue": 83,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-04-18",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10972
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 78,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-04-19",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7569
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 30,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 20,
+    "maxValue": 79,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-04-20",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 9968
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 22,
+    "maxValue": 80,
+    "chargedValue": 63,
+    "drainedValue": 66
+   }
+  },
+  {
+   "calendarDate": "2026-04-21",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10986
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 77,
+    "chargedValue": 61,
+    "drainedValue": 64
+   }
+  },
+  {
+   "calendarDate": "2026-04-22",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10739
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 15,
+    "maxValue": 75,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-04-23",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10663
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 18,
+    "maxValue": 82,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-04-24",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7746
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 19,
+    "maxValue": 76,
+    "chargedValue": 62,
+    "drainedValue": 65
+   }
+  },
+  {
+   "calendarDate": "2026-04-25",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 10511
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 14,
+    "maxValue": 76,
+    "chargedValue": 67,
+    "drainedValue": 70
+   }
+  },
+  {
+   "calendarDate": "2026-04-26",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7718
+    }
+   },
+   "heartRate": {
+    "minValue": 54,
+    "maxValue": 150,
+    "restingValue": 56
+   },
+   "stress": {
+    "avgLevel": 26,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 21,
+    "maxValue": 81,
+    "chargedValue": 65,
+    "drainedValue": 68
+   }
+  },
+  {
+   "calendarDate": "2026-04-27",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7895
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 12,
+    "maxValue": 76,
+    "chargedValue": 69,
+    "drainedValue": 72
+   }
+  },
+  {
+   "calendarDate": "2026-04-28",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 11385
+    }
+   },
+   "heartRate": {
+    "minValue": 53,
+    "maxValue": 150,
+    "restingValue": 55
+   },
+   "stress": {
+    "avgLevel": 31,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 22,
+    "maxValue": 77,
+    "chargedValue": 60,
+    "drainedValue": 63
+   }
+  },
+  {
+   "calendarDate": "2026-04-29",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 7364
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 28,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 17,
+    "maxValue": 76,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  },
+  {
+   "calendarDate": "2026-04-30",
+   "movement": {
+    "steps": {
+     "goal": 8000,
+     "value": 6410
+    }
+   },
+   "heartRate": {
+    "minValue": 55,
+    "maxValue": 150,
+    "restingValue": 57
+   },
+   "stress": {
+    "avgLevel": 25,
+    "maxLevel": 90
+   },
+   "bodyBattery": {
+    "minValue": 16,
+    "maxValue": 75,
+    "chargedValue": 64,
+    "drainedValue": 67
+   }
+  }
+ ]
+}

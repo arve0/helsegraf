@@ -1,0 +1,402 @@
+[
+ {
+  "id": 700000,
+  "date": "2026-01-01",
+  "name": "Løping",
+  "type": "running",
+  "min": 50,
+  "km": 8.3,
+  "load": 63,
+  "aerobicTE": 2.8
+ },
+ {
+  "id": 700003,
+  "date": "2026-01-04",
+  "name": "Løping",
+  "type": "running",
+  "min": 37,
+  "km": 6.2,
+  "load": 77,
+  "aerobicTE": 2.3
+ },
+ {
+  "id": 700006,
+  "date": "2026-01-07",
+  "name": "Løping",
+  "type": "running",
+  "min": 51,
+  "km": 8.9,
+  "load": 129,
+  "aerobicTE": 2.2
+ },
+ {
+  "id": 700009,
+  "date": "2026-01-10",
+  "name": "Løping",
+  "type": "running",
+  "min": 48,
+  "km": 8.2,
+  "load": 64,
+  "aerobicTE": 2.0
+ },
+ {
+  "id": 700012,
+  "date": "2026-01-13",
+  "name": "Løping",
+  "type": "running",
+  "min": 32,
+  "km": 5.4,
+  "load": 89,
+  "aerobicTE": 3.6
+ },
+ {
+  "id": 700015,
+  "date": "2026-01-16",
+  "name": "Løping",
+  "type": "running",
+  "min": 49,
+  "km": 8.1,
+  "load": 131,
+  "aerobicTE": 2.6
+ },
+ {
+  "id": 700018,
+  "date": "2026-01-19",
+  "name": "Løping",
+  "type": "running",
+  "min": 52,
+  "km": 9.0,
+  "load": 129,
+  "aerobicTE": 3.3
+ },
+ {
+  "id": 700021,
+  "date": "2026-01-22",
+  "name": "Løping",
+  "type": "running",
+  "min": 37,
+  "km": 6.4,
+  "load": 135,
+  "aerobicTE": 2.8
+ },
+ {
+  "id": 700024,
+  "date": "2026-01-25",
+  "name": "Løping",
+  "type": "running",
+  "min": 55,
+  "km": 9.1,
+  "load": 80,
+  "aerobicTE": 3.3
+ },
+ {
+  "id": 700027,
+  "date": "2026-01-28",
+  "name": "Løping",
+  "type": "running",
+  "min": 40,
+  "km": 6.8,
+  "load": 79,
+  "aerobicTE": 2.6
+ },
+ {
+  "id": 700030,
+  "date": "2026-01-31",
+  "name": "Løping",
+  "type": "running",
+  "min": 60,
+  "km": 10.4,
+  "load": 103,
+  "aerobicTE": 2.3
+ },
+ {
+  "id": 700033,
+  "date": "2026-02-03",
+  "name": "Løping",
+  "type": "running",
+  "min": 32,
+  "km": 5.5,
+  "load": 72,
+  "aerobicTE": 3.1
+ },
+ {
+  "id": 700036,
+  "date": "2026-02-06",
+  "name": "Løping",
+  "type": "running",
+  "min": 57,
+  "km": 9.6,
+  "load": 137,
+  "aerobicTE": 2.8
+ },
+ {
+  "id": 700039,
+  "date": "2026-02-09",
+  "name": "Løping",
+  "type": "running",
+  "min": 55,
+  "km": 9.1,
+  "load": 118,
+  "aerobicTE": 3.7
+ },
+ {
+  "id": 800001,
+  "date": "2026-02-10",
+  "name": "Styrke",
+  "type": "strength_training",
+  "min": 10,
+  "km": null,
+  "load": 35,
+  "aerobicTE": null
+ },
+ {
+  "id": 700042,
+  "date": "2026-02-12",
+  "name": "Løping",
+  "type": "running",
+  "min": 33,
+  "km": 5.7,
+  "load": 70,
+  "aerobicTE": 3.7
+ },
+ {
+  "id": 700045,
+  "date": "2026-02-15",
+  "name": "Løping",
+  "type": "running",
+  "min": 39,
+  "km": 6.8,
+  "load": 139,
+  "aerobicTE": 3.1
+ },
+ {
+  "id": 700048,
+  "date": "2026-02-18",
+  "name": "Løping",
+  "type": "running",
+  "min": 48,
+  "km": 8.0,
+  "load": 68,
+  "aerobicTE": 2.1
+ },
+ {
+  "id": 700051,
+  "date": "2026-02-21",
+  "name": "Løping",
+  "type": "running",
+  "min": 51,
+  "km": 8.6,
+  "load": 97,
+  "aerobicTE": 2.2
+ },
+ {
+  "id": 700054,
+  "date": "2026-02-24",
+  "name": "Løping",
+  "type": "running",
+  "min": 57,
+  "km": 9.5,
+  "load": 72,
+  "aerobicTE": 3.2
+ },
+ {
+  "id": 700057,
+  "date": "2026-02-27",
+  "name": "Løping",
+  "type": "running",
+  "min": 38,
+  "km": 6.6,
+  "load": 106,
+  "aerobicTE": 2.5
+ },
+ {
+  "id": 700060,
+  "date": "2026-03-02",
+  "name": "Løping",
+  "type": "running",
+  "min": 41,
+  "km": 7.0,
+  "load": 86,
+  "aerobicTE": 2.8
+ },
+ {
+  "id": 700072,
+  "date": "2026-03-14",
+  "name": "Løping",
+  "type": "running",
+  "min": 52,
+  "km": 9.0,
+  "load": 69,
+  "aerobicTE": 3.9
+ },
+ {
+  "id": 700075,
+  "date": "2026-03-17",
+  "name": "Løping",
+  "type": "running",
+  "min": 50,
+  "km": 8.4,
+  "load": 128,
+  "aerobicTE": 2.7
+ },
+ {
+  "id": 700078,
+  "date": "2026-03-20",
+  "name": "Løping",
+  "type": "running",
+  "min": 35,
+  "km": 6.1,
+  "load": 108,
+  "aerobicTE": 2.8
+ },
+ {
+  "id": 700081,
+  "date": "2026-03-23",
+  "name": "Løping",
+  "type": "running",
+  "min": 59,
+  "km": 10.1,
+  "load": 131,
+  "aerobicTE": 2.7
+ },
+ {
+  "id": 800003,
+  "date": "2026-03-25",
+  "name": "Yoga",
+  "type": "yoga",
+  "min": 30,
+  "km": null,
+  "load": null,
+  "aerobicTE": null
+ },
+ {
+  "id": 700084,
+  "date": "2026-03-26",
+  "name": "Løping",
+  "type": "running",
+  "min": 51,
+  "km": 8.6,
+  "load": 67,
+  "aerobicTE": 2.7
+ },
+ {
+  "id": 700087,
+  "date": "2026-03-29",
+  "name": "Løping",
+  "type": "running",
+  "min": 56,
+  "km": 9.3,
+  "load": 100,
+  "aerobicTE": 3.2
+ },
+ {
+  "id": 700090,
+  "date": "2026-04-01",
+  "name": "Løping",
+  "type": "running",
+  "min": 38,
+  "km": 6.3,
+  "load": 87,
+  "aerobicTE": 3.8
+ },
+ {
+  "id": 700093,
+  "date": "2026-04-04",
+  "name": "Løping",
+  "type": "running",
+  "min": 58,
+  "km": 10.0,
+  "load": 100,
+  "aerobicTE": 2.6
+ },
+ {
+  "id": 700096,
+  "date": "2026-04-07",
+  "name": "Løping",
+  "type": "running",
+  "min": 50,
+  "km": 8.6,
+  "load": 110,
+  "aerobicTE": 3.4
+ },
+ {
+  "id": 700099,
+  "date": "2026-04-10",
+  "name": "Løping",
+  "type": "running",
+  "min": 34,
+  "km": 5.8,
+  "load": 77,
+  "aerobicTE": 2.7
+ },
+ {
+  "id": 700102,
+  "date": "2026-04-13",
+  "name": "Løping",
+  "type": "running",
+  "min": 53,
+  "km": 9.1,
+  "load": 128,
+  "aerobicTE": 2.8
+ },
+ {
+  "id": 700105,
+  "date": "2026-04-16",
+  "name": "Løping",
+  "type": "running",
+  "min": 53,
+  "km": 9.1,
+  "load": 114,
+  "aerobicTE": 3.8
+ },
+ {
+  "id": 700108,
+  "date": "2026-04-19",
+  "name": "Løping",
+  "type": "running",
+  "min": 42,
+  "km": 7.2,
+  "load": 88,
+  "aerobicTE": 2.4
+ },
+ {
+  "id": 800002,
+  "date": "2026-04-22",
+  "name": "Kondisjon inne",
+  "type": "indoor_cardio",
+  "min": 7,
+  "km": null,
+  "load": 20,
+  "aerobicTE": null
+ },
+ {
+  "id": 700111,
+  "date": "2026-04-22",
+  "name": "Løping",
+  "type": "running",
+  "min": 46,
+  "km": 7.9,
+  "load": 71,
+  "aerobicTE": 2.1
+ },
+ {
+  "id": 700114,
+  "date": "2026-04-25",
+  "name": "Løping",
+  "type": "running",
+  "min": 57,
+  "km": 9.5,
+  "load": 79,
+  "aerobicTE": 2.5
+ },
+ {
+  "id": 700117,
+  "date": "2026-04-28",
+  "name": "Løping",
+  "type": "running",
+  "min": 55,
+  "km": 9.5,
+  "load": 114,
+  "aerobicTE": 3.9
+ }
+]

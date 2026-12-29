@@ -1,0 +1,787 @@
+[
+ {
+  "activityId": 700000,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-01 17:15:00",
+  "startTimeGMT": "2026-01-01 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3000.0,
+  "elapsedDuration": 3000.0,
+  "movingDuration": 3000.0,
+  "distance": 8323.0,
+  "activityTrainingLoad": 63.0,
+  "aerobicTrainingEffect": 2.8
+ },
+ {
+  "activityId": 700003,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-04 17:15:00",
+  "startTimeGMT": "2026-01-04 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2220.0,
+  "elapsedDuration": 2220.0,
+  "movingDuration": 2220.0,
+  "distance": 6248.0,
+  "activityTrainingLoad": 77.0,
+  "aerobicTrainingEffect": 2.3
+ },
+ {
+  "activityId": 700006,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-07 17:15:00",
+  "startTimeGMT": "2026-01-07 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3060.0,
+  "elapsedDuration": 3060.0,
+  "movingDuration": 3060.0,
+  "distance": 8888.0,
+  "activityTrainingLoad": 129.0,
+  "aerobicTrainingEffect": 2.2
+ },
+ {
+  "activityId": 700009,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-10 17:15:00",
+  "startTimeGMT": "2026-01-10 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2880.0,
+  "elapsedDuration": 2880.0,
+  "movingDuration": 2880.0,
+  "distance": 8193.0,
+  "activityTrainingLoad": 64.0,
+  "aerobicTrainingEffect": 2.0
+ },
+ {
+  "activityId": 700012,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-13 17:15:00",
+  "startTimeGMT": "2026-01-13 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 1920.0,
+  "elapsedDuration": 1920.0,
+  "movingDuration": 1920.0,
+  "distance": 5413.0,
+  "activityTrainingLoad": 89.0,
+  "aerobicTrainingEffect": 3.6
+ },
+ {
+  "activityId": 700015,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-16 17:15:00",
+  "startTimeGMT": "2026-01-16 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2940.0,
+  "elapsedDuration": 2940.0,
+  "movingDuration": 2940.0,
+  "distance": 8098.0,
+  "activityTrainingLoad": 131.0,
+  "aerobicTrainingEffect": 2.6
+ },
+ {
+  "activityId": 700018,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-19 17:15:00",
+  "startTimeGMT": "2026-01-19 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3120.0,
+  "elapsedDuration": 3120.0,
+  "movingDuration": 3120.0,
+  "distance": 8993.0,
+  "activityTrainingLoad": 129.0,
+  "aerobicTrainingEffect": 3.3
+ },
+ {
+  "activityId": 700021,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-22 17:15:00",
+  "startTimeGMT": "2026-01-22 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2220.0,
+  "elapsedDuration": 2220.0,
+  "movingDuration": 2220.0,
+  "distance": 6388.0,
+  "activityTrainingLoad": 135.0,
+  "aerobicTrainingEffect": 2.8
+ },
+ {
+  "activityId": 700024,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-25 17:15:00",
+  "startTimeGMT": "2026-01-25 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3300.0,
+  "elapsedDuration": 3300.0,
+  "movingDuration": 3300.0,
+  "distance": 9078.0,
+  "activityTrainingLoad": 80.0,
+  "aerobicTrainingEffect": 3.3
+ },
+ {
+  "activityId": 700027,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-28 17:15:00",
+  "startTimeGMT": "2026-01-28 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2400.0,
+  "elapsedDuration": 2400.0,
+  "movingDuration": 2400.0,
+  "distance": 6773.0,
+  "activityTrainingLoad": 79.0,
+  "aerobicTrainingEffect": 2.6
+ },
+ {
+  "activityId": 700030,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-01-31 17:15:00",
+  "startTimeGMT": "2026-01-31 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3600.0,
+  "elapsedDuration": 3600.0,
+  "movingDuration": 3600.0,
+  "distance": 10383.0,
+  "activityTrainingLoad": 103.0,
+  "aerobicTrainingEffect": 2.3
+ },
+ {
+  "activityId": 700033,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-03 17:15:00",
+  "startTimeGMT": "2026-02-03 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 1920.0,
+  "elapsedDuration": 1920.0,
+  "movingDuration": 1920.0,
+  "distance": 5523.0,
+  "activityTrainingLoad": 72.0,
+  "aerobicTrainingEffect": 3.1
+ },
+ {
+  "activityId": 700036,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-06 17:15:00",
+  "startTimeGMT": "2026-02-06 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3420.0,
+  "elapsedDuration": 3420.0,
+  "movingDuration": 3420.0,
+  "distance": 9628.0,
+  "activityTrainingLoad": 137.0,
+  "aerobicTrainingEffect": 2.8
+ },
+ {
+  "activityId": 700039,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-09 17:15:00",
+  "startTimeGMT": "2026-02-09 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3300.0,
+  "elapsedDuration": 3300.0,
+  "movingDuration": 3300.0,
+  "distance": 9098.0,
+  "activityTrainingLoad": 118.0,
+  "aerobicTrainingEffect": 3.7
+ },
+ {
+  "activityId": 800001,
+  "activityName": "Styrke",
+  "startTimeLocal": "2026-02-10 18:00:00",
+  "startTimeGMT": "2026-02-10 17:00:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "strength_training",
+   "parentTypeId": 17
+  },
+  "duration": 600.0,
+  "elapsedDuration": 600.0,
+  "movingDuration": 600.0,
+  "activityTrainingLoad": 35.0
+ },
+ {
+  "activityId": 700042,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-12 17:15:00",
+  "startTimeGMT": "2026-02-12 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 1980.0,
+  "elapsedDuration": 1980.0,
+  "movingDuration": 1980.0,
+  "distance": 5688.0,
+  "activityTrainingLoad": 70.0,
+  "aerobicTrainingEffect": 3.7
+ },
+ {
+  "activityId": 900002,
+  "activityName": "Våknet 03:10",
+  "startTimeLocal": "2026-02-14 03:10:00",
+  "startTimeGMT": "2026-02-14 02:10:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
+  "activityId": 900001,
+  "activityName": "Alkohol 3 enh.",
+  "startTimeLocal": "2026-02-14 08:00:00",
+  "startTimeGMT": "2026-02-14 07:00:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
+  "activityId": 900004,
+  "activityName": "Hodepine middels",
+  "startTimeLocal": "2026-02-15 10:30:00",
+  "startTimeGMT": "2026-02-15 09:30:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
+  "activityId": 700045,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-15 17:15:00",
+  "startTimeGMT": "2026-02-15 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2340.0,
+  "elapsedDuration": 2340.0,
+  "movingDuration": 2340.0,
+  "distance": 6838.0,
+  "activityTrainingLoad": 139.0,
+  "aerobicTrainingEffect": 3.1
+ },
+ {
+  "activityId": 900005,
+  "activityName": "Hodepine lett",
+  "startTimeLocal": "2026-02-15 18:00:00",
+  "startTimeGMT": "2026-02-15 17:00:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
+  "activityId": 900003,
+  "activityName": "Våknet 23:40",
+  "startTimeLocal": "2026-02-15 23:40:00",
+  "startTimeGMT": "2026-02-15 22:40:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
+  "activityId": 700048,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-18 17:15:00",
+  "startTimeGMT": "2026-02-18 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2880.0,
+  "elapsedDuration": 2880.0,
+  "movingDuration": 2880.0,
+  "distance": 8043.0,
+  "activityTrainingLoad": 68.0,
+  "aerobicTrainingEffect": 2.1
+ },
+ {
+  "activityId": 900006,
+  "activityName": "Veldig trøtt",
+  "startTimeLocal": "2026-02-20 14:00:00",
+  "startTimeGMT": "2026-02-20 13:00:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
+  "activityId": 700051,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-21 17:15:00",
+  "startTimeGMT": "2026-02-21 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3060.0,
+  "elapsedDuration": 3060.0,
+  "movingDuration": 3060.0,
+  "distance": 8558.0,
+  "activityTrainingLoad": 97.0,
+  "aerobicTrainingEffect": 2.2
+ },
+ {
+  "activityId": 700054,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-24 17:15:00",
+  "startTimeGMT": "2026-02-24 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3420.0,
+  "elapsedDuration": 3420.0,
+  "movingDuration": 3420.0,
+  "distance": 9548.0,
+  "activityTrainingLoad": 72.0,
+  "aerobicTrainingEffect": 3.2
+ },
+ {
+  "activityId": 700057,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-02-27 17:15:00",
+  "startTimeGMT": "2026-02-27 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2280.0,
+  "elapsedDuration": 2280.0,
+  "movingDuration": 2280.0,
+  "distance": 6563.0,
+  "activityTrainingLoad": 106.0,
+  "aerobicTrainingEffect": 2.5
+ },
+ {
+  "activityId": 700060,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-03-02 17:15:00",
+  "startTimeGMT": "2026-03-02 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2460.0,
+  "elapsedDuration": 2460.0,
+  "movingDuration": 2460.0,
+  "distance": 6988.0,
+  "activityTrainingLoad": 86.0,
+  "aerobicTrainingEffect": 2.8
+ },
+ {
+  "activityId": 700072,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-03-14 17:15:00",
+  "startTimeGMT": "2026-03-14 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3120.0,
+  "elapsedDuration": 3120.0,
+  "movingDuration": 3120.0,
+  "distance": 9013.0,
+  "activityTrainingLoad": 69.0,
+  "aerobicTrainingEffect": 3.9
+ },
+ {
+  "activityId": 700075,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-03-17 17:15:00",
+  "startTimeGMT": "2026-03-17 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3000.0,
+  "elapsedDuration": 3000.0,
+  "movingDuration": 3000.0,
+  "distance": 8353.0,
+  "activityTrainingLoad": 128.0,
+  "aerobicTrainingEffect": 2.7
+ },
+ {
+  "activityId": 900007,
+  "activityName": "Hytta 3 dager",
+  "startTimeLocal": "2026-03-20 12:00:00",
+  "startTimeGMT": "2026-03-20 11:00:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
+  "activityId": 700078,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-03-20 17:15:00",
+  "startTimeGMT": "2026-03-20 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2100.0,
+  "elapsedDuration": 2100.0,
+  "movingDuration": 2100.0,
+  "distance": 6068.0,
+  "activityTrainingLoad": 108.0,
+  "aerobicTrainingEffect": 2.8
+ },
+ {
+  "activityId": 700081,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-03-23 17:15:00",
+  "startTimeGMT": "2026-03-23 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3540.0,
+  "elapsedDuration": 3540.0,
+  "movingDuration": 3540.0,
+  "distance": 10138.0,
+  "activityTrainingLoad": 131.0,
+  "aerobicTrainingEffect": 2.7
+ },
+ {
+  "activityId": 800003,
+  "activityName": "Yoga",
+  "startTimeLocal": "2026-03-25 19:00:00",
+  "startTimeGMT": "2026-03-25 18:00:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "yoga",
+   "parentTypeId": 17
+  },
+  "duration": 1800.0,
+  "elapsedDuration": 1800.0,
+  "movingDuration": 1800.0
+ },
+ {
+  "activityId": 700084,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-03-26 17:15:00",
+  "startTimeGMT": "2026-03-26 16:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3060.0,
+  "elapsedDuration": 3060.0,
+  "movingDuration": 3060.0,
+  "distance": 8618.0,
+  "activityTrainingLoad": 67.0,
+  "aerobicTrainingEffect": 2.7
+ },
+ {
+  "activityId": 700087,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-03-29 17:15:00",
+  "startTimeGMT": "2026-03-29 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3360.0,
+  "elapsedDuration": 3360.0,
+  "movingDuration": 3360.0,
+  "distance": 9263.0,
+  "activityTrainingLoad": 100.0,
+  "aerobicTrainingEffect": 3.2
+ },
+ {
+  "activityId": 700090,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-01 17:15:00",
+  "startTimeGMT": "2026-04-01 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2280.0,
+  "elapsedDuration": 2280.0,
+  "movingDuration": 2280.0,
+  "distance": 6313.0,
+  "activityTrainingLoad": 87.0,
+  "aerobicTrainingEffect": 3.8
+ },
+ {
+  "activityId": 700093,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-04 17:15:00",
+  "startTimeGMT": "2026-04-04 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3480.0,
+  "elapsedDuration": 3480.0,
+  "movingDuration": 3480.0,
+  "distance": 10023.0,
+  "activityTrainingLoad": 100.0,
+  "aerobicTrainingEffect": 2.6
+ },
+ {
+  "activityId": 700096,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-07 17:15:00",
+  "startTimeGMT": "2026-04-07 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3000.0,
+  "elapsedDuration": 3000.0,
+  "movingDuration": 3000.0,
+  "distance": 8563.0,
+  "activityTrainingLoad": 110.0,
+  "aerobicTrainingEffect": 3.4
+ },
+ {
+  "activityId": 700099,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-10 17:15:00",
+  "startTimeGMT": "2026-04-10 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2040.0,
+  "elapsedDuration": 2040.0,
+  "movingDuration": 2040.0,
+  "distance": 5773.0,
+  "activityTrainingLoad": 77.0,
+  "aerobicTrainingEffect": 2.7
+ },
+ {
+  "activityId": 700102,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-13 17:15:00",
+  "startTimeGMT": "2026-04-13 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3180.0,
+  "elapsedDuration": 3180.0,
+  "movingDuration": 3180.0,
+  "distance": 9098.0,
+  "activityTrainingLoad": 128.0,
+  "aerobicTrainingEffect": 2.8
+ },
+ {
+  "activityId": 700105,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-16 17:15:00",
+  "startTimeGMT": "2026-04-16 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3180.0,
+  "elapsedDuration": 3180.0,
+  "movingDuration": 3180.0,
+  "distance": 9118.0,
+  "activityTrainingLoad": 114.0,
+  "aerobicTrainingEffect": 3.8
+ },
+ {
+  "activityId": 700108,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-19 17:15:00",
+  "startTimeGMT": "2026-04-19 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2520.0,
+  "elapsedDuration": 2520.0,
+  "movingDuration": 2520.0,
+  "distance": 7163.0,
+  "activityTrainingLoad": 88.0,
+  "aerobicTrainingEffect": 2.4
+ },
+ {
+  "activityId": 800002,
+  "activityName": "Kondisjon inne",
+  "startTimeLocal": "2026-04-22 07:30:00",
+  "startTimeGMT": "2026-04-22 05:30:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "indoor_cardio",
+   "parentTypeId": 17
+  },
+  "duration": 420.0,
+  "elapsedDuration": 420.0,
+  "movingDuration": 420.0,
+  "activityTrainingLoad": 20.0
+ },
+ {
+  "activityId": 700111,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-22 17:15:00",
+  "startTimeGMT": "2026-04-22 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 2760.0,
+  "elapsedDuration": 2760.0,
+  "movingDuration": 2760.0,
+  "distance": 7903.0,
+  "activityTrainingLoad": 71.0,
+  "aerobicTrainingEffect": 2.1
+ },
+ {
+  "activityId": 700114,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-25 17:15:00",
+  "startTimeGMT": "2026-04-25 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3420.0,
+  "elapsedDuration": 3420.0,
+  "movingDuration": 3420.0,
+  "distance": 9478.0,
+  "activityTrainingLoad": 79.0,
+  "aerobicTrainingEffect": 2.5
+ },
+ {
+  "activityId": 900008,
+  "activityName": "Dagbok",
+  "startTimeLocal": "2026-04-25 21:00:00",
+  "startTimeGMT": "2026-04-25 19:00:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
+  "activityId": 700117,
+  "activityName": "Løping",
+  "startTimeLocal": "2026-04-28 17:15:00",
+  "startTimeGMT": "2026-04-28 15:15:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "running",
+   "parentTypeId": 17
+  },
+  "duration": 3300.0,
+  "elapsedDuration": 3300.0,
+  "movingDuration": 3300.0,
+  "distance": 9508.0,
+  "activityTrainingLoad": 114.0,
+  "aerobicTrainingEffect": 3.9
+ }
+]

@@ -16,7 +16,7 @@ import re
 from datetime import date
 from typing import Any
 
-from . import ROOT
+from . import SITE_DIR
 from .build import CATEGORIES, build_events, write_events_csv, write_events_json
 
 MAX_BODY = 1_000_000
@@ -56,7 +56,12 @@ def clean_events(payload: Any) -> list[dict[str, str]]:
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, directory=str(ROOT / "site"), **kwargs)
+        super().__init__(*args, directory=str(SITE_DIR), **kwargs)
+
+    def log_request(self, code: Any = "-", size: Any = "-") -> None:
+        # Logg bare feil, ikke hver vellykkede forespørsel.
+        if str(code).isdigit() and int(code) >= 400:
+            super().log_request(code, size)
 
     def end_headers(self) -> None:
         # Unngå at nettleseren cacher data mens man redigerer lokalt.

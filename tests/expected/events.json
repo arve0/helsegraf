@@ -1,0 +1,63 @@
+[
+ {
+  "start": "2026-01-15",
+  "end": "2026-01-15",
+  "category": "jobb",
+  "label": "Prosjektstart"
+ },
+ {
+  "start": "2026-03-05",
+  "end": "2026-03-12",
+  "category": "sykdom",
+  "label": "Influensa"
+ },
+ {
+  "start": "2026-04-10",
+  "end": "2026-04-14",
+  "category": "ferie",
+  "label": "Påske, på fjellet"
+ },
+ {
+  "start": "2026-02-10",
+  "end": "2026-02-10",
+  "category": "trening",
+  "label": "Styrke 10 min: Roing, Knebøy",
+  "watch": true,
+  "activityId": 800001,
+  "exercises": [
+   {
+    "name": "Roing",
+    "min": 4
+   },
+   {
+    "name": "Knebøy",
+    "min": 5
+   }
+  ]
+ },
+ {
+  "start": "2026-04-22",
+  "end": "2026-04-22",
+  "category": "trening",
+  "label": "Kondisjon inne 7 min: Sykkel, Hengende beinhev",
+  "watch": true,
+  "activityId": 800002,
+  "exercises": [
+   {
+    "name": "Sykkel",
+    "min": 3
+   },
+   {
+    "name": "Hengende beinhev",
+    "min": 4
+   }
+  ]
+ },
+ {
+  "start": "2026-03-19",
+  "end": "2026-03-21",
+  "category": "reise",
+  "label": "Hytta (3 dager)",
+  "watch": true
+ }
+]
