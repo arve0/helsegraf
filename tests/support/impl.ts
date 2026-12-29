@@ -82,5 +82,5 @@ export function serveCommand(): { command: string; env: Record<string, string> }
       env: { GARMIN_GRAF_SITE: site, GARMIN_GRAF_OUT: path.join(site, "data"), GARMIN_GRAF_EVENTS: path.join(TMP, "events.csv") },
     };
   }
-  return { command: `${prepare} && npx vite --config app/vite.config.ts --port ${PORT} --strictPort`, env: { GG_DATA_DIR: path.join(site, "data"), GG_EVENTS: path.join(TMP, "events.csv") } };
+  return { command: `${prepare} && npx vite --config app/vite.config.ts --port ${PORT} --strictPort`, env: { GG_DATA_DIR: path.join(site, "data") } };
 }

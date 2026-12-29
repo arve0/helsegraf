@@ -75,6 +75,11 @@ run = [
   "npx playwright test",
 ]
 
+[tasks."test:ts"]
+description = "Kjør testene mot den nye TypeScript/Tauri-versjonen (app/)"
+env = { GG_IMPL = "ts" }
+run = ["npm install --no-audit --no-fund --silent", "npx playwright install chromium", "npx tsc -p .", "npx playwright test"]
+
 [tasks."test:testdata"]
 description = "Lag de fiktive testdataene i tests/fixtures/ på nytt"
 run = "uv run python tests/fixtures/lag_testdata.py"
