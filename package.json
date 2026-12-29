@@ -3,7 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "dev": "vite --config app/vite.config.ts",
+    "build": "vite build --config app/vite.config.ts",
+    "tauri": "tauri",
+    "test": "playwright test",
+    "typecheck": "tsc -p ."
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

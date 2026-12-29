@@ -56,7 +56,9 @@ try {
     only: a.only?.split(","),
     log: console.log,
   });
-  if (result.failed) process.exitCode = 1;
+  // Enkeltbiter som feiler (f.eks. midlertidig feil hos Garmin) hentes neste gang; som i
+  // Python-versjonen stopper ikke det byggingen.
+  if (result.failed) console.warn(`Advarsel: ${result.failed} kall feilet og prøves igjen neste gang.`);
 } catch (err) {
   console.error(`Feil ved henting fra Garmin: ${(err as Error).message}`);
   process.exitCode = 1;

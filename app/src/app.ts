@@ -1,6 +1,7 @@
 // Appmodus: innlogging med personlig API-nøkkel, henting fra Garmin til det lokale lageret,
 // bygging av dataene her i appen, og hendelser lagret i appen (med import/eksport av CSV).
 import { build } from "./core/build.ts";
+import { demoData } from "./core/demo.ts";
 import { cleanEvents, csvHeader, type Event, parseEventsCsv, toEventsCsv } from "./core/events.ts";
 import { Garmin, GarminError, type TokenCache } from "./core/garmin.ts";
 import { sync } from "./core/sync.ts";
@@ -77,6 +78,21 @@ function download(name: string, text: string): void {
 
 function wireEventFiles(): void {
   $("#events-io").hidden = false;
+  // Skjermtid samles inn på Mac (skjermtid/kopi.swift + garmin-graf skjermtid) til perioder.json.
+  $<HTMLInputElement>("#import-screen").addEventListener("change", async (ev) => {
+    const file = (ev.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data) || !data.every((x) => typeof x?.s === "number" && typeof x?.e === "number" && typeof x?.app === "string")) {
+        throw new Error("fila ser ikke ut som perioder.json");
+      }
+      await store.writeJson("skjermtid", "perioder.json", data);
+      location.reload();
+    } catch (err) {
+      setStatus(`Kunne ikke importere skjermtid: ${(err as Error).message}`, "error");
+    }
+  });
   $("#export-csv").addEventListener("click", async () => {
     download("events.csv", toEventsCsv(await events(), (await kv.get<string[]>("eventsHeader")) ?? []));
   });
@@ -108,6 +124,7 @@ export async function startApp(): Promise<void> {
       // Sjekk nøkkelen før den lagres.
       await new Garmin({ apiKey: value, ...(await http()), tokenCache }).login();
       await apiKey.set(value);
+      await kv.delete("demo");
       $("#login").hidden = true;
       $("#logout-btn").hidden = false;
       $("#sync-btn").hidden = false;
@@ -144,12 +161,20 @@ export async function startApp(): Promise<void> {
   $("#sync-btn").hidden = !key;
   if (!key) showLogin();
 
+  $("#demo-btn").addEventListener("click", async () => {
+    await kv.set("demo", true);
+    location.reload();
+  });
+  const demo = !!(await kv.get("demo"));
   const lastSync = await kv.get<string>("lastSync");
   wireEventFiles();
   await start({
     load: async () => {
-      const result = build(await store.load(), "", { now: lastSync ? new Date(lastSync) : new Date() });
-      return { ...result, meta: { ...result.meta } };
+      if (demo) {
+        const d = demoData(localToday());
+        return build(d.raw, "", { demo: true, demoEventsCsv: d.eventsCsv });
+      }
+      return build(await store.load(), "", { now: lastSync ? new Date(lastSync) : new Date() });
     },
     events: {
       name: "appen",

@@ -117,3 +117,26 @@ test("hendelser: importer events.csv, rediger i appen, og eksporter", async ({ p
   // Klokkehendelsene kommer fra Garmin og eksporteres ikke.
   expect(csv).not.toContain("Hytta");
 });
+
+test("skjermtid kan importeres fra perioder.json", async ({ page }) => {
+  await openApp(page);
+  await login(page);
+  await expect(page.locator("#subtitle")).toContainText("1. jan. 2026 – 30. apr. 2026", { timeout: 30_000 });
+  await expect(page.locator(".chart-title", { hasText: "Skjermtid iPhone" })).toHaveCount(0);
+  await page.locator("#import-screen").setInputFiles(path.join(FIXTURES, "raw", "skjermtid", "perioder.json"));
+  await expect(page.locator(".chart-title", { hasText: "Skjermtid iPhone" })).toHaveCount(1);
+  await expect(page.locator(".chart-title", { hasText: "Skjerm etter kl. 21:30" })).toHaveCount(1);
+});
+
+test("demodata kan prøves uten nøkkel, og forsvinner når du logger inn", async ({ page }) => {
+  await openApp(page);
+  await page.getByRole("button", { name: "Prøv med demodata" }).click();
+  await expect(page.locator("#demo-badge")).toBeVisible();
+  await expect(page.locator("#subtitle")).toContainText("2024 – 30. apr. 2026");
+  await expect(page.locator("#periods .period.bad").first()).toBeVisible();
+  await expect(page.locator("#events-table tbody tr", { hasText: "Forkjølelse (demo)" })).toContainText("demo");
+
+  await login(page);
+  await expect(page.locator("#subtitle")).toContainText("1. jan. 2026 – 30. apr. 2026", { timeout: 30_000 });
+  await expect(page.locator("#demo-badge")).toBeHidden();
+});

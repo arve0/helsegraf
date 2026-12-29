@@ -32,6 +32,7 @@
     <input type="password" id="login-key" name="key" autocomplete="off" spellcheck="false" placeholder="Personlig API-nøkkel" aria-label="Personlig API-nøkkel" required>
     <button type="submit" id="login-submit">Logg inn og hent data</button>
   </form>
+  <p class="small">Vil du se hvordan det ser ut først? <button type="button" id="demo-btn" class="link">Prøv med demodata</button></p>
   <p id="login-error" class="login-error" role="alert"></p>
   <p class="muted small">Nøkkelen lagres i <span id="login-where">appen</span>. Dataene hentes rett fra Garmin og lagres bare på denne maskinen. Første henting tar 1–2 minutter (2 år).</p>
 </section>
@@ -137,6 +138,7 @@
     <div id="events-io" class="events-io" hidden>
       <label class="ghost button">Importer CSV<input type="file" id="import-csv" accept=".csv,text/csv" hidden></label>
       <button type="button" id="export-csv" class="ghost">Eksporter CSV</button>
+      <label class="ghost button" title="perioder.json fra data/raw/skjermtid (samles inn med garmin-graf skjermtid på Mac)">Importer skjermtid<input type="file" id="import-screen" accept=".json,application/json" hidden></label>
     </div>
     <div id="event-status" class="event-status small" aria-live="polite"></div>
     <div class="table-wrap"><table id="events-table"></table></div>

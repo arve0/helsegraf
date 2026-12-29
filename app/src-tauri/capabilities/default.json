@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Hovedvinduet: egne kommandoer for nøkkelringen, og HTTP bare til Garmin Personal API.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "http:default",
+      "allow": [{ "url": "https://personal.connectapi.garmin.com/*" }]
+    }
+  ]
+}

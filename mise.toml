@@ -4,6 +4,8 @@
 uv = "latest"
 # Node kjører testene (Playwright) og bygger appen (Vite/Tauri).
 node = "24"
+# Rust bygger Tauri-skallet rundt appen (app/src-tauri).
+rust = "1"
 # Connect IQ-kompilatoren (monkeyc) trenger Java 17 eller nyere.
 java = "temurin-17"
 # Uoffisiell CLI for Garmins SDK Manager: laster ned Connect IQ SDK og enhetsfiler.
@@ -56,29 +58,77 @@ run = ["python3 klokke/mtp.py hent GARMIN/APPS/LOGS tmp/klokke-logg", "find tmp/
 description = "Start OpenMTP for å bla i filene på klokka"
 run = "open \"$(mise where github:ganeshrvel/openmtp)/OpenMTP.app\""
 
+# ---------- Appen (TypeScript + Tauri, mappen app/) ----------
+[tasks.npm]
+description = "Installer JavaScript-avhengighetene (kjøres automatisk av oppgavene under)"
+hide = true
+run = "npm install --no-audit --no-fund --silent"
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules/.package-lock.json"]
+
+[tasks.dev]
+description = "Start appen i nettleseren med automatisk oppdatering: http://127.0.0.1:5173"
+depends = ["npm"]
+run = "npm run dev"
+
+[tasks."app:dev"]
+description = "Start appen i Tauri-vinduet (bygger Rust-delen på nytt ved endringer)"
+depends = ["npm"]
+run = "npx tauri dev"
+
+[tasks."app:bygg"]
+description = "Bygg installerbar app (macOS: .app og .dmg i app/src-tauri/target/release/bundle/)"
+depends = ["npm"]
+run = "npx tauri build"
+
+[tasks."app:demo"]
+description = "Bygg demodata til dist/data og vis dem i nettleseren (som på GitHub Pages)"
+depends = ["npm"]
+run = ["node app/cli/build.ts --demo --out tmp/demo-data", "GG_DATA_DIR=tmp/demo-data npm run dev"]
+
+# ---------- Kommandolinje (samme logikk som appen, data på disk) ----------
+[tasks.hent]
+description = "Hent rådata fra Garmin til data/raw (API-nøkkel fra ~/.config/garmin)"
+depends = ["npm"]
+run = "node app/cli/fetch.ts"
+
+[tasks.bygg]
+description = "Bygg JSON-filene fra data/raw og events.csv til tmp/site-data og vis dem på http://127.0.0.1:5173"
+depends = ["npm"]
+run = ["node app/cli/build.ts --out tmp/site-data", "GG_DATA_DIR=tmp/site-data npm run dev"]
+
+# ---------- Eldre Python-versjon (fortsatt nødvendig for skjermtid) ----------
 [tasks.oppdater]
-description = "Hent data fra Garmin, samle skjermtid og bygg siden"
+description = "Python: hent data fra Garmin, samle skjermtid og bygg site/"
 run = "uv run garmin-graf update"
 
 [tasks.serve]
-description = "Start lokal server på http://127.0.0.1:8000"
+description = "Python: start lokal server for site/ på http://127.0.0.1:8000"
 run = "uv run garmin-graf serve"
 
 # ---------- Tester ----------
 # Se tests/README.md. Ekstra argumenter går videre til Playwright, f.eks.
 # `mise run test --project ui` eller `mise run test -g "Dagbok"`.
 [tasks.test]
-description = "Kjør alle testene (data, henting, API og nettleser) mot fiktive testdata"
+description = "Kjør alle testene mot begge versjonene (Python og TypeScript/Tauri)"
+depends = ["npm"]
 run = [
-  "npm install --no-audit --no-fund --silent",
   "npx playwright install chromium",
+  "npx tsc -p .",
   "npx playwright test",
+  "GG_IMPL=ts npx playwright test",
 ]
 
+[tasks."test:python"]
+description = "Kjør testene bare mot Python-versjonen"
+depends = ["npm"]
+run = ["npx playwright install chromium", "npx playwright test"]
+
 [tasks."test:ts"]
-description = "Kjør testene mot den nye TypeScript/Tauri-versjonen (app/)"
+description = "Kjør testene bare mot TypeScript/Tauri-versjonen (app/), inkludert appmodus"
+depends = ["npm"]
 env = { GG_IMPL = "ts" }
-run = ["npm install --no-audit --no-fund --silent", "npx playwright install chromium", "npx tsc -p .", "npx playwright test"]
+run = ["npx playwright install chromium", "npx tsc -p .", "npx playwright test"]
 
 [tasks."test:testdata"]
 description = "Lag de fiktive testdataene i tests/fixtures/ på nytt"
