@@ -22,6 +22,7 @@ from garmin_personal_api import (
 )
 
 from . import RAW_DIR
+from .fit import fetch_fit
 
 log = logging.getLogger(__name__)
 
@@ -117,3 +118,11 @@ def fetch(days: int, refresh_days: int = 7, only: list[str] | None = None) -> No
                 fetched += 1
                 time.sleep(PAUSE_SECONDS)
             log.info("%-13s hentet %d, uendret %d, feilet %d", name, fetched, skipped, failed)
+
+        # Økter fra klokkeappen: last ned original FIT-fil og les øvelsene derfra.
+        if not only or "fit" in only:
+            from . import build
+
+            build._activities_cache = None
+            build._raw_dir = RAW_DIR
+            fetch_fit(client, build.build_activities(), RAW_DIR, PAUSE_SECONDS)

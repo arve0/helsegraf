@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Bygger klokkeappene for Forerunner 955. Hver app ligger i sin egen mappe (treningslogg/, dagbok/).
+#   ./klokke/bygg.sh [bygg] [APP]       bygg bin/<App>.prg (uten APP: alle)
+#   ./klokke/bygg.sh sim APP            bygg og kjør i simulatoren
+#   ./klokke/bygg.sh installer [APP]    bygg og kopier til GARMIN/APPS på klokka over USB
+#   ./klokke/bygg.sh avinstaller APP    slett appen fra klokka
+set -euo pipefail
+cd "$(dirname "$0")"
+MODUS="${1:-bygg}"
+APPER=("${@:2}")
+[[ ${#APPER[@]} -gt 0 ]] || APPER=(treningslogg dagbok)
+# Filnavnet på klokka er appnavnet med stor forbokstav: treningslogg → Treningslogg.prg
+prg() { echo "$(tr '[:lower:]' '[:upper:]' <<<"${1:0:1}")${1:1}.prg"; }
+
+for app in "${APPER[@]}"; do
+  [[ -f "$app/manifest.xml" ]] || { echo "Ukjent app: $app (finnes ikke klokke/$app/manifest.xml)"; exit 1; }
+done
+
+if [[ "$MODUS" == avinstaller ]]; then
+  for app in "${APPER[@]}"; do python3 mtp.py slett "GARMIN/APPS/$(prg "$app")"; done
+  exit
+fi
+
+# SDK Manager (GUI) bruker Application Support, kommandolinjeversjonen (mise) bruker ~/.Garmin.
+CIQ="${CIQ_HOME:-}"
+for d in "$HOME/.Garmin/ConnectIQ" "$HOME/Library/Application Support/Garmin/ConnectIQ"; do
+  [[ -z "$CIQ" && -f "$d/current-sdk.cfg" ]] && CIQ="$d"
+done
+SDK="${CIQ_SDK:-$(cat "$CIQ/current-sdk.cfg" 2>/dev/null || true)}"
+SDK="${SDK%/}"
+KEY="${CIQ_KEY:-$HOME/.config/garmin/connectiq-developer-key.der}"
+DEVICE="${CIQ_DEVICE:-fr955}"
+[[ -x "$SDK/bin/monkeyc" ]] || { echo "Fant ikke Connect IQ SDK. Installer SDK Manager og velg en SDK (se README)."; exit 1; }
+# Kompilatoren og simulatoren leter bare i Application Support. Bruker vi
+# kommandolinjeversjonen, lenker vi enheter og fonter dit.
+APPSUP="$HOME/Library/Application Support/Garmin/ConnectIQ"
+if [[ "$CIQ" != "$APPSUP" ]]; then
+  for sub in Devices Fonts; do
+    [[ -d "$CIQ/$sub" ]] || continue
+    [[ -d "$APPSUP/$sub" && ! -L "$APPSUP/$sub" ]] && rmdir "$APPSUP/$sub" 2>/dev/null
+    [[ -e "$APPSUP/$sub" ]] || { mkdir -p "$APPSUP" && ln -s "$CIQ/$sub" "$APPSUP/$sub"; }
+  done
+fi
+[[ -d "$CIQ/Devices/$DEVICE" ]] || { echo "Mangler enhetsfil for $DEVICE. Last den ned med mise run klokke:sdk."; exit 1; }
+if [[ ! -f "$KEY" ]]; then
+  echo "Lager utviklernøkkel i $KEY"
+  mkdir -p "$(dirname "$KEY")"
+  openssl genrsa -out "${KEY%.der}.pem" 4096 2>/dev/null
+  openssl pkcs8 -topk8 -inform PEM -outform DER -in "${KEY%.der}.pem" -out "$KEY" -nocrypt
+  chmod 600 "${KEY%.der}.pem" "$KEY"
+fi
+
+mkdir -p bin
+for app in "${APPER[@]}"; do
+  "$SDK/bin/monkeyc" -f "$app/monkey.jungle" -d "$DEVICE" -y "$KEY" -o "bin/$(prg "$app")" -w
+  echo "Bygget klokke/bin/$(prg "$app")"
+done
+
+case "$MODUS" in
+  bygg) ;;
+  sim)
+    [[ ${#APPER[@]} -eq 1 ]] || { echo "Velg én app: ./klokke/bygg.sh sim treningslogg|dagbok"; exit 1; }
+    if ! pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator"; then
+      open "$SDK/bin/ConnectIQ.app"
+      echo "Venter på at simulatoren starter …"
+      for _ in $(seq 30); do pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator" && break; sleep 1; done
+      sleep 5
+    fi
+    # En gammel monkeydo fra forrige kjøring kan henge igjen og stå i veien. Stopp den.
+    pkill -f "MonkeyDoDeux -f bin/[A-Za-z]*\.prg" 2>/dev/null || true
+    "$SDK/bin/monkeydo" "bin/$(prg "${APPER[0]}")" "$DEVICE" &
+    MD=$!
+    # Hent simulatorvinduet fram, også når simulatoren var åpen fra før.
+    sleep 2
+    open "$SDK/bin/ConnectIQ.app"
+    wait $MD ;;
+  installer)
+    for app in "${APPER[@]}"; do python3 mtp.py send "bin/$(prg "$app")" GARMIN/APPS; done ;;
+  *) echo "Ukjent valg: $MODUS (bygg, sim, installer, avinstaller)"; exit 1 ;;
+esac

@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Søvn, HRV og andre helsemetrikker fra Garmin over tid"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["garmin-connect-personal-api-python>=1.1,<2"]
+dependencies = [
+    "garmin-connect-personal-api-python>=1.1,<2",
+    "garmin-fit-sdk>=21",
+]
 
 [project.scripts]
 garmin-graf = "garmin_graf.cli:main"

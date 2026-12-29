@@ -6,3 +6,6 @@ __pycache__/
 *.pyc
 data/demo-raw/
 events.csv
+klokke/bin/
+tmp/
+.DS_Store
