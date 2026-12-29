@@ -6,6 +6,7 @@
 //   API-nøkkel    macOS-nøkkelringen (Rust, keyring)  IndexedDB i nettleseren
 import type { FetchFn } from "./core/garmin.ts";
 import { DEFAULT_BASE_URL } from "./core/garmin.ts";
+import type { Period } from "./core/screen.ts";
 import { kv } from "./store.ts";
 
 export const isTauri = "__TAURI_INTERNALS__" in window;
@@ -30,3 +31,20 @@ export const apiKey = {
   set: (key: string): Promise<unknown> => (isTauri ? invoke("api_key_set", { key }) : kv.set("apiKey", key)),
   delete: (): Promise<unknown> => (isTauri ? invoke("api_key_delete") : kv.delete("apiKey")),
 };
+
+// ---------- Skjermtid (bare Tauri; innsamlingen bare på Mac) ----------
+
+export type ScreenStatus = { supported: boolean; access: boolean; auto: boolean; total: number; last: number | null };
+export type ScreenSummary = { added: number; total: number };
+
+/** Skjermtid lagret og samlet inn av Rust-delen (app/src-tauri/src/screen.rs). Null i nettleseren. */
+export const screenTime = isTauri
+  ? {
+      status: () => invoke<ScreenStatus>("screen_time_status"),
+      collect: () => invoke<ScreenSummary>("screen_time_collect"),
+      periods: () => invoke<Period[]>("screen_time_periods"),
+      import: (periods: Period[]) => invoke<ScreenSummary>("screen_time_import", { periods }),
+      setAuto: (enable: boolean) => invoke<void>("screen_time_auto", { enable }),
+      openSettings: () => invoke<void>("screen_time_open_settings"),
+    }
+  : null;

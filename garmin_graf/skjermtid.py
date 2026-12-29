@@ -108,21 +108,27 @@ def _refresh_copy(folder: Path) -> None:
         log.warning("skjermtid     %s – gi garmin-graf-skjermtid Full disktilgang", last[0])
 
 
-def collect(raw_dir: Path) -> int:
-    """Oppdater kopien av Biome og slå nye bruksperioder sammen med de gamle."""
-    folder = raw_dir / "skjermtid"
-    folder.mkdir(parents=True, exist_ok=True)
-    _refresh_copy(folder)
-    biome = folder / "biome"
-    if not biome.exists():
-        return 0
-    store = folder / "perioder.json"
+def _device_dirs(biome: Path) -> list[Path]:
+    """Enhetsmappene i en Biome-strøm. Støtter både macOS sin egen struktur
+    (local/ og remote/<id>/) og kopien fra kopi.swift (local/ og <id>/)."""
+    out = []
+    for p in sorted(x for x in biome.iterdir() if x.is_dir()):
+        if p.name == "remote":
+            out += sorted(x for x in p.iterdir() if x.is_dir())
+        else:
+            out.append(p)
+    return out
+
+
+def collect_from(biome: Path, store: Path) -> tuple[int, int]:
+    """Les bruksperioder fra en Biome-strøm og slå dem sammen med dem i `store`.
+    Gir (nye, totalt)."""
     known = json.loads(store.read_text(encoding="utf-8")) if store.exists() else []
     for x in known:
         x.setdefault("dev", "iphone")  # eldre perioder var bare iPhone
     seen = {(x["s"], x["app"], x["dev"]) for x in known}
     added = 0
-    for device in sorted(p for p in biome.iterdir() if p.is_dir()):
+    for device in _device_dirs(biome):
         events = _events(device)
         dev = _device(device.name, events) if events else None
         if not dev:
@@ -134,10 +140,23 @@ def collect(raw_dir: Path) -> int:
                 seen.add(key)
                 added += 1
     known.sort(key=lambda x: x["s"])
+    store.parent.mkdir(parents=True, exist_ok=True)
     tmp = store.with_suffix(".tmp")
     tmp.write_text(json.dumps(known, ensure_ascii=False), encoding="utf-8")
     tmp.replace(store)
-    log.info("skjermtid     %d nye bruksperioder, totalt %d", added, len(known))
+    return added, len(known)
+
+
+def collect(raw_dir: Path) -> int:
+    """Oppdater kopien av Biome og slå nye bruksperioder sammen med de gamle."""
+    folder = raw_dir / "skjermtid"
+    folder.mkdir(parents=True, exist_ok=True)
+    _refresh_copy(folder)
+    biome = folder / "biome"
+    if not biome.exists():
+        return 0
+    added, total = collect_from(biome, folder / "perioder.json")
+    log.info("skjermtid     %d nye bruksperioder, totalt %d", added, total)
     return added
 
 

@@ -4,7 +4,7 @@ Helsegraf viser søvnkvalitet, HRV og andre helsemetrikker fra Garmin-klokka (la
 
 Helsegraf er en **app for Mac, Windows og Linux** (Tauri). Dataene hentes rett fra Garmin og lagres bare på din maskin. Grafene kan også publiseres som en statisk nettside på GitHub Pages.
 
-> Prosjektet er midt i en overgang fra Python til TypeScript/Tauri. Den nye appen ligger i `app/` og gjør alt den gamle Python-versjonen gjorde, bortsett fra å samle inn skjermtid fra macOS. Python-versjonen (`garmin_graf/`, `site/`) virker fortsatt og testes med de samme testene. Se [Utvikling](#utvikling).
+> Prosjektet er midt i en overgang fra Python til TypeScript/Tauri. Den nye appen ligger i `app/` og gjør alt den gamle Python-versjonen gjorde. Python-versjonen (`garmin_graf/`, `site/`) virker fortsatt og testes med de samme testene. Se [Utvikling](#utvikling).
 
 ---
 
@@ -38,7 +38,7 @@ Rådataene, hendelsene og tokenet lagres i appens lokale lager (IndexedDB i appe
 
 Under **Hendelser** legger du til, redigerer og sletter livshendelser. De lagres i appen. **Importer CSV** henter inn en `events.csv` (samme format som under; like hendelser hoppes over), og **Eksporter CSV** lagrer dem som fil, f.eks. som sikkerhetskopi eller til GitHub Pages.
 
-Skjermtid samles inn på Macen av Python-versjonen (se [Skjermtid](#skjermtid-fra-iphone-og-mac-valgfritt-bare-macos)). **Importer skjermtid** leser `data/raw/skjermtid/perioder.json` inn i appen.
+På Mac kan appen også samle inn **skjermtid** fra iPhone og Mac. Det krever at du gir Helsegraf Full disktilgang; se [Skjermtid](#skjermtid-fra-iphone-og-mac-valgfritt-bare-macos).
 
 ---
 
@@ -80,7 +80,9 @@ app/
     screen.ts, events.ts
     demo.ts                     demodata
   cli/                        kommandolinje (Node): fetch.ts, build.ts
-  src-tauri/                  Rust-skallet: vindu, HTTP-plugin, nøkkelring (src/lib.rs)
+  src-tauri/                  Rust-skallet: vindu, HTTP-plugin, nøkkelring (src/lib.rs),
+                              skjermtid og bakgrunnsjobb (src/screen.rs)
+  skjermtid/                  Rust-bibliotek som leser skjermtid fra Biome, + kommandolinje
   vite.config.ts              utviklingsserver, proxy til Garmin
 ```
 
@@ -115,7 +117,7 @@ Hendelser fra appen kommer med hvis du eksporterer dem til `events.csv` og sjekk
 
 ### Eldre Python-versjon
 
-Python-versjonen gjør det samme fra kommandolinja, med en lokal server som skriver rett til `events.csv`. Den trengs fortsatt for å samle inn skjermtid.
+Python-versjonen gjør det samme fra kommandolinja, med en lokal server som skriver rett til `events.csv`. Den samler inn skjermtid via et eget Swift-program (`skjermtid/`); appen gjør dette selv.
 
 ```sh
 uv run garmin-graf demo       # demodata
@@ -205,15 +207,20 @@ Appen må ikke publiseres i Connect IQ Store for å virke. Vil du slippe USB ved
 
 ### Skjermtid fra iPhone og Mac (valgfritt, bare macOS)
 
-macOS logger hvilken app som er i forgrunnen i den lokale Biome-databasen, både for denne Macen og, når **«Del på tvers av enheter»** er på under Skjermtid på iPhonen, for telefonen. Databasen er beskyttet og krever Full disktilgang. For at verken terminalen eller Python skal trenge den tilgangen, kopierer et lite eget program bare app-strømmen (`App.InFocus`) inn i repoet.
+macOS logger hvilken app som er i forgrunnen i den lokale Biome-databasen, både for denne Macen og, når **«Del på tvers av enheter»** er på under Skjermtid på iPhonen, for telefonen. Databasen er beskyttet og krever **Full disktilgang**. Helsegraf leser den selv (Rust-biblioteket i `app/skjermtid`), så det er bare appen som trenger tilgangen.
 
-**Oppsett (én gang):**
+**Oppsett i appen (én gang):**
 
 1. Slå på «Del på tvers av enheter» under Skjermtid på iPhonen.
-2. Kjør `./skjermtid/installer.sh`. Skriptet bygger `~/.local/bin/garmin-graf-skjermtid` fra `skjermtid/kopi.swift` (ca. 50 linjer) og installerer en launchd-jobb som kjører det hver 6. time.
-3. Gi Full disktilgang til `~/.local/bin/garmin-graf-skjermtid`: Systeminnstillinger → Personvern og sikkerhet → Full disktilgang → **+** → ⌘⇧G og lim inn stien. Bygges programmet på nytt, må tilgangen gis på nytt.
+2. Åpne panelet **Skjermtid fra iPhone og Mac** nederst i Helsegraf og trykk **Åpne Full disktilgang**. Slå på Helsegraf i lista (eller legg den til med **+** fra Programmer).
+3. Avslutt og start Helsegraf på nytt. Appen samler inn hver gang den starter, og med **Samle inn nå**.
+4. Kryss av for **Samle inn hver 6. time, også når appen er lukket**. Det installerer en launchd-jobb (`~/Library/LaunchAgents/no.garmingraf.helsegraf.skjermtid.plist`) som starter Helsegraf uten vindu med `--samle-skjermtid`. Skru av med samme avkrysning.
 
-Etterpå ber `uv run garmin-graf skjermtid` (og `update`) jobben om en ny kopi, leser bruksperiodene og bygger siden på nytt. Kopiene i `data/raw/skjermtid/biome/` beholdes, så historikken blir liggende selv om macOS bare tar vare på iPhone-data i rundt en uke. Avinstaller med `./skjermtid/installer.sh avinstaller`.
+macOS tar bare vare på iPhone-dataene i rundt en uke, så bakgrunnsjobben er det som gir lang historikk. Bruksperiodene lagres i appens datamappe (`~/Library/Application Support/no.garmingraf.helsegraf/skjermtid/perioder.json`) og forlater aldri maskinen; grafene viser bare summer per dag. Har du historikk fra Python-versjonen, henter **Importer perioder.json** inn `data/raw/skjermtid/perioder.json` (perioder som finnes fra før, hoppes over).
+
+**Om tilgangen:** macOS knytter Full disktilgang til akkurat denne versjonen av appen. Etter en oppdatering (eller `mise run app:bygg`) kan du måtte slå den på igjen. Under utvikling (`mise run app:dev`) er det et annet program enn den installerte appen, så det trenger egen tilgang.
+
+**Python-versjonen** samler inn med et eget lite Swift-program: `./skjermtid/installer.sh` bygger `~/.local/bin/garmin-graf-skjermtid` og en launchd-jobb som kopierer strømmen til `data/raw/skjermtid/biome/` hver 6. time, og `uv run garmin-graf skjermtid` (og `update`) leser kopien. Bruker du appen, trenger du ikke dette; avinstaller med `./skjermtid/installer.sh avinstaller` og fjern `garmin-graf-skjermtid` fra Full disktilgang.
 
 Siden får fire ekstra grafer når det finnes data:
 
@@ -224,9 +231,9 @@ Siden får fire ekstra grafer når det finnes data:
 | Skjerm etter kl. 21:30 | Timer med bruk av iPhone eller Mac fra kl. 21:30 til innsovning (Garmins søvnstart), lagret på søvndatoen. Samtidig bruk telles én gang |
 | Skjermfri før søvn | Minutter fra siste bruk av iPhone eller Mac til innsovning |
 
-**Bilbruk:** Biome logger bare at CarPlay kobles til (`com.apple.CarPlaySplashScreen`), ikke når det kobles fra, så bilturer kan ikke avgrenses. Bruk på bilskjermen ser i liten grad ut til å bli logget som forgrunnsbruk på telefonen. For sikkerhets skyld telles kart-, musikk- og podkastapper på iPhonen ikke med (Apple Kart, Google Maps, Waze, Spotify, Apple Music, Podkaster, Overcast, Pocket Casts, Audible). Lista er `CAR_APPS` i `garmin_graf/skjermtid.py`.
+**Bilbruk:** Biome logger bare at CarPlay kobles til (`com.apple.CarPlaySplashScreen`), ikke når det kobles fra, så bilturer kan ikke avgrenses. Bruk på bilskjermen ser i liten grad ut til å bli logget som forgrunnsbruk på telefonen. For sikkerhets skyld telles kart-, musikk- og podkastapper på iPhonen ikke med (Apple Kart, Google Maps, Waze, Spotify, Apple Music, Podkaster, Overcast, Pocket Casts, Audible). Lista er `CAR_APPS` i `app/src/core/screen.ts` (og `garmin_graf/skjermtid.py`).
 
-**Forbehold:** formatet er udokumentert og leses med et enkelt mønster, så det kan slutte å virke etter en macOS-oppdatering. På Macen teller tid med en app i forgrunnen, også om du har gått fra maskinen uten at skjermen er låst. Bruksperiodene lagres i `data/raw/skjermtid/`, som ikke er i git. GitHub-arbeidsflyten har ikke tilgang til Macen din, så skjermtid kommer bare med når du bygger lokalt.
+**Forbehold:** formatet er udokumentert og leses med et enkelt mønster, så det kan slutte å virke etter en macOS-oppdatering. På Macen teller tid med en app i forgrunnen, også om du har gått fra maskinen uten at skjermen er låst. GitHub-arbeidsflyten har ikke tilgang til Macen din, så skjermtid kommer ikke med på GitHub Pages.
 
 ### Les grafene
 
@@ -299,7 +306,7 @@ Appen gjør alt dette selv. Kommandolinja (og GitHub Pages) skriver resultatet s
 | `garmin_graf/fetch.py` | Henter rådata i biter, med gjenforsøk ved 429/5xx og hopper over biter som allerede er hentet |
 | `garmin_graf/build.py` | Normaliserer rådata til dagsrader. Tolerant uttrekk av feltnavn (se under) |
 | `garmin_graf/skjermtid.py` | Leser skjermtid for iPhone og Mac fra kopien av Biome og lager sammendrag per dag |
-| `skjermtid/` | Kopieringsprogrammet (`kopi.swift`) med Full disktilgang og `installer.sh` for launchd-jobben |
+| `skjermtid/` | Python-versjonens kopieringsprogram (`kopi.swift`) og `installer.sh` for launchd-jobben. Appen bruker `app/skjermtid` i stedet |
 | `garmin_graf/fit.py` | Laster ned og leser FIT-filer fra klokkeappene (øvelser med tid per øvelse, Dagbok-hendelser) |
 | `klokke/` | Connect IQ-appene *Treningslogg* og *Dagbok* (Monkey C), byggeskriptet `bygg.sh` og `mtp.py` for filoverføring over USB |
 | `garmin_graf/demo.py` | Syntetiske data i samme form som API-et |

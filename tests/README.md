@@ -34,6 +34,7 @@ tests/fixtures/lag_testdata.py ──► tests/fixtures/raw/        fiktive råd
 |---|---|
 | `spec/data.spec.ts` | **Datatester.** Bygger rådataene og sammenligner `daily.json`, `activities.json` og `events.json` med fasiten. I tillegg én navngitt test per regel: datoregler for Dagbok, HRV-estimat, skjermtid, Treningslogg, `events.csv` osv. |
 | `spec/fetch.spec.ts` | **Henting.** Starter et falskt Garmin-API (`support/garmin-fake.ts`) og kjører `fetch` mot det. Sjekker innlogging (API-nøkkel → token), at alle dager hentes uten overlapp, hvilke FIT-filer som lastes ned, at ny henting bare tar siste uke, feilmelding ved feil nøkkel, og at henting + build gir fasiten. |
+| `spec/skjermtid.spec.ts` | **Skjermtid.** Leser en fiktiv Biome-strøm (`fixtures/biome/`, samme struktur som `~/Library/Biome/streams/restricted/App.InFocus`) og sammenligner `perioder.json` med `expected/skjermtid.json`. Sjekker også at ny innsamling ikke gir duplikater, at eldre perioder beholdes og at en manglende strøm (eller tilgang) gir feil uten å røre fila. Python: `collect_from` i `garmin_graf/skjermtid.py`. Ny versjon: Rust-biblioteket i `app/skjermtid` (samme kode som appen) via `cargo run`. |
 | `spec/api.spec.ts` | **API** for den lokale serveren (`GET/PUT /api/events`): validering, opphavssjekk og at `events.csv` skrives riktig. Bare Python-versjonen. |
 | `spec/ui.spec.ts` | **Nettleser (ende til ende).** Siden med testdata i Chromium: alle grafer med ⓘ, tidsrom, verdier ved musepekeren, at hendelsesetiketter ikke overlapper, perioder og varseltegn, zoom, korrelasjon, innstillinger og redigering av hendelser. |
 | `spec/app.spec.ts` | **Appmodus** (bare `GG_IMPL=ts`): innlogging med API-nøkkel, henting fra det falske Garmin-API-et via Vite-proxyen, bygging i nettleseren, lagring i IndexedDB, utlogging og import/eksport av hendelser som CSV. Kjører mot en egen Vite-server på port 8768 med proxy til det falske API-et på port 8767. |
@@ -47,7 +48,9 @@ tests/fixtures/lag_testdata.py ──► tests/fixtures/raw/        fiktive råd
 tilfeller: en sykdom i mars (dårlig periode med alle varseltegn), en god periode i april, et hull
 i HRV som estimeres, Dagbok-hendelser rundt dato- og midnattsgrenser, en Dagbok-aktivitet som er
 slettet i Garmin Connect, Treningslogg-økter (én med app-id som bare nuller), en vanlig økt uten
-appfelt og skjermtid med en bilapp som ikke skal telles. Skriptet er deterministisk.
+appfelt og skjermtid med en bilapp som ikke skal telles. Skjermtiden skrives også som en fiktiv
+Biome-strøm med feller (hjemskjerm, en annen Mac, for lange perioder, ødelagte filer); skriptet
+sjekker at Python-versjonen leser ut nøyaktig de forventede periodene. Skriptet er deterministisk.
 
 Verdiene er valgt slik at avrunding aldri havner midt mellom to tall, så Python (bankers
 rounding) og JavaScript (`Math.round`) gir samme svar.

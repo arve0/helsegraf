@@ -44,6 +44,20 @@ export function build(p: Paths): SpawnSyncReturns<string> {
   return check(run("node", ["app/cli/build.ts", "--raw", p.raw, "--out", p.out, "--events", p.events], {}), "build");
 }
 
+/**
+ * Samle skjermtid fra en Biome-strøm (`biome`) til perioder.json (`store`).
+ * Python: garmin_graf.skjermtid.collect_from. Ny versjon: Rust-biblioteket i app/skjermtid
+ * (samme kode som Tauri-appen bruker), via kommandolinjeprogrammet `skjermtid`.
+ */
+export function collectScreen(biome: string, store: string): SpawnSyncReturns<string> {
+  if (IMPL === "python") {
+    const code = "import sys, json; from pathlib import Path; from garmin_graf.skjermtid import collect_from; " +
+      "a, t = collect_from(Path(sys.argv[1]), Path(sys.argv[2])); print(json.dumps({'added': a, 'total': t}))";
+    return run("uv", ["run", "--quiet", "python", "-c", code, biome, store], {});
+  }
+  return run("cargo", ["run", "--quiet", "--manifest-path", "app/skjermtid/Cargo.toml", "--", "--biome", biome, "--ut", store], {});
+}
+
 export type FetchOpts = { raw: string; baseUrl: string; apiKey: string; days: number; home: string; refreshDays?: number };
 
 export type RunResult = { status: number | null; stdout: string; stderr: string };

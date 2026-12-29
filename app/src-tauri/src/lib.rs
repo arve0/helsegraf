@@ -4,8 +4,12 @@
 //! - HTTP til Garmin uten CORS-sperre (tauri-plugin-http, avgrenset til Garmins domene
 //!   i capabilities/default.json).
 //! - Lagrer den personlige API-nøkkelen i operativsystemets nøkkelring.
+//! - Samler inn skjermtid fra macOS (screen.rs), også i bakgrunnen.
+
+pub mod screen;
 
 use keyring::Entry;
+use skjermtid::{Period, Summary};
 
 const SERVICE: &str = "no.garmingraf.helsegraf";
 const ACCOUNT: &str = "garmin-personal-api-key";
@@ -41,11 +45,51 @@ fn api_key_delete() -> Result<(), String> {
     }
 }
 
+#[tauri::command]
+fn screen_time_status() -> screen::Status {
+    screen::status()
+}
+
+#[tauri::command]
+async fn screen_time_collect() -> Result<Summary, String> {
+    screen::collect()
+}
+
+#[tauri::command]
+async fn screen_time_periods() -> Result<Vec<Period>, String> {
+    screen::periods()
+}
+
+#[tauri::command]
+async fn screen_time_import(periods: Vec<Period>) -> Result<Summary, String> {
+    screen::import(periods)
+}
+
+#[tauri::command]
+fn screen_time_auto(enable: bool) -> Result<(), String> {
+    screen::set_auto(enable)
+}
+
+#[tauri::command]
+fn screen_time_open_settings() -> Result<(), String> {
+    screen::open_settings()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
-        .invoke_handler(tauri::generate_handler![api_key_get, api_key_set, api_key_delete])
+        .invoke_handler(tauri::generate_handler![
+            api_key_get,
+            api_key_set,
+            api_key_delete,
+            screen_time_status,
+            screen_time_collect,
+            screen_time_periods,
+            screen_time_import,
+            screen_time_auto,
+            screen_time_open_settings
+        ])
         .run(tauri::generate_context!())
         .expect("kunne ikke starte Helsegraf");
 }

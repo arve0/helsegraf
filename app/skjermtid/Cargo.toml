@@ -1,0 +1,17 @@
+[package]
+name = "skjermtid"
+version = "0.1.0"
+description = "Leser app-bruk (skjermtid) for iPhone og Mac fra macOS sin Biome-database"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "skjermtid"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

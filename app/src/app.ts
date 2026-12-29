@@ -5,7 +5,8 @@ import { demoData } from "./core/demo.ts";
 import { cleanEvents, csvHeader, type Event, parseEventsCsv, toEventsCsv } from "./core/events.ts";
 import { Garmin, GarminError, type TokenCache } from "./core/garmin.ts";
 import { sync } from "./core/sync.ts";
-import { apiKey, http, isTauri } from "./platform.ts";
+import { apiKey, http, isTauri, type ScreenStatus, screenTime } from "./platform.ts";
+import type { Period } from "./core/screen.ts";
 import { IdbStore, kv } from "./store.ts";
 import { start } from "./ui/app.js";
 
@@ -78,21 +79,6 @@ function download(name: string, text: string): void {
 
 function wireEventFiles(): void {
   $("#events-io").hidden = false;
-  // Skjermtid samles inn på Mac (skjermtid/kopi.swift + garmin-graf skjermtid) til perioder.json.
-  $<HTMLInputElement>("#import-screen").addEventListener("change", async (ev) => {
-    const file = (ev.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      if (!Array.isArray(data) || !data.every((x) => typeof x?.s === "number" && typeof x?.e === "number" && typeof x?.app === "string")) {
-        throw new Error("fila ser ikke ut som perioder.json");
-      }
-      await store.writeJson("skjermtid", "perioder.json", data);
-      location.reload();
-    } catch (err) {
-      setStatus(`Kunne ikke importere skjermtid: ${(err as Error).message}`, "error");
-    }
-  });
   $("#export-csv").addEventListener("click", async () => {
     download("events.csv", toEventsCsv(await events(), (await kv.get<string[]>("eventsHeader")) ?? []));
   });
@@ -108,6 +94,85 @@ function wireEventFiles(): void {
     await kv.set("eventsHeader", csvHeader(text));
     location.reload();
   });
+}
+
+const validPeriods = (data: unknown): data is Period[] =>
+  Array.isArray(data) && data.every((x) => typeof x?.s === "number" && typeof x?.e === "number" && typeof x?.app === "string");
+
+const fmtTime = (ms: number) => new Date(ms).toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" });
+
+/**
+ * Skjermtid. I Tauri på Mac samler Rust-delen inn fra macOS (Biome) og lagrer periodene i
+ * appens datamappe; i nettleseren kan bare perioder.json importeres (lagres i IndexedDB).
+ * Gir periodene som skal med i byggingen.
+ */
+async function setupScreenTime(): Promise<Period[] | null> {
+  $("#screen-panel").hidden = false;
+  $<HTMLInputElement>("#import-screen").addEventListener("change", async (ev) => {
+    const file = (ev.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!validPeriods(data)) throw new Error("fila ser ikke ut som perioder.json");
+      if (screenTime) await screenTime.import(data);
+      else await store.writeJson("skjermtid", "perioder.json", data);
+      location.reload();
+    } catch (err) {
+      $("#screen-status").textContent = `Kunne ikke importere: ${(err as Error).message}`;
+    }
+  });
+
+  if (!screenTime) {
+    $("#screen-help").innerHTML = "Skjermtid samles inn av Helsegraf-appen på Mac. Her i nettleseren kan du importere en <code>perioder.json</code>.";
+    const periods = await store.readJson("skjermtid", "perioder.json");
+    return validPeriods(periods) ? periods : null;
+  }
+
+  const st = screenTime; // ikke null herfra (Tauri)
+  let status: ScreenStatus = await st.status();
+  if (!status.supported) {
+    $("#screen-help").textContent = "Skjermtid kan bare samles inn på Mac. Du kan importere en perioder.json fra en Mac.";
+    return status.total ? st.periods() : null;
+  }
+  $("#screen-help").innerHTML =
+    "Helsegraf leser hvilken app som er i forgrunnen fra macOS, for denne Macen og for iPhonen når " +
+    "<b>Del på tvers av enheter</b> er slått på under Skjermtid på iPhonen. macOS krever <b>Full disktilgang</b> for dette: " +
+    "trykk «Åpne Full disktilgang», slå på Helsegraf (eller legg den til med +) og start appen på nytt. " +
+    "macOS sletter iPhone-dataene etter rundt en uke, så la appen samle inn automatisk for å ta vare på historikken. " +
+    "Periodene blir på maskinen; grafene viser bare sum per dag.";
+  const show = () => {
+    $("#screen-collect").hidden = !status.access;
+    $("#screen-settings").hidden = status.access;
+    $("#screen-auto-label").hidden = !status.access;
+    $<HTMLInputElement>("#screen-auto").checked = status.auto;
+    $("#screen-status").textContent = status.access
+      ? `${status.total} bruksperioder lagret${status.last ? ` · sist samlet inn ${fmtTime(status.last)}` : ""}.`
+      : "Helsegraf har ikke Full disktilgang ennå.";
+  };
+  if (status.access) {
+    try { await st.collect(); } catch (err) { console.warn("Skjermtid:", err); }
+    // Skriv bakgrunnsjobben på nytt i tilfelle appen er flyttet eller oppdatert.
+    if (status.auto) await st.setAuto(true).catch(() => {});
+    status = await st.status();
+  }
+  show();
+  $("#screen-settings").addEventListener("click", () => st.openSettings());
+  $("#screen-collect").addEventListener("click", async () => {
+    try {
+      const r = await st.collect();
+      if (r.added) location.reload();
+      else { status = await st.status(); show(); }
+    } catch (err) {
+      $("#screen-status").textContent = String(err);
+    }
+  });
+  $<HTMLInputElement>("#screen-auto").addEventListener("change", async (ev) => {
+    const on = (ev.target as HTMLInputElement).checked;
+    try { await st.setAuto(on); } catch (err) { $("#screen-status").textContent = String(err); }
+    status = await st.status();
+    show();
+  });
+  return status.total ? st.periods() : null;
 }
 
 export async function startApp(): Promise<void> {
@@ -166,6 +231,7 @@ export async function startApp(): Promise<void> {
     location.reload();
   });
   const demo = !!(await kv.get("demo"));
+  const screen = demo ? null : await setupScreenTime();
   const lastSync = await kv.get<string>("lastSync");
   wireEventFiles();
   await start({
@@ -174,7 +240,9 @@ export async function startApp(): Promise<void> {
         const d = demoData(localToday());
         return build(d.raw, "", { demo: true, demoEventsCsv: d.eventsCsv });
       }
-      return build(await store.load(), "", { now: lastSync ? new Date(lastSync) : new Date() });
+      const raw = await store.load();
+      raw.screen = screen;
+      return build(raw, "", { now: lastSync ? new Date(lastSync) : new Date() });
     },
     events: {
       name: "appen",

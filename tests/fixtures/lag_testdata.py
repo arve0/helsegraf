@@ -23,6 +23,7 @@ import datetime as dt
 import json
 import random
 import shutil
+import struct
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -30,6 +31,7 @@ from garmin_fit_sdk import Encoder, Profile
 
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw"
+BIOME = HERE / "biome"
 GARMIN = HERE / "garmin"  # det falske Garmin-API-et serverer FIT-filene herfra
 OSLO = ZoneInfo("Europe/Oslo")
 UTC = dt.timezone.utc
@@ -301,6 +303,52 @@ def screen_time(sleep: list[dict]) -> list[dict]:
     return sorted(rows, key=lambda r: (r["s"], r["dev"]))
 
 
+# Biome-strømmen App.InFocus som macOS lagrer den (local/ og remote/<id>/), laget fra
+# periodene over pluss feller: hjemskjerm og låseskjerm (ignoreres, men viser at enheten
+# er en iPhone), en annen Mac (ignoreres), en periode over 3 timer, en slutt uten start,
+# to starter før én slutt, samme post i to filer, tidspunkt utenfor gyldig område og en
+# fil som ikke er SEGB.
+IPHONE_ID = "1A2B3C4D-0000-4000-8000-000000000001"
+OTHER_MAC_ID = "1A2B3C4D-0000-4000-8000-000000000002"
+
+
+def segb_record(start: int, ts: float, app: str) -> bytes:
+    name = app.encode()
+    return b"\x10\x01\x18" + bytes([start]) + b"!" + struct.pack("<d", ts) + b"2" + bytes([len(name)]) + name
+
+
+def segb(records: list[tuple[int, float, str]]) -> bytes:
+    out = bytearray(b"SEGB" + b"\x00" * 28)
+    for start, ts, app in records:
+        out += b"\xff\xff\xff\xff" + segb_record(start, ts, app) + b"\xfe" * 6
+    return bytes(out)
+
+
+def biome(periods: list[dict]) -> dict[str, bytes]:
+    """Filer i strømmen: {relativ sti: innhold}."""
+    by_dev: dict[str, list[tuple[int, float, str]]] = {"iphone": [], "mac": []}
+    for p in periods:
+        by_dev[p["dev"]] += [(1, p["s"], p["app"]), (0, p["e"], p["app"])]
+    first = min(p["s"] for p in periods)
+    phone, mac = by_dev["iphone"], by_dev["mac"]
+    phone += [(1, first - 600, "com.apple.springboard"), (0, first - 590, "com.apple.springboard"),
+              (1, first - 500, "com.apple.SleepLockScreen"), (0, first - 400, "com.apple.SleepLockScreen"),
+              (0, first - 300, "com.example.bare-slutt"),
+              (1, first - 7200, "com.example.dobbel"), (1, first - 7000, "com.example.dobbel"), (0, first - 6400, "com.example.dobbel"),
+              (1, 1e9, "com.example.feil-tid"), (0, 1e9 + 60, "com.example.feil-tid")]
+    mac += [(1, first - 20000, "com.example.glemt"), (0, first - 20000 + 4 * 3600, "com.example.glemt"),
+            (1, first - 900, "com.apple.loginwindow"), (0, first - 800, "com.apple.loginwindow")]
+    half = len(phone) // 2
+    return {
+        "local/798000000000001": segb(sorted(mac)),
+        f"remote/{IPHONE_ID}/798000000000002": segb(sorted(phone)[:half + 1]),
+        f"remote/{IPHONE_ID}/798000000000003": segb(sorted(phone)[half:]),  # én post i begge filene
+        f"remote/{IPHONE_ID}/798000000000004": b"ikke SEGB" + segb_record(1, first, "com.example.x"),
+        f"remote/{IPHONE_ID}/tombstone": segb([(1, first, "com.example.y"), (0, first + 60, "com.example.y")]),
+        f"remote/{OTHER_MAC_ID}/798000000000005": segb([(1, first + 30, "com.apple.Safari"), (0, first + 90, "com.apple.Safari")]),
+    }
+
+
 EVENTS_CSV = """# Fiktive hendelser for testene. Linjer som starter med # er kommentarer.
 start,slutt,kategori,beskrivelse
 2026-01-15,,jobb,Prosjektstart
@@ -309,8 +357,27 @@ start,slutt,kategori,beskrivelse
 """
 
 
+def write_biome(periods: list[dict]) -> None:
+    for rel, blob in biome(periods).items():
+        (BIOME / rel).parent.mkdir(parents=True, exist_ok=True)
+        (BIOME / rel).write_bytes(blob)
+    # Kontroll: Python-versjonen skal lese ut nøyaktig periodene igjen.
+    import tempfile
+    from garmin_graf.skjermtid import collect_from
+    with tempfile.TemporaryDirectory() as tmp:
+        store = Path(tmp) / "perioder.json"
+        collect_from(BIOME, store)
+        got = json.loads(store.read_text(encoding="utf-8"))
+    # Forventet: periodene, pluss «dobbel» (to starter før én slutt gir perioden fra siste start).
+    first = min(p["s"] for p in periods)
+    expected = sorted(periods + [{"s": first - 7000, "e": first - 6400, "app": "com.example.dobbel", "dev": "iphone"}],
+                      key=lambda p: p["s"])
+    assert got == expected, "Biome-testdataene gir ikke de forventede periodene"
+    write_json(HERE.parent / "expected" / "skjermtid.json", expected)
+
+
 def main() -> None:
-    for d in (RAW, GARMIN):
+    for d in (RAW, GARMIN, BIOME):
         if d.exists():
             shutil.rmtree(d)
     data = health()
@@ -329,7 +396,9 @@ def main() -> None:
         if aid in keep:
             (RAW / "fit" / f"{aid}.fit").write_bytes(blob)
     (RAW / "fit" / "800003.skip").touch()
-    write_json(RAW / "skjermtid" / "perioder.json", screen_time(data["sleep"]))
+    periods = screen_time(data["sleep"])
+    write_json(RAW / "skjermtid" / "perioder.json", periods)
+    write_biome(periods)
     (HERE / "events.csv").write_text(EVENTS_CSV, encoding="utf-8")
     print(f"Skrev testdata til {RAW.relative_to(HERE.parent.parent)} og {GARMIN.relative_to(HERE.parent.parent)}")
 

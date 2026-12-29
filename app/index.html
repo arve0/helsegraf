@@ -138,10 +138,21 @@
     <div id="events-io" class="events-io" hidden>
       <label class="ghost button">Importer CSV<input type="file" id="import-csv" accept=".csv,text/csv" hidden></label>
       <button type="button" id="export-csv" class="ghost">Eksporter CSV</button>
-      <label class="ghost button" title="perioder.json fra data/raw/skjermtid (samles inn med garmin-graf skjermtid på Mac)">Importer skjermtid<input type="file" id="import-screen" accept=".json,application/json" hidden></label>
     </div>
     <div id="event-status" class="event-status small" aria-live="polite"></div>
     <div class="table-wrap"><table id="events-table"></table></div>
+  </section>
+
+  <section class="panel screen-panel" id="screen-panel" hidden aria-labelledby="screen-title">
+    <h2 id="screen-title">Skjermtid fra iPhone og Mac</h2>
+    <p class="muted small" id="screen-help"></p>
+    <p class="small" id="screen-status" aria-live="polite"></p>
+    <div class="events-io">
+      <button type="button" id="screen-collect" class="ghost" hidden>Samle inn nå</button>
+      <button type="button" id="screen-settings" class="ghost" hidden>Åpne Full disktilgang</button>
+      <label class="ghost button" title="perioder.json fra en tidligere innsamling, f.eks. data/raw/skjermtid/perioder.json fra Python-versjonen">Importer perioder.json<input type="file" id="import-screen" accept=".json,application/json" hidden></label>
+    </div>
+    <label class="ctl check" id="screen-auto-label" hidden><input type="checkbox" id="screen-auto"> Samle inn hver 6. time, også når appen er lukket</label>
   </section>
 
   <p class="panel muted small about">Helsescoren er appens egen formel, ikke et tall fra Garmin. Trykk ⓘ ved «Helsescore» for detaljer. Dette er et verktøy for egen refleksjon, ikke en medisinsk vurdering.</p>

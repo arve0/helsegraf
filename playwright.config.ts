@@ -19,7 +19,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "data", testMatch: /(data|fetch)\.spec\.ts/ },
+    { name: "data", testMatch: /(data|fetch|skjermtid)\.spec\.ts/ },
     { name: "api", testMatch: /api\.spec\.ts/ },
     { name: "ui", testMatch: /ui\.spec\.ts/ },
     // Appmodus (innlogging, henting og lagring i appen) finnes bare i den nye versjonen.

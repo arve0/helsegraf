@@ -115,6 +115,7 @@ depends = ["npm"]
 run = [
   "npx playwright install chromium",
   "npx tsc -p .",
+  "cargo test --quiet --manifest-path app/skjermtid/Cargo.toml",
   "npx playwright test",
   "GG_IMPL=ts npx playwright test",
 ]
@@ -128,7 +129,7 @@ run = ["npx playwright install chromium", "npx playwright test"]
 description = "Kjør testene bare mot TypeScript/Tauri-versjonen (app/), inkludert appmodus"
 depends = ["npm"]
 env = { GG_IMPL = "ts" }
-run = ["npx playwright install chromium", "npx tsc -p .", "npx playwright test"]
+run = ["npx playwright install chromium", "npx tsc -p .", "cargo test --quiet --manifest-path app/skjermtid/Cargo.toml", "npx playwright test"]
 
 [tasks."test:testdata"]
 description = "Lag de fiktive testdataene i tests/fixtures/ på nytt"
