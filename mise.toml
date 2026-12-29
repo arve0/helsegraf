@@ -1,0 +1,63 @@
+# Verktøy for garmin-graf. Installer med `mise install`, se oppgaver med `mise tasks`.
+
+[tools]
+uv = "latest"
+# Connect IQ-kompilatoren (monkeyc) trenger Java 17 eller nyere.
+java = "temurin-17"
+# Uoffisiell CLI for Garmins SDK Manager: laster ned Connect IQ SDK og enhetsfiler.
+"github:lindell/connect-iq-sdk-manager-cli" = "0.8.4"
+# OpenMTP: kopierer filer til klokka over USB (Mac ser ikke klokka som disk).
+# Ligger isolert i mise, ikke i Programmer. Start med `mise run openmtp`.
+"github:ganeshrvel/openmtp" = { version = "3.3.0", bin_path = "OpenMTP.app/Contents/MacOS" }
+
+[env]
+CIQ_SDK_VERSION = "9.3.1"
+
+[tasks."klokke:avtale"]
+description = "Vis Garmins lisensavtale for Connect IQ SDK (må godtas før nedlasting)"
+run = "connect-iq-sdk-manager agreement view"
+
+[tasks."klokke:sdk"]
+description = "Last ned Connect IQ SDK og enhetsfila for Forerunner 955 (krever innlogging)"
+run = [
+  "connect-iq-sdk-manager sdk set $CIQ_SDK_VERSION",
+  "connect-iq-sdk-manager device download --include-fonts --manifest=klokke/treningslogg/manifest.xml",
+]
+
+# Klokkeappene ligger i klokke/treningslogg og klokke/dagbok. Uten appnavn gjelder
+# oppgavene begge, f.eks. `mise run klokke:installer` eller `mise run klokke:installer dagbok`.
+[tasks."klokke:bygg"]
+description = "Bygg klokkeappene til klokke/bin/*.prg (valgfritt: treningslogg eller dagbok)"
+usage = 'arg "[app]" help="Appen: treningslogg eller dagbok (uten: begge)" { choices "treningslogg" "dagbok" }'
+run = "./klokke/bygg.sh bygg ${usage_app:-}"
+
+[tasks."klokke:sim"]
+description = "Bygg og kjør én klokkeapp i simulatoren: mise run klokke:sim treningslogg|dagbok"
+usage = 'arg "<app>" help="Appen: treningslogg eller dagbok" { choices "treningslogg" "dagbok" }'
+run = "./klokke/bygg.sh sim ${usage_app:-}"
+
+[tasks."klokke:installer"]
+description = "Bygg og kopier klokkeappene til GARMIN/APPS på klokka over USB"
+usage = 'arg "[app]" help="Appen: treningslogg eller dagbok (uten: begge)" { choices "treningslogg" "dagbok" }'
+run = "./klokke/bygg.sh installer ${usage_app:-}"
+
+[tasks."klokke:avinstaller"]
+description = "Slett klokkeappene fra klokka over USB"
+usage = 'arg "[app]" help="Appen: treningslogg eller dagbok (uten: begge)" { choices "treningslogg" "dagbok" }'
+run = "./klokke/bygg.sh avinstaller ${usage_app:-}"
+
+[tasks."klokke:logg"]
+description = "Hent Connect IQ-krasjlogger fra klokka til tmp/klokke-logg"
+run = ["python3 klokke/mtp.py hent GARMIN/APPS/LOGS tmp/klokke-logg", "find tmp/klokke-logg -type f"]
+
+[tasks.openmtp]
+description = "Start OpenMTP for å bla i filene på klokka"
+run = "open \"$(mise where github:ganeshrvel/openmtp)/OpenMTP.app\""
+
+[tasks.oppdater]
+description = "Hent data fra Garmin, samle skjermtid og bygg siden"
+run = "uv run garmin-graf update"
+
+[tasks.serve]
+description = "Start lokal server på http://127.0.0.1:8000"
+run = "uv run garmin-graf serve"
