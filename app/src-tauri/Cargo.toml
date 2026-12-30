@@ -1,6 +1,6 @@
 [package]
 name = "helsegraf"
-version = "0.0.3"
+version = "0.1.0"
 description = "Helsegraf – søvn, HRV og livshendelser fra Garmin"
 edition = "2021"
 publish = false
