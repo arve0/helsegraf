@@ -59,7 +59,7 @@ mise tasks            # se alle oppgaver
 |---|---|
 | `mise run dev` | Appen i vanlig nettleser på http://127.0.0.1:5173. Endringer i TypeScript, HTML og CSS vises med en gang (Vite) |
 | `mise run app:dev` | Appen i Tauri-vinduet. Vite som over; endringer i Rust (`app/src-tauri/src/`) bygges og startes på nytt automatisk (ca. 2 s) |
-| `mise run app:bygg` | Installerbar app i `app/src-tauri/target/release/bundle/` (`.app` og `.dmg` på Mac) |
+| `mise run app:bygg` | Appen i `app/src-tauri/target/release/bundle/`. På Mac bare `.app`; `mise run app:bygg --alle` lager også `.dmg`. Bygges raskere og blir litt større enn versjonene på GitHub, som har full optimalisering |
 | `mise run app:demo` | Demodata i nettleseren, i statisk modus som på GitHub Pages |
 | `mise run hent` | Kommandolinje: hent rådata til `data/raw/` med nøkkelen i `~/.config/garmin/` |
 | `mise run bygg` | Kommandolinje: bygg JSON fra `data/raw/` og `events.csv` og vis dem i nettleseren |

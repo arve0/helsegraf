@@ -35,9 +35,11 @@ virtuell-klokke = ["klokke/virtuell"]
 # Raskere ny kompilering under `mise run app:dev`.
 incremental = true
 
+# Lokalt (`mise run app:bygg`): rask bygging. Appen kompileres på nytt hver gang nettsida
+# endres (den bygges inn i programfila), og da tar full LTO over et minutt mot ca. 10 s her.
+# Versjonene på GitHub bygges med full optimalisering: release.yml setter
+# CARGO_PROFILE_RELEASE_LTO=true og CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 (ca. 40 % mindre fil).
 [profile.release]
-codegen-units = 1
-lto = true
 opt-level = "s"
 strip = true
 

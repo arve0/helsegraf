@@ -54,6 +54,9 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Full optimalisering (mindre fil, tregere bygging); lokalt er release-profilen lettere.
+          CARGO_PROFILE_RELEASE_LTO: "true"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
         with:
           tauriScript: npx tauri
           tagName: v__VERSION__
