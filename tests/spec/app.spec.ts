@@ -50,6 +50,8 @@ test("innlogging henter alt fra Garmin og viser grafene, perioder og klokkehende
   garmin.requests = [];
   await openApp(page);
   await login(page);
+  // Under hentingen sier den tomme flaten at data hentes, ikke at du må logge inn.
+  await expect(page.locator("#charts")).toContainText("Henter data fra Garmin");
   await expect(page.locator("#subtitle")).toContainText("1. jan. 2026 – 30. apr. 2026", { timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "Koble til Garmin" })).toBeHidden();
   await expect(page.locator("#periods .period.bad")).toContainText("4. mars 2026 – 14. mars 2026");

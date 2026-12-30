@@ -34,15 +34,26 @@ function setStatus(text: string, kind = ""): void {
   el.className = `small sync-status ${kind}`;
 }
 
+/** Når det ikke finnes data ennå, vises framdriften også der grafene kommer. */
+function setEmpty(text: string): void {
+  const empty = document.querySelector("#charts .empty");
+  if (empty) empty.textContent = text;
+}
+
 async function fetchFromGarmin(key: string): Promise<void> {
   const btn = $<HTMLButtonElement>("#sync-btn");
   btn.disabled = true;
   try {
     const garmin = new Garmin({ apiKey: key, ...(await http()), tokenCache });
     setStatus("Logger inn …");
+    setEmpty("Henter data fra Garmin … Første gang tar det 1–2 minutter.");
     const result = await sync({
       store, garmin, today: localToday(), days: DAYS, pauseMs: pauseMs(),
-      progress: (done, total) => setStatus(`Henter fra Garmin … ${Math.round((100 * done) / Math.max(total, 1))} %`),
+      progress: (done, total) => {
+        const pct = Math.round((100 * done) / Math.max(total, 1));
+        setStatus(`Henter fra Garmin … ${pct} %`);
+        setEmpty(`Henter data fra Garmin … ${pct} %. Første gang tar det 1–2 minutter.`);
+      },
     });
     await kv.set("lastSync", new Date().toISOString());
     setStatus(result.failed ? `Ferdig, men ${result.failed} kall feilet. Prøv igjen senere.` : "Ferdig.", result.failed ? "error" : "");
