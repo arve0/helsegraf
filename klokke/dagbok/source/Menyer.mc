@@ -174,7 +174,9 @@ class NivaDelegate extends WatchUi.Menu2InputDelegate {
             return;
         }
         if ((_kode.equals("r") && verdi == Hendelser.REISE_ANNET) || (_kode.equals("v") && verdi == Hendelser.NY_ARSAK)) {
-            WatchUi.pushView(new WatchUi.TextPicker(""), new FritekstDelegate(_kode), WatchUi.SLIDE_LEFT);
+            var mottaker = new Fritekst(_kode);
+            var view = new TastaturView(Hendelser.MAKS_TEGN, mottaker.method(:ferdig));
+            WatchUi.pushView(view, new TastaturDelegate(view), WatchUi.SLIDE_LEFT);
             return;
         }
         if (_kode.equals("v")) {
@@ -194,34 +196,19 @@ function medFritekst(kode as String, tekst as String) as Void {
     }
 }
 
-//! Ny tekst (Reise → Annet, Våknet → Ny årsak). Teksten huskes og vises i menyen neste gang.
-class FritekstDelegate extends WatchUi.TextPickerDelegate {
+//! Ny tekst (Reise → Annet, Våknet → Ny årsak), skrevet på tastaturet (Tastatur.mc).
+//! Teksten huskes og vises i menyen neste gang. Tom tekst: tilbake til menyen.
+class Fritekst {
 
     private var _kode as String;
-    private var _tekst as String = "";
-    private var _timer as Timer.Timer = new Timer.Timer();
 
     function initialize(kode as String) {
-        TextPickerDelegate.initialize();
         _kode = kode;
     }
 
-    function onTextEntered(text as String, changed as Boolean) as Boolean {
-        var t = trim(text);
-        if (t.length() == 0) { return true; }   // tomt: tilbake til menyen
-        _tekst = t.length() > Hendelser.MAKS_TEGN ? t.substring(0, Hendelser.MAKS_TEGN) : t;
-        // Tekstvelgeren lukker seg selv etter at denne returnerer; åpner vi neste visning her,
-        // er det den som blir lukket. Vent derfor litt.
-        _timer.start(method(:videre), 50, false);
-        return true;
-    }
-
-    function videre() as Void {
-        medFritekst(_kode, _tekst);
-    }
-
-    function onCancel() as Boolean {
-        return true;
+    function ferdig(tekst as String) as Void {
+        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        if (tekst.length() > 0) { medFritekst(_kode, tekst); }
     }
 }
 
