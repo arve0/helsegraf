@@ -15,8 +15,11 @@ pub mod watch;
 use keyring::Entry;
 use skjermtid::{Period, Summary};
 
-const SERVICE: &str = "no.garmingraf.helsegraf";
+const SERVICE: &str = screen::IDENTIFIER;
 const ACCOUNT: &str = "garmin-personal-api-key";
+/// Tjenestenavnet før prosjektet ble omdøpt (30.12.2026). Nøkkelen flyttes første gang
+/// den leses. Kan fjernes når den ikke lenger finnes noe sted.
+const OLD_SERVICE: &str = "no.garmingraf.helsegraf";
 
 fn entry() -> Result<Entry, String> {
     Entry::new(SERVICE, ACCOUNT).map_err(|e| e.to_string())
@@ -27,8 +30,20 @@ fn entry() -> Result<Entry, String> {
 fn api_key_get() -> Result<Option<String>, String> {
     match entry()?.get_password() {
         Ok(key) => Ok(Some(key)),
-        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(keyring::Error::NoEntry) => move_old_key(),
         Err(e) => Err(e.to_string()),
+    }
+}
+
+fn move_old_key() -> Result<Option<String>, String> {
+    let old = Entry::new(OLD_SERVICE, ACCOUNT).map_err(|e| e.to_string())?;
+    match old.get_password() {
+        Ok(key) => {
+            entry()?.set_password(&key).map_err(|e| e.to_string())?;
+            let _ = old.delete_credential();
+            Ok(Some(key))
+        }
+        Err(_) => Ok(None),
     }
 }
 

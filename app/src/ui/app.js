@@ -133,8 +133,16 @@ for (const m of METRICS) if (!m.info && INFO[m.key]) m.info = INFO[m.key];
 const CATS = {
   trening: "Trening", jobb: "Jobb", liv: "Liv", sykdom: "Sykdom", reise: "Reise", ferie: "Ferie", familie: "Familie", annet: "Annet",
 };
-const LS_EVENTS = "garmin-graf:events";
-const LS_SETTINGS = "garmin-graf:settings";
+const LS_EVENTS = "helsegraf:events";
+const LS_SETTINGS = "helsegraf:settings";
+// Før omdøpingen (30.12.2026) het nøklene garmin-graf:…; flytt dem én gang.
+for (const k of [LS_EVENTS, LS_SETTINGS]) {
+  try {
+    const old = k.replace("helsegraf:", "garmin-graf:"), v = localStorage.getItem(old);
+    if (v != null && localStorage.getItem(k) == null) localStorage.setItem(k, v);
+    localStorage.removeItem(old);
+  } catch { /* ignorer */ }
+}
 const DAY = 86400000;
 
 // ---------- Hjelpere ----------

@@ -3,7 +3,7 @@
 //!
 //! Selve lesingen ligger i biblioteket `skjermtid` (app/skjermtid). Periodene lagres i
 //! `<appdata>/skjermtid/perioder.json`, f.eks.
-//! ~/Library/Application Support/no.garmingraf.helsegraf/skjermtid/perioder.json.
+//! ~/Library/Application Support/no.helsegraf/skjermtid/perioder.json.
 //!
 //! Full disktilgang gis til Helsegraf.app. Bakgrunnsjobben kjører samme program med
 //! `--samle-skjermtid`, så den bruker samme tilgang. Kjøres appen uten .app-pakke
@@ -15,8 +15,8 @@ use skjermtid::{Period, Summary};
 use std::path::PathBuf;
 use std::time::UNIX_EPOCH;
 
-pub const IDENTIFIER: &str = "no.garmingraf.helsegraf";
-const LABEL: &str = "no.garmingraf.helsegraf.skjermtid";
+pub const IDENTIFIER: &str = "no.helsegraf";
+const LABEL: &str = "no.helsegraf.skjermtid";
 /// Hvor ofte bakgrunnsjobben samler inn (sekunder).
 const INTERVAL: u32 = 6 * 3600;
 

@@ -215,9 +215,9 @@ macOS logger hvilken app som er i forgrunnen i den lokale Biome-databasen, både
 1. Slå på «Del på tvers av enheter» under Skjermtid på iPhonen.
 2. Åpne panelet **Skjermtid fra iPhone og Mac** nederst i Helsegraf og trykk **Åpne Full disktilgang**. Slå på Helsegraf i lista (eller legg den til med **+** fra Programmer).
 3. Avslutt og start Helsegraf på nytt. Appen samler inn hver gang den starter, og med **Samle inn nå**.
-4. Kryss av for **Samle inn hver 6. time, også når appen er lukket**. Det installerer en launchd-jobb (`~/Library/LaunchAgents/no.garmingraf.helsegraf.skjermtid.plist`) som starter Helsegraf uten vindu med `--samle-skjermtid`. Skru av med samme avkrysning.
+4. Kryss av for **Samle inn hver 6. time, også når appen er lukket**. Det installerer en launchd-jobb (`~/Library/LaunchAgents/no.helsegraf.skjermtid.plist`) som starter Helsegraf uten vindu med `--samle-skjermtid`. Skru av med samme avkrysning.
 
-macOS tar bare vare på iPhone-dataene i rundt en uke, så bakgrunnsjobben er det som gir lang historikk. Bruksperiodene lagres i appens datamappe (`~/Library/Application Support/no.garmingraf.helsegraf/skjermtid/perioder.json`) og forlater aldri maskinen; grafene viser bare summer per dag. Har du historikk fra en tidligere innsamling, henter **Importer perioder.json** inn f.eks. `data/raw/skjermtid/perioder.json` (perioder som finnes fra før, hoppes over).
+macOS tar bare vare på iPhone-dataene i rundt en uke, så bakgrunnsjobben er det som gir lang historikk. Bruksperiodene lagres i appens datamappe (`~/Library/Application Support/no.helsegraf/skjermtid/perioder.json`) og forlater aldri maskinen; grafene viser bare summer per dag. Har du historikk fra en tidligere innsamling, henter **Importer perioder.json** inn f.eks. `data/raw/skjermtid/perioder.json` (perioder som finnes fra før, hoppes over).
 
 **Om tilgangen:** macOS knytter Full disktilgang til akkurat denne versjonen av appen. Etter en oppdatering (eller `mise run app:bygg`) kan du måtte slå den på igjen. Under utvikling (`mise run app:dev`) er appen ikke en .app-pakke, og da gir macOS tilgangen til programmet som startet den, altså terminalen (f.eks. Ghostty). Panelet viser stien til programmet som trenger tilgangen.
 

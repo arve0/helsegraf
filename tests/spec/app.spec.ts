@@ -311,3 +311,38 @@ test("skjermtid i Tauri: knapp for synkronisering og status for siste synk og si
   await expect(status).not.toContainText("feilet");
   await expect(page.getByRole("button", { name: "Åpne Full disktilgang" })).toBeHidden();
 });
+
+test("data lagret under det gamle navnet (garmin-graf) flyttes til helsegraf", async ({ page }) => {
+  // En tom side på samme origin, så den gamle databasen kan lages før appen åpner sin.
+  await page.route("**/tom-side", (r) => r.fulfill({ contentType: "text/html", body: "<!doctype html><title>tom</title>" }));
+  await page.goto("/tom-side");
+  const event = { start: "2026-04-02", end: "2026-04-02", category: "liv", label: "Fra før omdøpingen" };
+  await page.evaluate(async (ev) => {
+    await new Promise<void>((ok, fail) => {
+      const req = indexedDB.open("garmin-graf", 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore("raw"); req.result.createObjectStore("kv"); };
+      req.onsuccess = () => {
+        const t = req.result.transaction(["kv", "raw"], "readwrite");
+        t.objectStore("kv").put([ev], "events");
+        t.objectStore("raw").put({ x: 1 }, "hrv/2026-04-01.json");
+        t.oncomplete = () => { req.result.close(); ok(); };
+        t.onerror = () => fail(t.error);
+      };
+    });
+    localStorage.setItem("garmin-graf:settings", JSON.stringify({ threshold: 1.5 }));
+  }, event);
+
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).sort())).toEqual(["helsegraf"]);
+  const moved = await page.evaluate(() => new Promise<unknown[]>((ok) => {
+    const req = indexedDB.open("helsegraf");
+    req.onsuccess = () => {
+      const t = req.result.transaction(["kv", "raw"], "readonly");
+      const a = t.objectStore("kv").get("events"), b = t.objectStore("raw").get("hrv/2026-04-01.json");
+      t.oncomplete = () => ok([a.result, b.result]);
+    };
+  }));
+  expect(moved).toEqual([[event], { x: 1 }]);
+  expect(await page.evaluate(() => [localStorage.getItem("garmin-graf:settings"), JSON.parse(localStorage.getItem("helsegraf:settings")!).threshold]))
+    .toEqual([null, 1.5]);
+});

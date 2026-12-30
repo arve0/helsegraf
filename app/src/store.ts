@@ -8,18 +8,51 @@ import { KINDS, type RawData } from "./core/build.ts";
 import type { RawStore } from "./core/sync.ts";
 import { byCode } from "./core/util.ts";
 
-const DB = "garmin-graf";
+const DB = "helsegraf";
+// Prosjektet het garmin-graf før 30.12.2026. Første gang appen åpnes etter omdøpingen,
+// flyttes den gamle databasen hit. Kan fjernes når den ikke lenger finnes noe sted.
+const OLD_DB = "garmin-graf";
+const STORES = ["raw", "kv"] as const;
 
 function open(): Promise<IDBDatabase> {
   return new Promise((ok, fail) => {
+    let fresh = false;
     const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => {
-      req.result.createObjectStore("raw");
-      req.result.createObjectStore("kv");
+    req.onupgradeneeded = (e) => {
+      fresh = e.oldVersion === 0;
+      for (const s of STORES) req.result.createObjectStore(s);
     };
-    req.onsuccess = () => ok(req.result);
+    req.onsuccess = () => {
+      if (!fresh) return ok(req.result);
+      // Feiler flyttingen, starter appen likevel (med tomt lager).
+      moveOldDb(req.result).catch((err) => console.warn("Kunne ikke flytte gammel database:", err)).finally(() => ok(req.result));
+    };
     req.onerror = () => fail(req.error);
   });
+}
+
+const done = (r: IDBRequest | IDBTransaction): Promise<void> => new Promise((ok, fail) => {
+  if (r instanceof IDBTransaction) { r.oncomplete = () => ok(); r.onerror = () => fail(r.error); r.onabort = () => fail(r.error); }
+  else { r.onsuccess = () => ok(); r.onerror = () => fail(r.error); }
+});
+
+async function moveOldDb(db: IDBDatabase): Promise<void> {
+  const all = (await indexedDB.databases?.()) ?? [];
+  if (!all.some((d) => d.name === OLD_DB)) return;
+  const req = indexedDB.open(OLD_DB);
+  await done(req);
+  const old = req.result;
+  for (const name of STORES) {
+    if (!old.objectStoreNames.contains(name)) continue;
+    const src = old.transaction(name, "readonly").objectStore(name);
+    const keys = src.getAllKeys(), values = src.getAll();
+    await Promise.all([done(keys), done(values)]);
+    const t = db.transaction(name, "readwrite");
+    keys.result.forEach((k, i) => t.objectStore(name).put(values.result[i], k));
+    await done(t);
+  }
+  old.close();
+  indexedDB.deleteDatabase(OLD_DB);
 }
 
 let db: Promise<IDBDatabase> | null = null;
