@@ -71,9 +71,17 @@ start_sim() {
   if ! pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator"; then
     open "$SDK/bin/ConnectIQ.app"
     echo "Venter på at simulatoren starter …"
-    for _ in $(seq 30); do pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator" && break; sleep 1; done
-    sleep 5
   fi
+  # Vent til simulatoren tar imot apper (lytter på en port i 1234–1238). Prosessen finnes
+  # en god stund før det, og et fast antall sekunder var for kort: monkeydo ga opp med
+  # «Unable to connect to simulator».
+  local pid=""
+  for _ in $(seq 60); do
+    pid=$(pgrep -f "ConnectIQ.app/Contents/MacOS/simulator" | head -1)
+    [[ -n "$pid" ]] && lsof -nP -a -p "$pid" -iTCP:1234-1238 -sTCP:LISTEN >/dev/null 2>&1 && break
+    sleep 1
+  done
+  sleep 1
   # En gammel monkeydo fra forrige kjøring kan henge igjen og stå i veien. Stopp den.
   pkill -f "MonkeyDoDeux -f bin/[A-Za-z-]*\.prg" 2>/dev/null || true
 }
