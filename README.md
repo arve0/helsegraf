@@ -100,7 +100,7 @@ app/
    - lager taggen `vX.Y.Z` og pusher main og taggen sammen.
 
    Det spør før noe endres eller pushes.
-2. Arbeidsflyten `.github/workflows/release.yml` bygger appen for macOS (Apple Silicon og Intel), Windows og Linux og legger filene i et **utkast** under Releases. Se over utkastet og trykk **Publish release**.
+2. Arbeidsflyten `.github/workflows/release.yml` bygger appen for macOS (Apple Silicon og Intel), Windows og Linux og legger filene i et **utkast** under Releases. Se over utkastet og trykk **Publish release**. Den starter når versjonen i `tauri.conf.json` endres på main (ikke av taggen), slik at Rust-cachen lagres på main og gjenbrukes av neste versjon. Finnes det allerede en release for versjonen, hoppes byggingen over; vil du bygge den på nytt, start arbeidsflyten for hånd under Actions.
 
 Appene er ikke signert. For å slippe advarselen på Mac trengs et Apple Developer-medlemskap: legg sertifikatet og innloggingen inn som secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) og send dem som `env` til `tauri-action`. Se [Tauri: macOS Code Signing](https://v2.tauri.app/distribute/sign/macos/).
 
@@ -281,7 +281,7 @@ Appen gjør alt dette selv. Testene kjører samme kode mot filer på disk (`app/
 | `app/cli/` | `fetch.ts` og `build.ts`: samme logikk mot filer på disk, brukt av testene og til fasiten |
 | `app/skjermtid/` | Rust-biblioteket som leser skjermtid fra macOS (Biome) |
 | `klokke/` | Connect IQ-appene *Treningslogg* og *Dagbok* (Monkey C) og byggeskriptet `bygg.sh`. Filoverføringen over USB ligger i `app/klokke` |
-| `.github/workflows/release.yml` | Bygger appen for macOS, Windows og Linux når en `v*`-tag pushes |
+| `.github/workflows/release.yml` | Bygger appen for macOS, Windows og Linux når versjonen endres på main |
 | `.github/workflows/test.yml` | Kjører testene ved hver push |
 | `tests/` | Tester med fiktive testdata (Playwright): data, henting mot et falskt Garmin-API, grensesnittet og appen. Se [tests/README.md](tests/README.md) |
 | `playwright.config.ts`, `package.json` | Testoppsett |

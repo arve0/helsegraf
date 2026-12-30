@@ -3,19 +3,47 @@ name: Lag ny versjon av appen
 # Bygger Helsegraf for macOS, Windows og Linux og legger installasjonsfilene i et utkast
 # til GitHub Release. Start med `mise run release` (app/release.sh), som øker
 # versjonsnummeret i app/src-tauri/tauri.conf.json, tagger vX.Y.Z og pusher.
+#
+# Kjører på main, ikke på taggen: GitHub-cacher hører til branchen eller taggen de ble
+# lagret på, og en ny tagg får bare lese cacher fra main. Med tagg-trigger ble
+# Rust-cachen aldri brukt, og hver versjon bygde alt på nytt (ca. 10 min).
 # Appene er ikke signert; se README («Publiser appen») for hva det betyr og hvordan
 # signering kan legges til.
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [app/src-tauri/tauri.conf.json]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  # Bare bygg når versjonen er ny, ikke ved andre endringer i tauri.conf.json.
+  # Startet for hånd bygges det uansett (utkastet får nye filer).
+  versjon:
+    runs-on: ubuntu-latest
+    outputs:
+      bygg: ${{ steps.sjekk.outputs.bygg }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: sjekk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=$(jq -r .version app/src-tauri/tauri.conf.json)
+          if [ "${{ github.event_name }}" = push ] && gh release view "v$v" >/dev/null 2>&1; then
+            echo "Release v$v finnes allerede; hopper over byggingen."
+            echo "bygg=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Bygger v$v."
+            echo "bygg=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: versjon
+    if: needs.versjon.outputs.bygg == 'true'
     strategy:
       fail-fast: false
       matrix:

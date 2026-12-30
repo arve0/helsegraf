@@ -5,7 +5,7 @@
 #
 # Uten argument spør skriptet hvilken del som skal økes. Versjonen står i
 # app/src-tauri/tauri.conf.json, app/src-tauri/Cargo.toml og Cargo.lock.
-# Taggen (vX.Y.Z) starter .github/workflows/release.yml, som bygger appen for
+# Den nye versjonen på main starter .github/workflows/release.yml, som bygger appen for
 # macOS, Windows og Linux og legger filene i et utkast under GitHub Releases.
 set -euo pipefail
 
@@ -96,4 +96,4 @@ echo
 echo "Ferdig: $tag er pushet."
 echo "Byggingen:  https://github.com/$repo/actions/workflows/release.yml"
 echo "Utkastet:   https://github.com/$repo/releases"
-echo "Når byggingen er ferdig (ca. 15 min), se over utkastet og trykk «Publish release»."
+echo "Når byggingen er ferdig (5–10 min), se over utkastet og trykk «Publish release»."
