@@ -198,9 +198,10 @@ test("innstillinger huskes etter ny innlasting", async ({ page }) => {
 test("hendelser fra events.csv og klokkeappene vises i tabellen og på grafen", async ({ page }) => {
   await open(page);
   const rows = page.locator("#events-table tbody tr");
-  await expect(rows).toHaveCount(6);
+  await expect(rows).toHaveCount(7);
   await expect(rows.filter({ hasText: "Styrke 10 min: Roing, Knebøy" })).toContainText("klokke");
   await expect(rows.filter({ hasText: "Hytta (3 dager)" })).toContainText("klokke");
+  await expect(rows.filter({ hasText: "Bryllup, Ålesund (2 dager)" })).toContainText("klokke");
   await expect(rows.filter({ hasText: "Påske, på fjellet" })).toContainText("10. apr. 2026 – 14. apr. 2026");
   // Klokkehendelser kan ikke redigeres.
   await expect(rows.filter({ hasText: "Hytta (3 dager)" }).locator("button")).toHaveCount(0);

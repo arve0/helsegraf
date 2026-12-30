@@ -332,13 +332,14 @@ function activitiesAndFit() {
   const dagbok: [number, string, number, string][] = [
     // id, navn, sendt (lokal tid), tekst
     [900001, "Alkohol 3 enh.", local("2026-02-14", 8, 0), "a3-660"], // kl. 21:00 13.2. → natt til 14.2.
-    [900002, "Våknet 03:10", local("2026-02-14", 3, 10), "v1-0"], // → 14.2.
+    [900002, "Våknet 03:10", local("2026-02-14", 3, 10), "v1-0:Støy"], // → 14.2., med årsak
     [900003, "Våknet 23:40", local("2026-02-15", 23, 40), "v1-0"], // etter kl. 18 → 16.2.
     [900004, "Hodepine middels", local("2026-02-15", 10, 30), "h2-30"], // 10:00
     [900005, "Hodepine lett", local("2026-02-15", 18, 0), "h1-0"], // verste samme dag = 2
     [900006, "Veldig trøtt", local("2026-02-20", 14, 0), "t3-0"],
     [900007, "Hytta 3 dager", local("2026-03-20", 12, 0), "r103-1440"], // startet 19.3., 3 dager
     [900008, "Dagbok", local("2026-04-25", 21, 0), "h1-30,a2-0,x9-0"], // gammelt format, ukjent kode
+    [900009, "Bryllup, Åle 2 d", local("2026-04-03", 9, 0), "r402-1440:Bryllup, Ålesund"], // egen beskrivelse, startet 2.4.
   ];
   for (const [aid, name, when, text] of dagbok) {
     acts.push(activity(aid, name, "other", when, 2));

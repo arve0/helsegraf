@@ -55,7 +55,7 @@ class SendeView extends WatchUi.View {
         var liste = Lager.hent();
         if (liste.size() == 0) { ferdig(); return; }
         var e = liste[0];
-        _navn = Hendelser.navn(e[0] as String, e[1] as Number, e[2] as Number);
+        _navn = Hendelser.navn(e[0] as String, e[1] as Number, e[2] as Number, Lager.fritekst(e));
         _tekst = Lager.kod(e, Time.now().value());
         var s = ActivityRecording.createSession({
             :name => _navn,

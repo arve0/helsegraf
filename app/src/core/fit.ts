@@ -9,7 +9,8 @@
 // Dagbok: hver hendelse (hodepine, trøtthet, alkohol, oppvåkning, reise) sendes som en egen
 // aktivitet på ca. 2 sekunder, oppkalt etter hendelsen («Hodepine lett»). Feltet «hendelser»
 // inneholder f.eks. «h2-145»: kode, verdi og minutter før aktiviteten startet (eldre versjoner
-// kunne ha flere, kommaseparert). Disse aktivitetene holdes utenfor treningstallene.
+// kunne ha flere, kommaseparert). Reise → Annet har beskrivelsen etter kolon, ut feltet:
+// «r402-0:Bryllup, Ålesund». Disse aktivitetene holdes utenfor treningstallene.
 // Kodene står også i klokke/dagbok/source/Hendelser.mc; endrer du dem, oppdater begge.
 //
 // Filene lagres som fit/<id>.fit. En tom <id>.skip betyr at fila er lastet ned før og ikke
@@ -29,7 +30,7 @@ export const DAGBOK_NAME = "Dagbok";
 export const FIT_TYPES = new Set(["strength_training", "indoor_cardio", "flexibility_training", "training", "mobility", "yoga", "other", "generic"]);
 
 type App = "treningslogg" | "dagbok";
-export type DagbokEvent = { kind: string; value: number; time: number };
+export type DagbokEvent = { kind: string; value: number; time: number; text?: string };
 export type FitInfo =
   | { app: "treningslogg"; sport: string; minutes: number; exercises: { name: string; min: number }[] }
   | { app: "dagbok"; events: DagbokEvent[] };
@@ -120,11 +121,19 @@ export function watchEvents(activities: Activity[], fits: FitFile[]): Event[] {
 
 const DAGBOK_CODES: Record<string, string> = { h: "headache", t: "fatigue", a: "alcohol", v: "wakeup", r: "travel" };
 // Reise: verdien er kategori × 100 + antall dager (samme som klokke/dagbok/source/Hendelser.mc).
-const TRAVEL_KINDS: Record<number, string> = { 1: "Hytta", 2: "Familie", 3: "Hotell" };
+const TRAVEL_KINDS: Record<number, string> = { 1: "Hytta", 2: "Familie", 3: "Hotell", 4: "Annet" };
 
 function dagbokEvents(text: string, start: unknown): DagbokEvent[] {
   if (!(start instanceof Date)) return [];
   const out: DagbokEvent[] = [];
+  // Med egen beskrivelse er det én hendelse, og beskrivelsen kan inneholde komma.
+  const own = text.trim().match(/^([a-z])(\d+)-(\d+):([\s\S]*)$/);
+  if (own) {
+    if (!DAGBOK_CODES[own[1]]) return [];
+    const label = own[4].trim();
+    out.push({ kind: DAGBOK_CODES[own[1]], value: Number(own[2]), time: start.getTime() - Number(own[3]) * 60_000, ...(label ? { text: label } : {}) });
+    return out;
+  }
   for (const part of text.split(",")) {
     const m = part.trim().match(/^([a-z])(\d+)-(\d+)$/);
     if (!m || !DAGBOK_CODES[m[1]]) continue;
@@ -154,7 +163,7 @@ export function dagbokTrips(fits: FitFile[], keep?: Set<string>): Event[] {
     const start = osloDate(e.time);
     out.push({
       start, end: addDays(start, Math.max(n, 1) - 1), category: "reise",
-      label: `${TRAVEL_KINDS[kind] ?? "Reise"} (${n} ${n === 1 ? "dag" : "dager"})`, watch: true,
+      label: `${e.text ?? TRAVEL_KINDS[kind] ?? "Reise"} (${n} ${n === 1 ? "dag" : "dager"})`, watch: true,
     });
   }
   return out;

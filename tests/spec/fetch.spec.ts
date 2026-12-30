@@ -61,7 +61,7 @@ test("full henting dekker alle dager uten overlapp og gir samme resultat som fas
 
   // FIT-filer lastes bare ned for økttyper klokkeappene kan lage (ikke løpeturer).
   const downloads = garmin.requests.filter((q) => q.path.startsWith("/download-service/")).map((q) => Number(q.path.split("/").pop()));
-  expect(downloads.sort()).toEqual([800001, 800002, 800003, 900001, 900002, 900003, 900004, 900005, 900006, 900007, 900008]);
+  expect(downloads.sort()).toEqual([800001, 800002, 800003, 900001, 900002, 900003, 900004, 900005, 900006, 900007, 900008, 900009]);
 
   // Rådata + lokal skjermtid → build → samme JSON som fasiten.
   fs.cpSync(path.join(FIXTURES, "raw", "skjermtid"), path.join(RAW, "skjermtid"), { recursive: true });

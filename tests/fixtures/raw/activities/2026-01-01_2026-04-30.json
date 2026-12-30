@@ -603,6 +603,20 @@
   "aerobicTrainingEffect": 3.8
  },
  {
+  "activityId": 900009,
+  "activityName": "Bryllup, Åle 2 d",
+  "startTimeLocal": "2026-04-03 09:00:00",
+  "startTimeGMT": "2026-04-03 07:00:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
   "activityId": 700093,
   "activityName": "Løping",
   "startTimeLocal": "2026-04-04 17:15:00",

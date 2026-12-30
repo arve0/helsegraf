@@ -6,9 +6,11 @@ module Hendelser {
 
     //! [kode, navn, nivåer]. Hvert nivå er [tekst, verdi] eller [tekst, verdi, beskrivelse].
     //! Beskrivelsen vises når du blir stående på nivået. Uten nivåer: verdi 1.
+    //! Våknet og Reise har egen tekst: det siste nivået lar deg skrive den, og tekster du
+    //! har brukt før (Lager.egne) vises rett over det.
     function typer() as Array<Array> {
         return [
-            ["v", "Våknet", []],
+            ["v", "Våknet", [["Uten årsak", 1], ["Ny årsak", NY_ARSAK, "Skriv inn årsaken selv, f.eks. støy eller barn"]]],
             ["h", "Hodepine", [
                 ["Lett", 1, "Merkes, men hindrer deg ikke"],
                 ["Middels", 2, "Forstyrrer, vanskelig å konsentrere seg"],
@@ -21,11 +23,33 @@ module Hendelser {
             ["a", "Alkohol", [["1 enhet", 1], ["2 enheter", 2], ["3 enheter", 3], ["4 enheter", 4],
                               ["5 enheter", 5], ["6 enheter", 6], ["8 enheter", 8], ["10 enheter", 10]]],
             // Reise: verdien er kategori × 100 + antall dager, f.eks. 203 = familie i 3 dager.
-            ["r", "Reise", [["Hytta", 1], ["Familie", 2], ["Hotell", 3]]]
+            // «Annet»: du skriver beskrivelsen selv (sendes etter kolon, se Lager.kod).
+            ["r", "Reise", [["Hytta", 1], ["Familie", 2], ["Hotell", 3],
+                            ["Annet", REISE_ANNET, "Skriv inn beskrivelsen selv, f.eks. jobbreise"]]]
         ];
     }
 
     const MAKS_DAGER = 14;
+    const REISE_ANNET = 4;
+    const NY_ARSAK = 2;      // bare menyvalget; oppvåkning lagres alltid med verdi 1
+    const EGEN_ID = 1000;    // menyvalg for tidligere tekster: EGEN_ID + plass i lista
+    const MAKS_TEGN = 40;   // beskrivelsen må få plass i FIT-feltet (Lager.MAKS_BYTES, æøå tar 2 byte)
+
+    //! Har typen egen tekst (siste nivå er «skriv selv»)?
+    function harFritekst(kode as String) as Boolean {
+        return kode.equals("r") || kode.equals("v");
+    }
+
+    //! Nivåene i menyen, med tidligere tekster satt inn før «skriv selv».
+    function menynivaer(kode as String) as Array<Array> {
+        var nivaer = (type(kode) as Array)[2] as Array<Array>;
+        if (!harFritekst(kode)) { return nivaer; }
+        var egne = Lager.egne(kode);
+        var ut = nivaer.slice(0, nivaer.size() - 1);
+        for (var i = 0; i < egne.size(); i++) { ut.add([egne[i], EGEN_ID + i]); }
+        ut.add(nivaer[nivaer.size() - 1]);
+        return ut;
+    }
 
     //! Hvor lenge siden hendelsen var (reise: startet), i minutter.
     function tider(kode as String) as Array<Array> {
@@ -45,12 +69,13 @@ module Hendelser {
     }
 
     //! Lesbar tekst for en hendelse, f.eks. «Hodepine: Sterk» eller «Reise: Hytta, 3 dager».
-    function tekst(kode as String, verdi as Number) as String {
+    function tekst(kode as String, verdi as Number, fritekst as String?) as String {
         var t = type(kode);
         if (t == null) { return kode + verdi; }
         if (kode.equals("r")) {
             var d = verdi % 100;
-            return (t[1] as String) + ": " + nivanavn(t, verdi / 100) + ", " + d + (d == 1 ? " dag" : " dager");
+            var hva = fritekst != null ? fritekst : nivanavn(t, verdi / 100);
+            return (t[1] as String) + ": " + hva + ", " + d + (d == 1 ? " dag" : " dager");
         }
         var navn = nivanavn(t, verdi);
         return navn.length() > 0 ? (t[1] as String) + ": " + navn : t[1] as String;
@@ -58,8 +83,8 @@ module Hendelser {
 
     //! Kort navn på aktiviteten i Garmin Connect, så den er lett å finne og slette:
     //! «Hodepine lett», «Veldig trøtt», «Alkohol 3 enh.», «Våknet 03:10», «Hytta 4 dager».
-    //! Garmin anbefaler maks 15 tegn.
-    function navn(kode as String, verdi as Number, tid as Number) as String {
+    //! Garmin anbefaler maks 15 tegn. Reise med egen beskrivelse: «Bryllup i Åle 2 d».
+    function navn(kode as String, verdi as Number, tid as Number, fritekst as String?) as String {
         var t = type(kode);
         if (t == null) { return "Dagbok"; }
         if (kode.equals("h")) { return "Hodepine " + nivanavn(t, verdi).toLower(); }
@@ -68,6 +93,11 @@ module Hendelser {
         if (kode.equals("v")) { return "Våknet " + klokkeslett(tid); }
         if (kode.equals("r")) {
             var d = verdi % 100;
+            if (fritekst != null) {
+                var slutt = " " + d + " d";
+                var maks = 15 - slutt.length();
+                return (fritekst.length() > maks ? fritekst.substring(0, maks) : fritekst) + slutt;
+            }
             return nivanavn(t, verdi / 100) + " " + d + (d == 1 ? " dag" : " dager");
         }
         return t[1] as String;

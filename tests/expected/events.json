@@ -59,5 +59,12 @@
   "category": "reise",
   "label": "Hytta (3 dager)",
   "watch": true
+ },
+ {
+  "start": "2026-04-02",
+  "end": "2026-04-03",
+  "category": "reise",
+  "label": "Bryllup, Ålesund (2 dager)",
+  "watch": true
  }
 ]

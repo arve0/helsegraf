@@ -34,8 +34,9 @@ function blipp() as Void {
 }
 
 //! Lagre hendelsen og send den med en gang som en egen aktivitet.
-function registrer(kode as String, verdi as Number, minSiden as Number) as Void {
-    Lager.leggTil(kode, verdi, Time.now().value() - minSiden * 60);
+function registrer(kode as String, verdi as Number, minSiden as Number, fritekst as String?) as Void {
+    Lager.leggTil(kode, verdi, Time.now().value() - minSiden * 60, fritekst);
+    if (fritekst != null) { Lager.husk(kode, fritekst); }
     blipp();
     WatchUi.switchToView(new SendeView(false), new SendeDelegate(), WatchUi.SLIDE_IMMEDIATE);
 }
@@ -52,12 +53,13 @@ class HovedDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.switchToView(new SendeView(false), new SendeDelegate(), WatchUi.SLIDE_IMMEDIATE);
         } else {
             var t = Hendelser.type(id as String) as Array;
-            var nivaer = t[2] as Array<Array>;
+            var kode = t[0] as String;
+            var nivaer = Hendelser.menynivaer(kode);
             if (nivaer.size() == 0) {
-                registrer(t[0] as String, 1, 0);   // «Våknet» registreres med en gang
+                registrer(kode, 1, 0, null);   // typer uten nivåer registreres med en gang
                 return;
             }
-            WatchUi.pushView(nivameny(t[1] as String, nivaer), new NivaDelegate(t[0] as String), WatchUi.SLIDE_LEFT);
+            WatchUi.pushView(nivameny(t[1] as String, nivaer), new NivaDelegate(kode), WatchUi.SLIDE_LEFT);
         }
     }
 }
@@ -143,11 +145,13 @@ class NivaItem extends WatchUi.CustomMenuItem {
 class NivaDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _kode as String;
+    private var _egne as Array<String>;
     private var _timer as Timer.Timer = new Timer.Timer();
 
     function initialize(kode as String) {
         Menu2InputDelegate.initialize();
         _kode = kode;
+        _egne = Lager.egne(kode);   // samme liste som menyen ble bygget med
         // Tegn menyen jevnlig, så beskrivelsen dukker opp når tiden har gått.
         _timer.start(method(:oppdater), 500, true);
     }
@@ -165,17 +169,78 @@ class NivaDelegate extends WatchUi.Menu2InputDelegate {
     // hvis du går tilbake hit med BACK.
     function onSelect(item as WatchUi.MenuItem) as Void {
         var verdi = item.getId() as Number;
-        visTidsmeny(_kode, verdi);   // reise: verdi er kategorien, antall dager velges etterpå
+        if (verdi >= Hendelser.EGEN_ID) {
+            medFritekst(_kode, _egne[verdi - Hendelser.EGEN_ID]);
+            return;
+        }
+        if ((_kode.equals("r") && verdi == Hendelser.REISE_ANNET) || (_kode.equals("v") && verdi == Hendelser.NY_ARSAK)) {
+            WatchUi.pushView(new WatchUi.TextPicker(""), new FritekstDelegate(_kode), WatchUi.SLIDE_LEFT);
+            return;
+        }
+        if (_kode.equals("v")) {
+            registrer("v", 1, 0, null);   // «Uten årsak»: registreres med en gang, som før
+            return;
+        }
+        visTidsmeny(_kode, verdi, null);   // reise: verdi er kategorien, antall dager velges etterpå
     }
 }
 
-function visTidsmeny(kode as String, verdi as Number) as Void {
+//! Videre med en egen tekst: reise spør når den startet og hvor lenge; våknet registreres nå.
+function medFritekst(kode as String, tekst as String) as Void {
+    if (kode.equals("r")) {
+        visTidsmeny("r", Hendelser.REISE_ANNET, tekst);
+    } else {
+        registrer(kode, 1, 0, tekst);
+    }
+}
+
+//! Ny tekst (Reise → Annet, Våknet → Ny årsak). Teksten huskes og vises i menyen neste gang.
+class FritekstDelegate extends WatchUi.TextPickerDelegate {
+
+    private var _kode as String;
+    private var _tekst as String = "";
+    private var _timer as Timer.Timer = new Timer.Timer();
+
+    function initialize(kode as String) {
+        TextPickerDelegate.initialize();
+        _kode = kode;
+    }
+
+    function onTextEntered(text as String, changed as Boolean) as Boolean {
+        var t = trim(text);
+        if (t.length() == 0) { return true; }   // tomt: tilbake til menyen
+        _tekst = t.length() > Hendelser.MAKS_TEGN ? t.substring(0, Hendelser.MAKS_TEGN) : t;
+        // Tekstvelgeren lukker seg selv etter at denne returnerer; åpner vi neste visning her,
+        // er det den som blir lukket. Vent derfor litt.
+        _timer.start(method(:videre), 50, false);
+        return true;
+    }
+
+    function videre() as Void {
+        medFritekst(_kode, _tekst);
+    }
+
+    function onCancel() as Boolean {
+        return true;
+    }
+}
+
+//! Fjern mellomrom først og sist.
+function trim(s as String) as String {
+    var a = s.toCharArray();
+    var fra = 0, til = a.size();
+    while (fra < til && a[fra] == ' ') { fra++; }
+    while (til > fra && a[til - 1] == ' ') { til--; }
+    return s.substring(fra, til) as String;
+}
+
+function visTidsmeny(kode as String, verdi as Number, fritekst as String?) as Void {
     var meny = new WatchUi.Menu2({ :title => kode.equals("r") ? "Startet" : "Når?" });
     var tider = Hendelser.tider(kode);
     for (var i = 0; i < tider.size(); i++) {
         meny.addItem(new WatchUi.MenuItem(tider[i][0] as String, null, tider[i][1], null));
     }
-    WatchUi.pushView(meny, new TidDelegate(kode, verdi), WatchUi.SLIDE_LEFT);
+    WatchUi.pushView(meny, new TidDelegate(kode, verdi, fritekst), WatchUi.SLIDE_LEFT);
 }
 
 //! Reise, siste steg: antall dager. Verdien blir kategori × 100 + antall dager.
@@ -183,15 +248,17 @@ class DagerDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _kategori as Number;
     private var _minSiden as Number;
+    private var _fritekst as String?;
 
-    function initialize(kategori as Number, minSiden as Number) {
+    function initialize(kategori as Number, minSiden as Number, fritekst as String?) {
         Menu2InputDelegate.initialize();
         _kategori = kategori;
         _minSiden = minSiden;
+        _fritekst = fritekst;
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        registrer("r", _kategori * 100 + (item.getId() as Number), _minSiden);
+        registrer("r", _kategori * 100 + (item.getId() as Number), _minSiden, _fritekst);
     }
 }
 
@@ -199,11 +266,13 @@ class TidDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _kode as String;
     private var _verdi as Number;
+    private var _fritekst as String?;
 
-    function initialize(kode as String, verdi as Number) {
+    function initialize(kode as String, verdi as Number, fritekst as String?) {
         Menu2InputDelegate.initialize();
         _kode = kode;
         _verdi = verdi;
+        _fritekst = fritekst;
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
@@ -214,9 +283,9 @@ class TidDelegate extends WatchUi.Menu2InputDelegate {
             for (var d = 1; d <= Hendelser.MAKS_DAGER; d++) {
                 meny.addItem(new WatchUi.MenuItem(d == 1 ? "1 dag" : d + " dager", null, d, null));
             }
-            WatchUi.pushView(meny, new DagerDelegate(_verdi, minSiden), WatchUi.SLIDE_LEFT);
+            WatchUi.pushView(meny, new DagerDelegate(_verdi, minSiden, _fritekst), WatchUi.SLIDE_LEFT);
         } else {
-            registrer(_kode, _verdi, minSiden);
+            registrer(_kode, _verdi, minSiden, null);
         }
     }
 }
