@@ -2,6 +2,7 @@
 # Bygger klokkeappene for Forerunner 955. Hver app ligger i sin egen mappe (treningslogg/, dagbok/).
 #   ./klokke/bygg.sh [bygg] [APP]       bygg bin/<App>.prg (uten APP: alle)
 #   ./klokke/bygg.sh sim APP            bygg og kjør i simulatoren
+#   ./klokke/bygg.sh test [APP]         kjør enhetstestene ((:test)-funksjonene) i simulatoren
 #   ./klokke/bygg.sh installer [APP]    bygg og kopier til GARMIN/APPS på klokka over USB
 #   ./klokke/bygg.sh avinstaller APP    slett appen fra klokka
 set -euo pipefail
@@ -60,7 +61,33 @@ if [[ ! -f "$KEY" ]]; then
   chmod 600 "${KEY%.der}.pem" "$KEY"
 fi
 
+# Start simulatoren hvis den ikke kjører (monkeydo trenger den).
+start_sim() {
+  if ! pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator"; then
+    open "$SDK/bin/ConnectIQ.app"
+    echo "Venter på at simulatoren starter …"
+    for _ in $(seq 30); do pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator" && break; sleep 1; done
+    sleep 5
+  fi
+  # En gammel monkeydo fra forrige kjøring kan henge igjen og stå i veien. Stopp den.
+  pkill -f "MonkeyDoDeux -f bin/[A-Za-z-]*\.prg" 2>/dev/null || true
+}
+
 mkdir -p bin
+if [[ "$MODUS" == test ]]; then
+  start_sim
+  FEIL=0
+  for app in "${APPER[@]}"; do
+    ut="bin/${app}-test.prg"
+    "$SDK/bin/monkeyc" -f "$app/monkey.jungle" -d "$DEVICE" -y "$KEY" -o "$ut" -w --unit-test
+    LOGG=$("$SDK/bin/monkeydo" "$ut" "$DEVICE" -t 2>&1) || true
+    echo "$LOGG"
+    # monkeydo gir ikke feilkode når en test feiler; se etter resultatlinja.
+    grep -q "^PASSED" <<<"$LOGG" && ! grep -qE "^(FAILED|ERROR)" <<<"$LOGG" || FEIL=1
+  done
+  exit $FEIL
+fi
+
 for app in "${APPER[@]}"; do
   "$SDK/bin/monkeyc" -f "$app/monkey.jungle" -d "$DEVICE" -y "$KEY" -o "bin/$(prg "$app")" -w
   echo "Bygget klokke/bin/$(prg "$app")"
@@ -72,14 +99,7 @@ case "$MODUS" in
   bygg) ;;
   sim)
     [[ ${#APPER[@]} -eq 1 ]] || { echo "Velg én app: ./klokke/bygg.sh sim treningslogg|dagbok"; exit 1; }
-    if ! pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator"; then
-      open "$SDK/bin/ConnectIQ.app"
-      echo "Venter på at simulatoren starter …"
-      for _ in $(seq 30); do pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator" && break; sleep 1; done
-      sleep 5
-    fi
-    # En gammel monkeydo fra forrige kjøring kan henge igjen og stå i veien. Stopp den.
-    pkill -f "MonkeyDoDeux -f bin/[A-Za-z]*\.prg" 2>/dev/null || true
+    start_sim
     "$SDK/bin/monkeydo" "bin/$(prg "${APPER[0]}")" "$DEVICE" &
     MD=$!
     # Hent simulatorvinduet fram, også når simulatoren var åpen fra før.
@@ -88,5 +108,5 @@ case "$MODUS" in
     wait $MD ;;
   installer)
     for app in "${APPER[@]}"; do klokke send "bin/$(prg "$app")" GARMIN/APPS; done ;;
-  *) echo "Ukjent valg: $MODUS (bygg, sim, installer, avinstaller)"; exit 1 ;;
+  *) echo "Ukjent valg: $MODUS (bygg, sim, test, installer, avinstaller)"; exit 1 ;;
 esac

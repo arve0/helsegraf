@@ -36,6 +36,11 @@ description = "Bygg og kjør én klokkeapp i simulatoren: mise run klokke:sim tr
 usage = 'arg "<app>" help="Appen: treningslogg eller dagbok" { choices "treningslogg" "dagbok" }'
 run = "./klokke/bygg.sh sim ${usage_app:-}"
 
+[tasks."klokke:test"]
+description = "Kjør enhetstestene for klokkeappene i simulatoren (åpner simulatoren)"
+usage = 'arg "[app]" help="Appen: treningslogg eller dagbok (uten: dagbok)" default="dagbok" { choices "treningslogg" "dagbok" }'
+run = "./klokke/bygg.sh test ${usage_app:-dagbok}"
+
 [tasks."klokke:installer"]
 description = "Bygg og kopier klokkeappene til GARMIN/APPS på klokka over USB"
 usage = 'arg "[app]" help="Appen: treningslogg eller dagbok (uten: begge)" { choices "treningslogg" "dagbok" }'
