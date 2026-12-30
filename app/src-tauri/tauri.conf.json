@@ -25,10 +25,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "app",
-      "dmg"
-    ],
+    "targets": "all",
     "category": "HealthcareAndFitness",
     "shortDescription": "Søvn, HRV og livshendelser fra Garmin",
     "icon": [
