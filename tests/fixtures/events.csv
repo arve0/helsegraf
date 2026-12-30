@@ -1,0 +1,5 @@
+# Fiktive hendelser for testene. Linjer som starter med # er kommentarer.
+start,slutt,kategori,beskrivelse
+2026-01-15,,jobb,Prosjektstart
+2026-03-05,2026-03-12,Sykdom,Influensa
+2026-04-10,2026-04-14,ferie,"Påske, på fjellet"

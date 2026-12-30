@@ -5,7 +5,8 @@ site/data/*.json
 __pycache__/
 *.pyc
 data/demo-raw/
-events.csv
+# Bare dine egne hendelser i rota (tests/fixtures/events.csv er fiktive testdata)
+/events.csv
 klokke/bin/
 tmp/
 .DS_Store
