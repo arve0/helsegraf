@@ -66,6 +66,19 @@ test("innlogging henter alt fra Garmin og viser grafene, perioder og klokkehende
   expect(downloads).toHaveLength(11);
 });
 
+test("en avbrutt første henting fortsetter når appen åpnes igjen", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-04-30T12:00:00+02:00"));
+  // Litt pause mellom kallene, så hentingen rekker å bli avbrutt.
+  await page.addInitScript(() => localStorage.setItem("gg:pauseMs", "20"));
+  await page.goto("/");
+  await login(page);
+  await expect(page.locator("#sync-status")).toContainText("Henter fra Garmin");
+  await page.reload(); // som å lukke appen midt i hentingen
+  await expect(page.locator("#sync-status")).toContainText("Henter fra Garmin");
+  await expect(page.locator("#subtitle")).toContainText("1. jan. 2026 – 30. apr. 2026", { timeout: 60_000 });
+  await expect(page.getByRole("heading", { name: "Koble til Garmin" })).toBeHidden();
+});
+
 test("dataene og innloggingen huskes; ny oppdatering henter bare siste uke", async ({ page }) => {
   // Samme nettleserprofil som forrige test trengs for IndexedDB, så logg inn og hent først.
   await openApp(page);

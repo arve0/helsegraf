@@ -63,6 +63,21 @@ async function fetchFromGarmin(key: string): Promise<void> {
   }
 }
 
+/** Henter fra Garmin og viser feil i statuslinja. Ugyldig nøkkel sender deg til innloggingen. */
+async function syncNow(key: string): Promise<void> {
+  try {
+    await fetchFromGarmin(key);
+  } catch (err) {
+    if (err instanceof GarminError && err.unauthorized) {
+      await apiKey.delete();
+      $("#logout-btn").hidden = true;
+      $("#sync-btn").hidden = true;
+      showLogin(err.message);
+    }
+    setStatus(err instanceof GarminError ? err.message : `Noe gikk galt under hentingen: ${(err as Error).message}`, "error");
+  }
+}
+
 function showLogin(message = ""): void {
   $("#login").hidden = false;
   $("#login-error").textContent = message;
@@ -275,26 +290,20 @@ export async function startApp(): Promise<void> {
       $("#login").hidden = true;
       $("#logout-btn").hidden = false;
       $("#sync-btn").hidden = false;
-      await fetchFromGarmin(value);
     } catch (err) {
       $("#login-error").textContent = err instanceof GarminError ? err.message : `Noe gikk galt: ${(err as Error).message}`;
       setStatus("");
+      return;
     } finally {
       submit.disabled = false;
     }
+    // Feil herfra vises i statuslinja; innloggingspanelet er skjult.
+    await syncNow(value);
   });
   $("#sync-btn").addEventListener("click", async () => {
     const k = await apiKey.get();
     if (!k) return showLogin();
-    try {
-      await fetchFromGarmin(k);
-    } catch (err) {
-      if (err instanceof GarminError && err.unauthorized) {
-        await apiKey.delete();
-        showLogin(err.message);
-      }
-      setStatus(err instanceof GarminError ? err.message : `Noe gikk galt: ${(err as Error).message}`, "error");
-    }
+    await syncNow(k);
   });
   $("#logout-btn").addEventListener("click", async () => {
     await apiKey.delete();
@@ -337,4 +346,7 @@ export async function startApp(): Promise<void> {
       ? "Ingen data ennå. Trykk «Oppdater fra Garmin»."
       : "Ingen data ennå. Logg inn med den personlige API-nøkkelen din over for å hente data fra Garmin.",
   });
+  // Første henting ble avbrutt (appen lukket eller lastet på nytt): fortsett der den slapp.
+  // Biter som allerede er hentet, hoppes over.
+  if (key && !demo && !lastSync) await syncNow(key);
 }
