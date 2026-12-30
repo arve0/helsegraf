@@ -252,7 +252,7 @@ mod tests {
     fn finner_app_pakken() {
         assert_eq!(bundle_of("/Applications/Helsegraf.app/Contents/MacOS/helsegraf").as_deref(), Some("/Applications/Helsegraf.app"));
         assert_eq!(bundle_of("/Applications/Ghostty.app/Contents/MacOS/ghostty").as_deref(), Some("/Applications/Ghostty.app"));
-        assert_eq!(bundle_of("/Users/x/garmin-graf/app/src-tauri/target/debug/helsegraf"), None);
+        assert_eq!(bundle_of("/Users/x/helsegraf/app/src-tauri/target/debug/helsegraf"), None);
     }
 
     #[cfg(target_os = "macos")]

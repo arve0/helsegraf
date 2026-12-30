@@ -126,7 +126,7 @@ export class Garmin {
     return data;
   }
 
-  // Endepunktene garmin-graf bruker. Datoer er «ÅÅÅÅ-MM-DD», begge inkludert.
+  // Endepunktene Helsegraf bruker. Datoer er «ÅÅÅÅ-MM-DD», begge inkludert.
   hrv = (s: string, e: string) => this.get(`/hrv-service/hrv/daily/${s}/${e}`);
   sleep = (s: string, e: string) => this.get("/sleep-service/sleep/dailySleepSummariesByDate", { startDate: s, endDate: e });
   stress = (s: string, e: string) => this.get(`/usersummary-service/stats/stress/daily/${s}/${e}`);

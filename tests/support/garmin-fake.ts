@@ -1,6 +1,6 @@
 // Et falskt Garmin Personal API som serverer testdataene i tests/fixtures/.
 //
-// Etterligner de delene av https://personal.connectapi.garmin.com som garmin-graf bruker:
+// Etterligner de delene av https://personal.connectapi.garmin.com som Helsegraf bruker:
 //
 //   POST /personalapitoken-service/personal-api/personal-api-key/token   Authorization: ApiKey <nøkkel>
 //        → JWT (tekst) med exp langt fram i tid

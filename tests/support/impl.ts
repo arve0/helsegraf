@@ -65,9 +65,9 @@ export function fetch(o: FetchOpts): Promise<RunResult> {
   const env = {
     GARMIN_PERSONAL_API_BASE_URL: o.baseUrl,
     GARMIN_PERSONAL_API_KEY: o.apiKey,
-    GARMIN_GRAF_RAW: o.raw,
-    GARMIN_GRAF_TODAY: TODAY,
-    GARMIN_GRAF_PAUSE: "0",
+    HELSEGRAF_RAW: o.raw,
+    HELSEGRAF_TODAY: TODAY,
+    HELSEGRAF_PAUSE: "0",
     HOME: o.home, // tokenbufferen havner i HOME, ikke i den ekte ~/.config/garmin
   };
   const days = ["--days", String(o.days), "--refresh-days", String(o.refreshDays ?? 7)];

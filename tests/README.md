@@ -1,6 +1,6 @@
 # Tester
 
-Testene beskriver hva garmin-graf skal gjøre, ikke hvordan koden ser ut. De kjører mot
+Testene beskriver hva Helsegraf skal gjøre, ikke hvordan koden ser ut. De kjører mot
 **fiktive testdata** og starter programmet slik en bruker eller nettleser ville gjort.
 
 ```sh
@@ -69,11 +69,11 @@ Kommandolinjeprogrammene i `app/cli` leser disse (testene setter dem):
 
 | Variabel | Betydning |
 |---|---|
-| `GARMIN_GRAF_RAW` | mappe med rådata (`hrv/`, `sleep/`, …, `fit/`, `skjermtid/`) |
-| `GARMIN_GRAF_OUT` | mappe der `daily.json`, `activities.json`, `events.json` og `meta.json` skrives |
-| `GARMIN_GRAF_EVENTS` | hendelsesfila (CSV: `start,slutt,kategori,beskrivelse`) |
-| `GARMIN_GRAF_TODAY` | «i dag» ved henting (`ÅÅÅÅ-MM-DD`) |
-| `GARMIN_GRAF_PAUSE` | pause mellom kall til Garmin (sekunder) |
+| `HELSEGRAF_RAW` | mappe med rådata (`hrv/`, `sleep/`, …, `fit/`, `skjermtid/`) |
+| `HELSEGRAF_OUT` | mappe der `daily.json`, `activities.json`, `events.json` og `meta.json` skrives |
+| `HELSEGRAF_EVENTS` | hendelsesfila (CSV: `start,slutt,kategori,beskrivelse`) |
+| `HELSEGRAF_TODAY` | «i dag» ved henting (`ÅÅÅÅ-MM-DD`) |
+| `HELSEGRAF_PAUSE` | pause mellom kall til Garmin (sekunder) |
 | `GARMIN_PERSONAL_API_KEY`, `GARMIN_PERSONAL_API_BASE_URL` | nøkkel og adresse til Garmin Personal API |
 
 `HOME` settes til en midlertidig mappe under henting, så tokenet ikke lagres i din ekte

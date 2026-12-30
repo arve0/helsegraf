@@ -8,7 +8,7 @@ import Toybox.Lang;
 //! med nummeret til øvelsen som pågår (1 = første øvelse i «ovelser», 0 = ingen).
 //! Økta får den samlede lista i «ovelser». Runder (laps) brukes ikke, fordi klokka
 //! vibrerer lenge ved hver ny runde.
-//! garmin-graf leser disse feltene fra den originale FIT-fila via Personal API.
+//! Helsegraf leser disse feltene fra den originale FIT-fila via Personal API.
 class Okt {
 
     const SESSION_BYTES = 200;

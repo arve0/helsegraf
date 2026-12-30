@@ -1,4 +1,4 @@
-# garmin-graf – Helsegraf
+# Helsegraf
 
 Helsegraf viser søvnkvalitet, HRV og andre helsemetrikker fra Garmin-klokka (laget for Forerunner 955) over tid. Den finner automatisk **gode og dårlige perioder** og legger dem ved siden av **livshendelsene** dine (trening, jobbstress, sykdom, ferie …), slik at det blir enkelt å se sammenhenger.
 

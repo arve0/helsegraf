@@ -1,4 +1,4 @@
-# Verktøy for garmin-graf. Installer med `mise install`, se oppgaver med `mise tasks`.
+# Verktøy for Helsegraf. Installer med `mise install`, se oppgaver med `mise tasks`.
 
 [tools]
 # Node kjører testene (Playwright) og bygger appen (Vite/Tauri).

@@ -24,7 +24,7 @@ function tegnTekst(dc as Graphics.Dc, tittel as String, farge as Number, linjer 
 //! Sender ventende hendelser, én aktivitet på ca. 2 sekunder per hendelse (sport «annet»).
 //! Aktiviteten får navn etter hendelsen («Hodepine lett»), så den er lett å finne og
 //! slette i Garmin Connect. Hendelsen ligger i utviklerfeltet «hendelser» (se Lager.kod).
-//! Garmin Connect synkroniserer aktiviteten, og garmin-graf leser feltet fra FIT-fila.
+//! Garmin Connect synkroniserer aktiviteten, og Helsegraf leser feltet fra FIT-fila.
 class SendeView extends WatchUi.View {
 
     private var _tilMeny as Boolean;    // true: vis menyen etterpå, false: lukk appen

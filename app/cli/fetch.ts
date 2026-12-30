@@ -4,7 +4,7 @@
 //
 // API-nøkkel: GARMIN_PERSONAL_API_KEY eller fila ~/.config/garmin/connect-personal-api-key
 // Tokenet lagres i ~/.config/garmin/connect-personal-api-bearer-token.json.
-// Andre miljøvariabler: GARMIN_PERSONAL_API_BASE_URL, GARMIN_GRAF_RAW, GARMIN_GRAF_TODAY, GARMIN_GRAF_PAUSE.
+// Andre miljøvariabler: GARMIN_PERSONAL_API_BASE_URL, HELSEGRAF_RAW, HELSEGRAF_TODAY, HELSEGRAF_PAUSE.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -47,12 +47,12 @@ try {
     log: console.log,
   });
   const result = await sync({
-    store: new FileStore(path.resolve(a.raw ?? process.env.GARMIN_GRAF_RAW ?? path.join(ROOT, "data", "raw"))),
+    store: new FileStore(path.resolve(a.raw ?? process.env.HELSEGRAF_RAW ?? path.join(ROOT, "data", "raw"))),
     garmin,
-    today: process.env.GARMIN_GRAF_TODAY || localToday(),
+    today: process.env.HELSEGRAF_TODAY || localToday(),
     days: Number(a.days ?? 730),
     refreshDays: Number(a["refresh-days"] ?? 7),
-    pauseMs: Number(process.env.GARMIN_GRAF_PAUSE ?? 0.5) * 1000,
+    pauseMs: Number(process.env.HELSEGRAF_PAUSE ?? 0.5) * 1000,
     only: a.only?.split(","),
     log: console.log,
   });
