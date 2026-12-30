@@ -875,6 +875,10 @@ function drawHover() {
     extra = bits.length ? bits.join("") : `<span class="muted">Ingen aktiviteter eller hendelser</span>`;
   }
   out.innerHTML = `<div class="vals">${cells.join("")}</div><div class="extra">${extra}</div>`;
+  // Samme farge som periodebåndet i grafene, så det er lett å se om dagen er i en god eller dårlig periode.
+  const period = i == null ? null : state.analysis.periods.find((p) => p.start <= i && i <= p.end);
+  out.classList.toggle("good", period?.kind === "good");
+  out.classList.toggle("bad", !!period && period.kind !== "good");
 }
 
 function dragLabel(drag) {

@@ -92,6 +92,30 @@ test("musepeker over en dato viser dagens verdier i avlesningen og ved prikken",
   await expect(hrv.locator("text.hover-label")).toHaveText(new RegExp(`^${row.hrv} ms`));
 });
 
+test("avlesningen får samme farge som perioden dagen er i", async ({ page }) => {
+  await open(page);
+  const box = (await chart(page, "HRV (natt)").locator(":scope > svg").boundingBox())!;
+  const readout = page.locator("#readout");
+  // Flytt musa bortover grafen til avlesningen viser datoen (datoene kommer i stigende rekkefølge).
+  let f = 0.02;
+  const hover = async (iso: string) => {
+    for (; f < 1; f += 0.005) {
+      await page.mouse.move(box.x + box.width * f, box.y + box.height / 2);
+      if (isoFromNb((await readout.locator(".day").textContent())!) >= iso) return;
+    }
+    throw new Error(`fant ikke ${iso}`);
+  };
+  await hover("2026-03-08"); // sykdommen (dårlig periode 4.–14. mars)
+  await expect(readout).toHaveClass(/\bbad\b/);
+  await expect(readout).toHaveCSS("background-image", /gradient/);
+  await hover("2026-03-25"); // mellom periodene
+  await expect(readout).not.toHaveClass(/\b(bad|good)\b/);
+  await hover("2026-04-12"); // påsken (god periode 7.–17. april)
+  await expect(readout).toHaveClass(/\bgood\b/);
+  await page.mouse.move(0, 0);
+  await expect(readout).not.toHaveClass(/\b(bad|good)\b/);
+});
+
 test("hendelsesetikettene overlapper ikke", async ({ page }) => {
   await open(page);
   for (const range of ["1 mnd", "3 mnd", "Alt"]) {
