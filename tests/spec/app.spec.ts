@@ -90,10 +90,12 @@ test("dataene og innloggingen huskes; ny oppdatering henter bare siste uke", asy
   await expect(page.getByRole("heading", { name: "Koble til Garmin" })).toBeHidden();
 
   garmin.requests = [];
+  // Appen laster siden på nytt når hentingen er ferdig; vent på det før neste klikk.
+  const reloaded = page.waitForEvent("load", { timeout: 30_000 });
   await page.getByRole("button", { name: "Oppdater fra Garmin" }).click();
-  await expect(page.locator("#subtitle")).toContainText("1. jan. 2026 – 30. apr. 2026", { timeout: 30_000 });
-  await expect.poll(() => garmin.requests.length).toBeGreaterThan(0);
-  await page.waitForLoadState("load");
+  await reloaded;
+  await expect(page.locator("#subtitle")).toContainText("1. jan. 2026 – 30. apr. 2026");
+  expect(garmin.requests.length).toBeGreaterThan(0);
   expect(garmin.requests.filter((r) => r.path.startsWith("/download-service/"))).toHaveLength(0);
   expect(garmin.requests.filter((r) => r.path.includes("personal-api-key/token"))).toHaveLength(0);
   for (const r of garmin.requests.filter((q) => q.query.endDate)) expect(r.query.endDate >= "2026-04-23").toBe(true);
