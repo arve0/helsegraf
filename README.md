@@ -100,13 +100,14 @@ app/
 
 ### Publiser appen (GitHub Releases)
 
-1. Øk versjonsnummeret i `app/src-tauri/tauri.conf.json` (og `Cargo.toml`).
-2. Lag en tag og push den:
-   ```sh
-   git tag v0.2.0
-   git push origin v0.2.0
-   ```
-3. Arbeidsflyten `.github/workflows/release.yml` bygger appen for macOS (Apple Silicon og Intel), Windows og Linux og legger filene i et **utkast** under Releases. Se over utkastet og trykk **Publish release**.
+1. Kjør `mise run release` fra main. Skriptet (`app/release.sh`) lar deg velge **patch**, **minor** eller **major** (eller gi det som argument: `mise run release patch`), og så:
+   - sjekker at arbeidstreet er rent og at main ikke ligger bak origin,
+   - kjører `mise run test` (hopp over med `--uten-tester`),
+   - øker versjonen i `app/src-tauri/tauri.conf.json`, `Cargo.toml` og `Cargo.lock` og committer «Versjon X.Y.Z»,
+   - lager taggen `vX.Y.Z` og pusher main og taggen sammen.
+
+   Det spør før noe endres eller pushes.
+2. Arbeidsflyten `.github/workflows/release.yml` bygger appen for macOS (Apple Silicon og Intel), Windows og Linux og legger filene i et **utkast** under Releases. Se over utkastet og trykk **Publish release**.
 
 Appene er ikke signert. For å slippe advarselen på Mac trengs et Apple Developer-medlemskap: legg sertifikatet og innloggingen inn som secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) og send dem som `env` til `tauri-action`. Se [Tauri: macOS Code Signing](https://v2.tauri.app/distribute/sign/macos/).
 

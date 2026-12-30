@@ -80,6 +80,11 @@ description = "Bygg installerbar app (macOS: .app og .dmg i app/src-tauri/target
 depends = ["npm"]
 run = "npx tauri build"
 
+[tasks.release]
+description = "Lag ny versjon av appen: velg patch/minor/major, øk versjonen, kjør testene, tag og push"
+run = "app/release.sh"
+raw = true # skriptet spør interaktivt
+
 [tasks."app:demo"]
 description = "Bygg demodata til dist/data og vis dem i nettleseren (som på GitHub Pages)"
 depends = ["npm"]

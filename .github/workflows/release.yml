@@ -1,11 +1,8 @@
 name: Lag ny versjon av appen
 
 # Bygger Helsegraf for macOS, Windows og Linux og legger installasjonsfilene i et utkast
-# til GitHub Release. Start ved å pushe en tag, f.eks.:
-#
-#   git tag v0.2.0 && git push origin v0.2.0
-#
-# Versjonsnummeret hentes fra app/src-tauri/tauri.conf.json – oppdater det først.
+# til GitHub Release. Start med `mise run release` (app/release.sh), som øker
+# versjonsnummeret i app/src-tauri/tauri.conf.json, tagger vX.Y.Z og pusher.
 # Appene er ikke signert; se README («Publiser appen») for hva det betyr og hvordan
 # signering kan legges til.
 
