@@ -37,7 +37,7 @@
   "min": 48,
   "km": 8.2,
   "load": 64,
-  "aerobicTE": 2.0
+  "aerobicTE": 2
  },
  {
   "id": 700012,
@@ -65,7 +65,7 @@
   "name": "Løping",
   "type": "running",
   "min": 52,
-  "km": 9.0,
+  "km": 9,
   "load": 129,
   "aerobicTE": 3.3
  },
@@ -175,7 +175,7 @@
   "name": "Løping",
   "type": "running",
   "min": 48,
-  "km": 8.0,
+  "km": 8,
   "load": 68,
   "aerobicTE": 2.1
  },
@@ -215,7 +215,7 @@
   "name": "Løping",
   "type": "running",
   "min": 41,
-  "km": 7.0,
+  "km": 7,
   "load": 86,
   "aerobicTE": 2.8
  },
@@ -225,7 +225,7 @@
   "name": "Løping",
   "type": "running",
   "min": 52,
-  "km": 9.0,
+  "km": 9,
   "load": 69,
   "aerobicTE": 3.9
  },
@@ -305,7 +305,7 @@
   "name": "Løping",
   "type": "running",
   "min": 58,
-  "km": 10.0,
+  "km": 10,
   "load": 100,
   "aerobicTE": 2.6
  },

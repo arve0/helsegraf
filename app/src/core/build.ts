@@ -1,5 +1,5 @@
-// Normaliserer rådata fra Garmin til JSON-ene nettsiden viser. Samme regler som
-// garmin_graf/build.py; testene i tests/spec/data.spec.ts er spesifikasjonen.
+// Normaliserer rådata fra Garmin til JSON-ene nettsiden viser. Testene i
+// tests/spec/data.spec.ts (med fasiten i tests/expected/) er spesifikasjonen.
 //
 // Ren funksjon uten fil- eller nettverkstilgang: brukes både av kommandolinja (Node) og
 // av appen (nettleser/Tauri), som leser rådataene fra hvert sitt lager.

@@ -1,7 +1,7 @@
 import Toybox.Lang;
 
 //! Hendelsestypene. Koden (én bokstav) og verdien lagres i FIT-fila og leses av
-//! garmin_graf/fit.py. Endrer du koder eller verdier, oppdater begge steder.
+//! app/src/core/fit.ts. Endrer du koder eller verdier, oppdater begge steder.
 module Hendelser {
 
     //! [kode, navn, nivåer]. Hvert nivå er [tekst, verdi] eller [tekst, verdi, beskrivelse].

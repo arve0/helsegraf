@@ -9,7 +9,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -24,12 +23,8 @@ jobs:
         run: |
           cargo test --quiet --manifest-path app/skjermtid/Cargo.toml
           cargo test --quiet --manifest-path app/klokke/Cargo.toml --features virtuell
-      - name: Tester mot Python-versjonen
+      - name: Playwright-tester
         run: npx playwright test
-      - name: Tester mot TypeScript/Tauri-versjonen
-        run: npx playwright test
-        env:
-          GG_IMPL: ts
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

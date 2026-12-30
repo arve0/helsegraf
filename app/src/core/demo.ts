@@ -1,6 +1,5 @@
 // Syntetiske rådata i samme form som Garmin-API-et, for å prøve appen uten nøkkel.
-// Samme oppskrift som garmin_graf/demo.py (men egen tilfeldig tallgenerator, så tallene er
-// ikke identiske). Innplantede perioder: prosjektinnspurt, forkjølelse, ferie,
+// Innplantede perioder: prosjektinnspurt, forkjølelse, ferie,
 // maratonblokk og flytting, så periodeanalysen har noe å finne.
 import type { RawData } from "./build.ts";
 import { addDays, dayNumber } from "./util.ts";

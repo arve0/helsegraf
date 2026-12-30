@@ -5,7 +5,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { EXPECTED, FIXTURES, IMPL, TMP } from "../support/impl.ts";
+import { EXPECTED } from "../support/impl.ts";
 
 const daily: Record<string, number | string>[] = JSON.parse(fs.readFileSync(path.join(EXPECTED, "daily.json"), "utf-8"));
 
@@ -40,11 +40,6 @@ async function open(page: Page): Promise<string[]> {
 function overlaps(a: { x: number; y: number; width: number; height: number }, b: typeof a): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
-
-test.afterEach(() => {
-  // Redigeringstestene endrer hendelsesfila; start neste test med originalen.
-  fs.copyFileSync(path.join(FIXTURES, "events.csv"), path.join(TMP, "events.csv"));
-});
 
 test("siden laster uten feil og viser perioden i dataene", async ({ page }) => {
   const errors = await open(page);
@@ -219,7 +214,6 @@ test("legge til, redigere og slette en hendelse, og angre", async ({ page }) => 
 
   await page.reload(); // lagret, ikke bare i minnet
   await expect(row()).toHaveCount(1);
-  if (IMPL === "python") expect(fs.readFileSync(path.join(TMP, "events.csv"), "utf-8")).toContain("2026-04-02,,liv,Testhendelse");
 
   await row().getByRole("button", { name: "Rediger" }).click();
   await form.locator('[name="label"]').fill("Testhendelse endret");

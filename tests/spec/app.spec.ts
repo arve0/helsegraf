@@ -1,8 +1,7 @@
 // Appmodus (ende til ende): innlogging med API-nøkkel, henting fra (det falske) Garmin-API-et
 // via Vite-proxyen, bygging i nettleseren, lagring i IndexedDB og hendelser med CSV.
 //
-// Bare for den nye versjonen (GG_IMPL=ts, prosjektet «app» i playwright.config.ts). Tauri-
-// vinduet kjører samme side; der går kallene via HTTP-pluginen i stedet for proxyen.
+// Prosjektet «app» i playwright.config.ts. Tauri-vinduet kjører samme side; der går kallene via HTTP-pluginen i stedet for proxyen.
 import { expect, type Page, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";

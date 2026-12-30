@@ -1,7 +1,6 @@
 # Verktøy for garmin-graf. Installer med `mise install`, se oppgaver med `mise tasks`.
 
 [tools]
-uv = "latest"
 # Node kjører testene (Playwright) og bygger appen (Vite/Tauri).
 node = "24"
 # Rust bygger Tauri-skallet rundt appen (app/src-tauri).
@@ -101,38 +100,12 @@ description = "Bygg JSON-filene fra data/raw og events.csv til tmp/site-data og 
 depends = ["npm"]
 run = ["node app/cli/build.ts --out tmp/site-data", "GG_DATA_DIR=tmp/site-data npm run dev"]
 
-# ---------- Eldre Python-versjon (fortsatt nødvendig for skjermtid) ----------
-[tasks.oppdater]
-description = "Python: hent data fra Garmin, samle skjermtid og bygg site/"
-run = "uv run garmin-graf update"
-
-[tasks.serve]
-description = "Python: start lokal server for site/ på http://127.0.0.1:8000"
-run = "uv run garmin-graf serve"
-
 # ---------- Tester ----------
 # Se tests/README.md. Ekstra argumenter går videre til Playwright, f.eks.
 # `mise run test --project ui` eller `mise run test -g "Dagbok"`.
 [tasks.test]
-description = "Kjør alle testene mot begge versjonene (Python og TypeScript/Tauri)"
+description = "Kjør alle testene: Rust, typesjekk og Playwright (data, nettside og appmodus)"
 depends = ["npm"]
-run = [
-  "npx playwright install chromium",
-  "npx tsc -p .",
-  { task = "test:rust" },
-  "npx playwright test",
-  "GG_IMPL=ts npx playwright test",
-]
-
-[tasks."test:python"]
-description = "Kjør testene bare mot Python-versjonen"
-depends = ["npm"]
-run = ["npx playwright install chromium", "npx playwright test"]
-
-[tasks."test:ts"]
-description = "Kjør testene bare mot TypeScript/Tauri-versjonen (app/), inkludert appmodus"
-depends = ["npm"]
-env = { GG_IMPL = "ts" }
 run = ["npx playwright install chromium", "npx tsc -p .", { task = "test:rust" }, "npx playwright test"]
 
 [tasks."test:rust"]
@@ -145,11 +118,13 @@ run = [
 
 [tasks."test:testdata"]
 description = "Lag de fiktive testdataene i tests/fixtures/ på nytt"
-run = "uv run python tests/fixtures/lag_testdata.py"
+depends = ["npm"]
+run = "node tests/fixtures/lag_testdata.ts"
 
 [tasks."test:oppdater-fasit"]
-description = "Lag ny fasit i tests/expected/ fra Python-versjonen (se over git diff etterpå)"
-run = "uv run python tests/fixtures/oppdater_fasit.py"
+description = "Lag ny fasit i tests/expected/ med app/cli/build.ts (se over git diff etterpå)"
+depends = ["npm"]
+run = "node tests/fixtures/oppdater_fasit.ts"
 
 [tasks."test:rapport"]
 description = "Åpne rapporten fra siste testkjøring"

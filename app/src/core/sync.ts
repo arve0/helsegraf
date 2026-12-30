@@ -1,4 +1,4 @@
-// Henter rådata fra Garmin inn i et lager (RawStore), samme regler som garmin_graf/fetch.py:
+// Henter rådata fra Garmin inn i et lager (RawStore), etter disse reglene:
 //
 // - Hver type lagres i biter med fast lengde, f.eks. sleep/2026-01-01_2026-01-28.json.
 //   Bitene justeres mot 2015-01-01, så filnavnene er stabile mellom kjøringer.

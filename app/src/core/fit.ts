@@ -1,9 +1,19 @@
-// Data fra klokkeappene «Treningslogg» og «Dagbok» (mappen klokke/). Samme regler som
-// garmin_graf/fit.py; se forklaringen der.
+// Data fra klokkeappene «Treningslogg» og «Dagbok» (mappen klokke/).
 //
-// Treningslogg skriver øvelsene i egne FIT-felt: «ovelser» (lista for økta) og «ovelse_nr»
-// per sekund. Dagbok sender hver hendelse som en egen aktivitet på ca. 2 sekunder, med
-// feltet «hendelser», f.eks. «h2-145»: kode, verdi og minutter før aktiviteten startet.
+// Treningslogg skriver øvelsene i egne FIT-felt (developer fields): «ovelser» er lista for
+// hele økta, og «ovelse_nr» per sekund sier hvilken øvelse som pågår (første versjon brukte
+// én runde per øvelse med navnet i «ovelse»). Personal API gir den originale FIT-fila
+// (/download-service/files/activity/{id}), så fila lastes ned for aktuelle aktivitetstyper
+// (FIT_TYPES) og feltene leses derfra.
+//
+// Dagbok: hver hendelse (hodepine, trøtthet, alkohol, oppvåkning, reise) sendes som en egen
+// aktivitet på ca. 2 sekunder, oppkalt etter hendelsen («Hodepine lett»). Feltet «hendelser»
+// inneholder f.eks. «h2-145»: kode, verdi og minutter før aktiviteten startet (eldre versjoner
+// kunne ha flere, kommaseparert). Disse aktivitetene holdes utenfor treningstallene.
+// Kodene står også i klokke/dagbok/source/Hendelser.mc; endrer du dem, oppdater begge.
+//
+// Filene lagres som fit/<id>.fit. En tom <id>.skip betyr at fila er lastet ned før og ikke
+// kom fra appene, så den hentes ikke igjen.
 import { Decoder, Stream } from "@garmin/fitsdk";
 import { addDays, osloDate, osloWall, pyRound, snake } from "./util.ts";
 import type { Event } from "./events.ts";
@@ -150,11 +160,11 @@ export function dagbokTrips(fits: FitFile[], keep?: Set<string>): Event[] {
   return out;
 }
 
-/** Datoen for en veggklokketid i Oslo forskjøvet med timer (Pythons (t ± timedelta).date()). */
+/** Datoen for en veggklokketid i Oslo forskjøvet med timer. */
 const shiftedDate = (ms: number, hours: number): string => new Date(osloWall(ms) + hours * 3_600_000).toISOString().slice(0, 10);
 
 /**
- * Dagsverdier fra Dagbok (se garmin_graf/fit.py: dagbok_fields):
+ * Dagsverdier fra Dagbok:
  * hodepine og trøtthet er høyeste nivå den kalenderdagen; alkohol og oppvåkninger legges
  * på datoen natta slutter. Fra første registrering fylles manglende dager med 0.
  */

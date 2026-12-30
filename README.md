@@ -4,8 +4,6 @@ Helsegraf viser søvnkvalitet, HRV og andre helsemetrikker fra Garmin-klokka (la
 
 Helsegraf er en **app for Mac, Windows og Linux** (Tauri). Dataene hentes rett fra Garmin og lagres bare på din maskin. Grafene kan også publiseres som en statisk nettside på GitHub Pages.
 
-> Prosjektet er midt i en overgang fra Python til TypeScript/Tauri. Den nye appen ligger i `app/` og gjør alt den gamle Python-versjonen gjorde. Python-versjonen (`garmin_graf/`, `site/`) virker fortsatt og testes med de samme testene. Se [Utvikling](#utvikling).
-
 ---
 
 ## Kom i gang
@@ -124,17 +122,9 @@ Arbeidsflyten (`.github/workflows/pages.yml`) kjører hver morgen, ved push til 
 
 Hendelser fra appen kommer med hvis du eksporterer dem til `events.csv` og sjekker inn fila (den er ignorert av git som standard, fordi den er personlig).
 
-### Eldre Python-versjon
+### Kommandolinja
 
-Python-versjonen gjør det samme fra kommandolinja, med en lokal server som skriver rett til `events.csv`. Den samler inn skjermtid via et eget Swift-program (`skjermtid/`); appen gjør dette selv.
-
-```sh
-uv run garmin-graf demo       # demodata
-uv run garmin-graf update     # hent + skjermtid + bygg (nøkkel i ~/.config/garmin/connect-personal-api-key)
-uv run garmin-graf serve      # http://localhost:8000
-```
-
-Nøkkelen leses fra `~/.config/garmin/connect-personal-api-key` (eller `GARMIN_PERSONAL_API_KEY`). Samme fil og tokenbuffer brukes av `mise run hent`.
+`mise run hent` henter rådata til `data/raw/` og `mise run bygg` bygger JSON-filene og viser dem i nettleseren, uten appen. Nøkkelen leses fra `~/.config/garmin/connect-personal-api-key` (eller `GARMIN_PERSONAL_API_KEY`), og tokenet lagres i `~/.config/garmin/connect-personal-api-bearer-token.json`.
 
 ---
 
@@ -142,7 +132,7 @@ Nøkkelen leses fra `~/.config/garmin/connect-personal-api-key` (eller `GARMIN_P
 
 ### Livshendelser
 
-I appen redigeres hendelsene under **Hendelser** (se over). Med Python-versjonen (`uv run garmin-graf serve`) skrives de rett til `events.csv`. Under **Hendelser** kan du:
+I appen redigeres hendelsene under **Hendelser** (se over). Der kan du:
 
 - **legge til** en hendelse (startdato, valgfri sluttdato, kategori og beskrivelse),
 - **redigere** en hendelse (den fylles inn i skjemaet; trykk «Lagre endring»),
@@ -159,9 +149,9 @@ start,slutt,kategori,beskrivelse
 2026-10-04,,trening,Oslo maraton
 ```
 
-Kategorier: `trening`, `jobb`, `liv`, `sykdom`, `reise`, `ferie`, `familie`, `annet`. Tom `slutt` betyr én dag. Kommentarlinjer øverst (`#`) beholdes når siden skriver til fila. Etter manuelle endringer viser `serve` dem med en gang. For den publiserte siden må du kjøre `uv run garmin-graf build` eller pushe.
+Kategorier: `trening`, `jobb`, `liv`, `sykdom`, `reise`, `ferie`, `familie`, `annet`. Tom `slutt` betyr én dag. Linjer som starter med `#` er kommentarer. Etter endringer i fila: kjør `mise run bygg` for å se dem lokalt, eller push for den publiserte siden.
 
-**På den publiserte siden** (GitHub Pages) finnes det ingen server som kan skrive fila. Da lagres nye hendelser bare i nettleseren (localStorage) og merkes med kilde «nettleser». Bruk «Kopier nettleserhendelser som CSV» og lim inn i `events.csv`. Åpner du siden lokalt via `serve` senere, får du en knapp for å flytte dem rett inn i `events.csv`.
+**På den publiserte siden** (GitHub Pages) finnes det ingen server som kan skrive fila. Da lagres nye hendelser bare i nettleseren (localStorage) og merkes med kilde «nettleser». Bruk «Kopier nettleserhendelser som CSV» og lim inn i `events.csv`.
 
 Treningsøkter fra klokka hentes automatisk og vises som treningsbelastning per dag. Du trenger ikke legge dem inn som hendelser, men det kan være nyttig å merke treningsblokker og konkurranser. Økter fra klokkeappen under blir hendelser automatisk.
 
@@ -179,7 +169,7 @@ Mappa `klokke/` inneholder to små Connect IQ-apper for Forerunner 955, hver i s
 2. **BACK/LAP** velger øvelse. Gruppene er oppvarming (roing, sykling …), stang, frivekt, maskin, kroppsvekt og mobilitet. Øvelser du allerede har gjort i økta, ligger øverst, så det er raskt å veksle i supersett. Klokka gir et kort vibrasjonsblipp som kvittering. Hvert sekund merkes med øvelsen som pågår, så du får tid per øvelse. (Runder brukes ikke, fordi klokka vibrerer lenge ved hver ny runde.)
 3. **START/STOP** gir pausemeny: *Fortsett*, *Lagre* eller *Forkast*.
 
-Økta lagres som en vanlig aktivitet (sport *training*, f.eks. undersport *strength_training*), med puls, og synkroniseres via Garmin Connect. `garmin-graf fetch` laster ned den originale FIT-fila for slike aktiviteter og leser øvelsene. I appen blir økta en hendelse i kategori *trening*, f.eks. «Styrke 43 min: Sykling, Knebøy, Benkpress», med kilde «klokke».
+Økta lagres som en vanlig aktivitet (sport *training*, f.eks. undersport *strength_training*), med puls, og synkroniseres via Garmin Connect. Hentingen laster ned den originale FIT-fila for slike aktiviteter og leser øvelsene. I appen blir økta en hendelse i kategori *trening*, f.eks. «Styrke 43 min: Sykling, Knebøy, Benkpress», med kilde «klokke».
 
 Øvelseslista står i `klokke/treningslogg/source/Ovelser.mc` og kan endres fritt. Bygg appen på nytt etterpå.
 
@@ -197,19 +187,19 @@ Mappa `klokke/` inneholder to små Connect IQ-apper for Forerunner 955, hver i s
 
 **Bruk på klokka:** Åpne *Dagbok*, velg hendelse og nivå, og så når det skjedde (*Nå*, *15 min siden* … *12 t siden*). Blir du stående på et nivå for hodepine eller trøtthet i 1,5 sekund, vises en kort beskrivelse av nivået. *Våknet* registreres med en gang, så det går raskt midt på natta. Klokka gir et kort blipp, sender hendelsen (ca. 2 sekunder) og lukker appen.
 
-**Hvordan det sendes:** Hver hendelse blir en egen aktivitet på ca. 2 sekunder med sport *annet*, oppkalt etter hendelsen: «Hodepine lett», «Veldig trøtt», «Alkohol 3 enh.», «Våknet 03:10», «Hytta 4 dager». Klokka lagrer aktiviteten og synkroniserer den med Garmin Connect som en vanlig økt: over Bluetooth til Connect-appen på telefonen, eller over wifi hvis det er satt opp på klokka. Er telefonen utenfor rekkevidde, ligger aktiviteten på klokka til neste synkronisering. Selve hendelsen ligger i et eget FIT-felt (`hendelser`), f.eks. `h2-145`: hodepine 2 for 145 minutter siden. For reise er verdien kategori × 100 + antall dager, så `r103-1440` er hytta i 3 dager, startet i går. `garmin-graf fetch` laster ned FIT-fila, og Dagbok-aktivitetene holdes utenfor treningstallene. Blir appen avbrutt før hendelsen er sendt, sendes den neste gang du åpner appen (eller med *Send nå*).
+**Hvordan det sendes:** Hver hendelse blir en egen aktivitet på ca. 2 sekunder med sport *annet*, oppkalt etter hendelsen: «Hodepine lett», «Veldig trøtt», «Alkohol 3 enh.», «Våknet 03:10», «Hytta 4 dager». Klokka lagrer aktiviteten og synkroniserer den med Garmin Connect som en vanlig økt: over Bluetooth til Connect-appen på telefonen, eller over wifi hvis det er satt opp på klokka. Er telefonen utenfor rekkevidde, ligger aktiviteten på klokka til neste synkronisering. Selve hendelsen ligger i et eget FIT-felt (`hendelser`), f.eks. `h2-145`: hodepine 2 for 145 minutter siden. For reise er verdien kategori × 100 + antall dager, så `r103-1440` er hytta i 3 dager, startet i går. Hentingen laster ned FIT-fila, og Dagbok-aktivitetene holdes utenfor treningstallene. Blir appen avbrutt før hendelsen er sendt, sendes den neste gang du åpner appen (eller med *Send nå*).
 
-**Fjerne hendelser:** Slett aktiviteten i Garmin Connect (appen: *Aktiviteter* → åpne aktiviteten → *⋯* → *Slett aktivitet*). Navnet viser hvilken hendelse det er. Neste `mise run oppdater` ser at aktiviteten er borte og hopper over den lokale FIT-fila. Sletter du en hendelse som er eldre enn 7 dager, må aktivitetslista hentes på nytt så langt tilbake: `uv run garmin-graf fetch --refresh-days 30`.
+**Fjerne hendelser:** Slett aktiviteten i Garmin Connect (appen: *Aktiviteter* → åpne aktiviteten → *⋯* → *Slett aktivitet*). Navnet viser hvilken hendelse det er. Neste henting ser at aktiviteten er borte og hopper over den lokale FIT-fila. Sletter du en hendelse som er eldre enn 7 dager, må aktivitetslista hentes på nytt så langt tilbake: `mise run hent -- --refresh-days 30`.
 
 **Hvilken dato hendelsen havner på:** Hodepine og trøtthet havner på kalenderdagen. Alkohol og oppvåkninger havner på natta de hører til, altså samme dato som søvnen og HRV-en den natta (Garmin bruker datoen du våkner): alkohol drukket fra kl. 06 til midnatt teller for natta etter, og oppvåkninger registrert etter kl. 18 teller for neste dato. Fra første registrering får dager uten registreringer verdien 0, så snitt og korrelasjoner blir riktige. Det forutsetter at du registrerer alt. Bruk korrelasjonsmodusen, f.eks. *Alkohol før natta* mot *HRV (natt)*.
 
-Hendelsestypene står i `klokke/dagbok/source/Hendelser.mc` og `garmin_graf/fit.py` (`DAGBOK_CODES`). Endrer du dem, oppdater begge.
+Hendelsestypene står i `klokke/dagbok/source/Hendelser.mc` og `app/src/core/fit.ts` (`DAGBOK_CODES`). Endrer du dem, oppdater begge.
 
 #### Installasjon (én gang)
 
 Vil du bare bruke appene, installerer du dem fra Helsegraf-appen (se [Klokkeappene](#5-klokkeappene)). Stegene under er for å endre og bygge dem selv.
 
-1. Installer verktøyene med [mise](https://mise.jdx.dev/): `mise install` (Java 17, Rust, uv og en kommandolinjeversjon av SDK Manager, se `mise.toml`). Les og godta lisensavtalen (`mise run klokke:avtale`, deretter `connect-iq-sdk-manager agreement accept --agreement-hash=<hash>`), logg inn (`connect-iq-sdk-manager login`, åpner Garmins innlogging i nettleseren) og last ned SDK og enhetsfil med `mise run klokke:sdk`. Alternativt: last ned [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/) med grafisk grensesnitt, installer nyeste SDK og enheten *Forerunner 955*.
+1. Installer verktøyene med [mise](https://mise.jdx.dev/): `mise install` (Java 17, Rust og en kommandolinjeversjon av SDK Manager, se `mise.toml`). Les og godta lisensavtalen (`mise run klokke:avtale`, deretter `connect-iq-sdk-manager agreement accept --agreement-hash=<hash>`), logg inn (`connect-iq-sdk-manager login`, åpner Garmins innlogging i nettleseren) og last ned SDK og enhetsfil med `mise run klokke:sdk`. Alternativt: last ned [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/) med grafisk grensesnitt, installer nyeste SDK og enheten *Forerunner 955*.
 2. Bygg begge appene: `mise run klokke:bygg` (eller `./klokke/bygg.sh`). Alle `klokke:`-oppgavene tar valgfritt et appnavn, f.eks. `mise run klokke:installer dagbok`. Appnavnet kan fullføres med Tab (fish får mise-fullføring fra Homebrew automatisk; i zsh/bash, se `mise completion --help`). Skriptet lager en utviklernøkkel i `~/.config/garmin/connectiq-developer-key.der` første gang. Nøkkelen skal ikke inn i git. Byggingen kopierer også `.prg`-filene til `app/src-tauri/klokkeapper/`, som Helsegraf-appen bygger inn. Commit dem når appene er endret, så får neste versjon av appen dem med (filene inneholder bare signaturen, ikke nøkkelen).
 3. Test i simulatoren (valgfritt): `mise run klokke:sim treningslogg` eller `mise run klokke:sim dagbok`.
 4. Koble klokka til med USB og kjør `mise run klokke:installer`. Det bygger appene og kopierer dem til `GARMIN/APPS` på klokka (klokka flytter dem inn i sitt eget lager, så filene forsvinner fra mappa). Mac ser ikke klokka som disk (den er en MTP-enhet, som en Android-telefon), så filene kopieres med `app/klokke`, et lite Rust-program oppå [mtp-rs](https://github.com/vdavid/mtp-rs) (MTP i ren Rust, ingen libmtp eller OpenMTP). Det er det samme Helsegraf-appen bruker. Koble fra, så ligger appene i aktivitetslista. **Fjerne en app** gjør du på klokka: hold inne OPP-knappen (MENU), velg *Aktiviteter og apper*, velg appen og *Fjern*. Over USB går det ikke, fordi klokka har tatt appen inn i sitt interne lager, som ikke vises over MTP. `mise run klokke:avinstaller` sletter bare filer som ligger og venter i `GARMIN/APPS` (før du har koblet fra), og forteller ellers hvordan du fjerner appen på klokka. Andre kommandoer: `mise run klokke:logg` henter krasjlogger til `tmp/klokke-logg`, og `mise run klokke:filer GARMIN/APPS` lister filer. Har et annet program (OpenMTP, Garmin Express) klokka åpen, kan det holde den opptatt.
@@ -227,11 +217,9 @@ macOS logger hvilken app som er i forgrunnen i den lokale Biome-databasen, både
 3. Avslutt og start Helsegraf på nytt. Appen samler inn hver gang den starter, og med **Samle inn nå**.
 4. Kryss av for **Samle inn hver 6. time, også når appen er lukket**. Det installerer en launchd-jobb (`~/Library/LaunchAgents/no.garmingraf.helsegraf.skjermtid.plist`) som starter Helsegraf uten vindu med `--samle-skjermtid`. Skru av med samme avkrysning.
 
-macOS tar bare vare på iPhone-dataene i rundt en uke, så bakgrunnsjobben er det som gir lang historikk. Bruksperiodene lagres i appens datamappe (`~/Library/Application Support/no.garmingraf.helsegraf/skjermtid/perioder.json`) og forlater aldri maskinen; grafene viser bare summer per dag. Har du historikk fra Python-versjonen, henter **Importer perioder.json** inn `data/raw/skjermtid/perioder.json` (perioder som finnes fra før, hoppes over).
+macOS tar bare vare på iPhone-dataene i rundt en uke, så bakgrunnsjobben er det som gir lang historikk. Bruksperiodene lagres i appens datamappe (`~/Library/Application Support/no.garmingraf.helsegraf/skjermtid/perioder.json`) og forlater aldri maskinen; grafene viser bare summer per dag. Har du historikk fra en tidligere innsamling, henter **Importer perioder.json** inn f.eks. `data/raw/skjermtid/perioder.json` (perioder som finnes fra før, hoppes over).
 
 **Om tilgangen:** macOS knytter Full disktilgang til akkurat denne versjonen av appen. Etter en oppdatering (eller `mise run app:bygg`) kan du måtte slå den på igjen. Under utvikling (`mise run app:dev`) er appen ikke en .app-pakke, og da gir macOS tilgangen til programmet som startet den, altså terminalen (f.eks. Ghostty). Panelet viser stien til programmet som trenger tilgangen.
-
-**Python-versjonen** samler inn med et eget lite Swift-program: `./skjermtid/installer.sh` bygger `~/.local/bin/garmin-graf-skjermtid` og en launchd-jobb som kopierer strømmen til `data/raw/skjermtid/biome/` hver 6. time, og `uv run garmin-graf skjermtid` (og `update`) leser kopien. Bruker du appen, trenger du ikke dette; avinstaller med `./skjermtid/installer.sh avinstaller` og fjern `garmin-graf-skjermtid` fra Full disktilgang.
 
 Siden får fire ekstra grafer når det finnes data:
 
@@ -242,7 +230,7 @@ Siden får fire ekstra grafer når det finnes data:
 | Skjerm etter kl. 21:30 | Timer med bruk av iPhone eller Mac fra kl. 21:30 til innsovning (Garmins søvnstart), lagret på søvndatoen. Samtidig bruk telles én gang |
 | Skjermfri før søvn | Minutter fra siste bruk av iPhone eller Mac til innsovning |
 
-**Bilbruk:** Biome logger bare at CarPlay kobles til (`com.apple.CarPlaySplashScreen`), ikke når det kobles fra, så bilturer kan ikke avgrenses. Bruk på bilskjermen ser i liten grad ut til å bli logget som forgrunnsbruk på telefonen. For sikkerhets skyld telles kart-, musikk- og podkastapper på iPhonen ikke med (Apple Kart, Google Maps, Waze, Spotify, Apple Music, Podkaster, Overcast, Pocket Casts, Audible). Lista er `CAR_APPS` i `app/src/core/screen.ts` (og `garmin_graf/skjermtid.py`).
+**Bilbruk:** Biome logger bare at CarPlay kobles til (`com.apple.CarPlaySplashScreen`), ikke når det kobles fra, så bilturer kan ikke avgrenses. Bruk på bilskjermen ser i liten grad ut til å bli logget som forgrunnsbruk på telefonen. For sikkerhets skyld telles kart-, musikk- og podkastapper på iPhonen ikke med (Apple Kart, Google Maps, Waze, Spotify, Apple Music, Podkaster, Overcast, Pocket Casts, Audible). Lista er `CAR_APPS` i `app/src/core/screen.ts`.
 
 **Forbehold:** formatet er udokumentert og leses med et enkelt mønster, så det kan slutte å virke etter en macOS-oppdatering. På Macen teller tid med en app i forgrunnen, også om du har gått fra maskinen uten at skjermen er låst. GitHub-arbeidsflyten har ikke tilgang til Macen din, så skjermtid kommer ikke med på GitHub Pages.
 
@@ -313,23 +301,16 @@ Appen gjør alt dette selv. Kommandolinja (og GitHub Pages) skriver resultatet s
 
 | Fil | Innhold |
 |---|---|
-| `garmin_graf/` | Python-versjonen: |
-| `garmin_graf/fetch.py` | Henter rådata i biter, med gjenforsøk ved 429/5xx og hopper over biter som allerede er hentet |
-| `garmin_graf/build.py` | Normaliserer rådata til dagsrader. Tolerant uttrekk av feltnavn (se under) |
-| `garmin_graf/skjermtid.py` | Leser skjermtid for iPhone og Mac fra kopien av Biome og lager sammendrag per dag |
-| `skjermtid/` | Python-versjonens kopieringsprogram (`kopi.swift`) og `installer.sh` for launchd-jobben. Appen bruker `app/skjermtid` i stedet |
-| `garmin_graf/fit.py` | Laster ned og leser FIT-filer fra klokkeappene (øvelser med tid per øvelse, Dagbok-hendelser) |
+| `app/` | Appen (TypeScript, Vite, Tauri). Se [Utvikling](#utvikling) |
+| `app/src/core/` | Felles logikk for appen og kommandolinja: henting (`sync.ts`, `garmin.ts`), normalisering (`build.ts`, tolerant uttrekk av feltnavn, se under), FIT-filer fra klokkeappene (`fit.ts`), skjermtid per dag (`screen.ts`) og demodata (`demo.ts`) |
+| `app/cli/` | Kommandolinja: `fetch.ts` (`mise run hent`) og `build.ts` (`mise run bygg`) |
+| `app/skjermtid/` | Rust-biblioteket som leser skjermtid fra macOS (Biome) |
 | `klokke/` | Connect IQ-appene *Treningslogg* og *Dagbok* (Monkey C) og byggeskriptet `bygg.sh`. Filoverføringen over USB ligger i `app/klokke` |
-| `garmin_graf/demo.py` | Syntetiske data i samme form som API-et |
-| `garmin_graf/cli.py` | Kommandoene `fetch`, `build`, `update`, `demo`, `serve` |
-| `garmin_graf/server.py` | Lokal webserver med API for å lese og skrive `events.csv` (`GET`/`PUT /api/events`) |
-| `app/` | Den nye appen (TypeScript, Vite, Tauri). Se [Utvikling](#utvikling) |
-| `site/` | Siden for Python-versjonen. Ingen byggesteg; grafene er håndskrevet SVG |
 | `events.csv` | Livshendelsene dine |
 | `.github/workflows/pages.yml` | Planlagt henting og publisering til GitHub Pages |
 | `.github/workflows/release.yml` | Bygger appen for macOS, Windows og Linux når en `v*`-tag pushes |
 | `.github/workflows/test.yml` | Kjører testene ved hver push |
-| `tests/` | Tester med fiktive testdata (Playwright): data, henting mot et falskt Garmin-API, API og nettleser. Se [tests/README.md](tests/README.md) |
+| `tests/` | Tester med fiktive testdata (Playwright): data, henting mot et falskt Garmin-API, nettsiden og appmodus. Se [tests/README.md](tests/README.md) |
 | `playwright.config.ts`, `package.json` | Testoppsett |
 
 ### Tester
@@ -338,13 +319,11 @@ Appen gjør alt dette selv. Kommandolinja (og GitHub Pages) skriver resultatet s
 mise run test
 ```
 
-kjører alle testene mot fiktive testdata i `tests/fixtures/`, først mot Python-versjonen og så mot
-den nye appen (`mise run test:python` / `mise run test:ts` for én av dem). Tar under et halvt minutt,
+kjører alle testene mot fiktive testdata i `tests/fixtures/`. Tar rundt et halvt minutt,
 uten å røre dine egne data eller kontakte Garmin. For appen testes også innlogging, henting via
 Vite-proxyen, lagring, CSV-import/-eksport og klokkepanelet (`tests/spec/app.spec.ts`). Rust-testene
 (`mise run test:rust`) kjører USB-overføringen mot en virtuell klokke, en mappe på disken. Testene sammenligner byggeresultatet med en fasit i
-`tests/expected/`, henter fra et falskt Garmin-API og klikker seg gjennom siden i Chromium. De er
-skrevet som spesifikasjon, slik at en ny implementasjon kan testes med de samme testene. Se
+`tests/expected/`, henter fra et falskt Garmin-API og klikker seg gjennom siden i Chromium. Se
 [tests/README.md](tests/README.md) for hvordan de henger sammen og hvordan du endrer testdata.
 
 ### Garmin Personal API
@@ -360,7 +339,7 @@ Det viktigste å vite om Personal API:
 - **Nøkkelens levetid:** 30, 90, 180 eller 365 dager. Man kan bare ha én nøkkel om gangen.
 - **Begrensninger:** Garmin publiserer ingen faste rate limits, men forbeholder seg retten til å strupe. Appen venter 0,5 s mellom kall og prøver på nytt ved HTTP 429. Det finnes også grenser for hvor mange dager ett kall kan dekke (ca. 28–31 dager for søvn, stress og Body Battery), så appen henter i biter på 28 dager.
 
-Appen bruker Garmins offisielle Python-klient [`garmin-connect-personal-api-python`](https://github.com/garmin/connect-personal-api-python). Basis-URL er `https://personal.connectapi.garmin.com`.
+Klienten i `app/src/core/garmin.ts` gjør de samme kallene som Garmins offisielle Python-klient [`garmin-connect-personal-api-python`](https://github.com/garmin/connect-personal-api-python); kolonnen «Metode i klienten» viser navnene der. Basis-URL er `https://personal.connectapi.garmin.com`.
 
 | Data | Endepunkt | Metode i klienten | Bitstørrelse |
 |---|---|---|---|
@@ -377,9 +356,9 @@ API-et har flere endepunkter som ikke brukes ennå (SpO2, VO2 maks, vekt, hydrer
 
 ### Normalisering av data
 
-`build.py` leser alle rådatafilene og lager én rad per dag med feltene `hrv`, `hrvWeekly`, `hrvLow`/`hrvHigh` (Garmins baseline), `sleepScore`, `sleepH`, `deepH`, `remH`, `rhr`, `stress`, `bbHigh`/`bbLow`, `steps`, `load` (sum treningsbelastning) og `activeMin`.
+`app/src/core/build.ts` leser alle rådatafilene og lager én rad per dag med feltene `hrv`, `hrvWeekly`, `hrvLow`/`hrvHigh` (Garmins baseline), `sleepScore`, `sleepH`, `deepH`, `remH`, `rhr`, `stress`, `bbHigh`/`bbLow`, `steps`, `load` (sum treningsbelastning) og `activeMin`.
 
-Garmin dokumenterer ikke alle feltnavn i svarene like godt. Derfor bruker uttrekket en tolerant funksjon `find()`, som leter rekursivt etter første kjente feltnavn (for eksempel `overallSleepScore`, `sleepScores.overall.value` eller `sleepScore`). Etter bygging skriver kommandoen hvor mange dager hvert felt har verdi. Er en kolonne tom, åpne en fil i `data/raw/<type>/`, finn riktig feltnavn og legg det til i listen i `build.py`.
+Garmin dokumenterer ikke alle feltnavn i svarene like godt. Derfor bruker uttrekket en tolerant funksjon `find()`, som leter rekursivt etter første kjente feltnavn (for eksempel `overallSleepScore`, `sleepScores.overall.value` eller `sleepScore`). Etter bygging skriver kommandoen hvor mange dager hvert felt har verdi. Er en kolonne tom, åpne en fil i `data/raw/<type>/`, finn riktig feltnavn og legg det til i listen i `build.ts`.
 
 ### Manglende HRV-netter
 
@@ -395,7 +374,7 @@ Det gir de 6 siste nettene i hvert hull. Testet mot 1 554 kjente netter er media
 
 ### Analysen
 
-Alt regnes ut i nettleseren (`analyse()` i `site/app.js`), så du kan justere innstillingene og se resultatet med en gang. Den fullstendige beskrivelsen med formler finner du bak ⓘ-ikonet ved «Helsescore».
+Alt regnes ut i nettleseren (`analyse()` i `app/src/ui/app.js`), så du kan justere innstillingene og se resultatet med en gang. Den fullstendige beskrivelsen med formler finner du bak ⓘ-ikonet ved «Helsescore».
 
 1. **Normalen er din vanlige hverdag:** median og MAD per metrikk over de siste 180 dagene, **uten dager som er markert dårlige**. Beregningen går i to runder: første runde finner dårlige dager, andre runde regner normalen uten dem. Da blir ikke en lang dårlig periode «den nye normalen», og du får ikke en falsk god periode når du er tilbake.
 2. **Robust z-avvik per metrikk:** `z = retning × (verdi − median) / (1,4826 × MAD)`, begrenset til ±3. Retningen er +1 for HRV, søvnscore og Body Battery og −1 for hvilepuls og stress.
@@ -418,6 +397,5 @@ Dette er et verktøy for egen refleksjon og mønstergjenkjenning, ikke en medisi
 
 - I appen ligger API-nøkkelen i nøkkelringen på maskinen, og dataene i appens lokale lager. Tauri-appen får bare lov til å kontakte `personal.connectapi.garmin.com` (HTTP-pluginen og CSP).
 - For kommandolinja ligger nøkkelen i `~/.config/garmin/`, og som GitHub-secret i CI. Den sjekkes aldri inn.
-- `data/raw/` og `site/data/*.json` er ignorert av git.
-- Den lokale serveren lytter bare på `127.0.0.1`, og skriving til `events.csv` godtas bare fra siden selv (Origin-sjekk), så andre nettsider du har åpne kan ikke endre fila.
+- `data/raw/` og bygde data (`tmp/`, `dist/`) er ignorert av git.
 - Det du publiserer på GitHub Pages er offentlig.

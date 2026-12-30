@@ -1,6 +1,5 @@
-// Skjermtid per dag fra bruksperiodene i raw/skjermtid/perioder.json. Samme regler som
-// garmin_graf/skjermtid.py: daily_fields(). Innsamlingen fra macOS (Biome) gjøres fortsatt
-// av skjermtid/kopi.swift og Python-koden.
+// Skjermtid per dag fra bruksperiodene i raw/skjermtid/perioder.json. Innsamlingen fra
+// macOS (Biome) gjøres av Rust-biblioteket i app/skjermtid.
 import { addDays, osloDate, osloInstant, pyRound } from "./util.ts";
 
 export type Period = { s: number; e: number; app: string; dev?: string };

@@ -18,8 +18,8 @@
 //! - felt 6 (tekst):  app-id (bundle id)
 //!
 //! Bruksperiodene samles i `perioder.json`. macOS sletter iPhone-dataene etter rundt en
-//! uke, så det er perioder.json som tar vare på historikken. Samme regler som
-//! garmin_graf/skjermtid.py; testene i tests/spec/skjermtid.spec.ts er spesifikasjonen.
+//! uke, så det er perioder.json som tar vare på historikken. Testene i
+//! tests/spec/skjermtid.spec.ts er spesifikasjonen.
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -105,7 +105,7 @@ pub fn default_stream() -> PathBuf {
     home.join("Library/Biome/streams/restricted/App.InFocus")
 }
 
-/// Finn postene i én SEGB-fil. Samme mønster som Python-versjonen:
+/// Finn postene i én SEGB-fil. Mønsteret:
 /// `\x10[\x00\x01] \x18([\x00\x01]) ! <8 byte double> 2 <lengde> <app-id>`.
 pub fn scan(b: &[u8], out: &mut Vec<Event>) {
     if !b.starts_with(b"SEGB") {

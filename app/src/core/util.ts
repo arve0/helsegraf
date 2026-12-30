@@ -1,4 +1,5 @@
-// Små hjelpere som må oppføre seg likt som Python-versjonen (se tests/README.md).
+// Små hjelpere. Avrunding og sortering følger Pythons regler fordi den første versjonen
+// var skrevet i Python og fasiten i tests/expected/ ble laget med den.
 
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 export type Rec = Record<string, any>;

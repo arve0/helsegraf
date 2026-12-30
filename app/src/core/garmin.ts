@@ -54,7 +54,7 @@ export type GarminOptions = {
   baseUrl?: string;
   fetch?: FetchFn;
   tokenCache?: TokenCache;
-  /** Vent før nytt forsøk ved 429/5xx (ms per forsøk). Standard 15 s, som Python-versjonen. */
+  /** Vent før nytt forsøk ved 429/5xx (ms per forsøk). Standard 15 s. */
   retryWaitMs?: number;
   log?: (msg: string) => void;
 };
@@ -75,7 +75,7 @@ export class Garmin {
   async login(): Promise<void> {
     const key = this.opts.apiKey.trim();
     if (!key) throw new GarminError("Mangler API-nøkkel.");
-    // Samme fingeravtrykk som Python-biblioteket, så tokenbufferen kan deles.
+    // Tokenet gjelder bare for samme adresse og nøkkel (samme fingeravtrykk som Garmins Python-bibliotek).
     const fingerprint = await sha256Hex(`${this.baseUrl}\u0000${key}`);
     const cached = await this.opts.tokenCache?.read().catch(() => null);
     if (cached?.fingerprint === fingerprint && cached.expires_at - Date.now() / 1000 > REFRESH_WINDOW_S) {

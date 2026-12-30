@@ -1,4 +1,4 @@
-// Rådatalager på disk for kommandolinja: samme mappestruktur som Python-versjonen
+// Rådatalager på disk for kommandolinja
 // (data/raw/<type>/<start>_<slutt>.json, data/raw/fit/<id>.fit, data/raw/skjermtid/perioder.json).
 import fs from "node:fs";
 import path from "node:path";

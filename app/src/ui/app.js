@@ -37,7 +37,7 @@ const METRICS = [
   { key: "rhr", label: "Hvilepuls", unit: "bpm", dir: -1, score: true, dec: 0 },
   { key: "stress", label: "Stress", unit: "", dir: -1, score: true, dec: 0 },
   { key: "bbHigh", label: "Body Battery maks", unit: "", dir: 1, score: true, dec: 0 },
-  // Skjermtid fra iPhone og Mac (garmin-graf skjermtid). Vises bare når det finnes data.
+  // Skjermtid fra iPhone og Mac (app/skjermtid). Vises bare når det finnes data.
   { key: "phoneH", label: "Skjermtid iPhone", unit: "t", dir: -1, score: false, dec: 1, optional: true },
   { key: "macH", label: "Skjermtid Mac", unit: "t", dir: -1, score: false, dec: 1, optional: true },
   { key: "screenEveH", label: "Skjerm etter kl. 21:30", unit: "t", dir: -1, score: false, dec: 1, optional: true },
@@ -166,7 +166,7 @@ const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const state = {
   days: [],        // kontinuerlig dagsliste {date, t, ...metrikker}
   activities: [],
-  api: false,        // true når siden kjøres via `garmin-graf serve` (kan skrive events.csv)
+  api: false,        // true i appen, der hendelsene lagres permanent (backend.events)
   fileEvents: [],    // events.csv
   demoEvents: [],    // demohendelser (skrivebeskyttet)
   watchEvents: [],   // økter fra klokkeappen (skrivebeskyttet)
@@ -1107,7 +1107,7 @@ function initControls() {
     const csv = state.localEvents.map((e) => [e.start, e.end === e.start ? "" : e.end, e.category, q(e.label)].join(",")).join("\n");
     try {
       await navigator.clipboard.writeText(csv);
-      status("Kopiert – lim inn nederst i events.csv og kjør <code>garmin-graf build</code>.");
+      status("Kopiert – lim inn nederst i events.csv og kjør <code>mise run bygg</code>.");
     } catch {
       status("Kunne ikke kopiere til utklippstavlen.", "error");
     }

@@ -3,7 +3,7 @@
 //   node app/cli/fetch.ts [--raw data/raw] [--days 730] [--refresh-days 7] [--only hrv,sleep,fit]
 //
 // API-nøkkel: GARMIN_PERSONAL_API_KEY eller fila ~/.config/garmin/connect-personal-api-key
-// (samme som Python-versjonen). Tokenet lagres i ~/.config/garmin/connect-personal-api-bearer-token.json.
+// Tokenet lagres i ~/.config/garmin/connect-personal-api-bearer-token.json.
 // Andre miljøvariabler: GARMIN_PERSONAL_API_BASE_URL, GARMIN_GRAF_RAW, GARMIN_GRAF_TODAY, GARMIN_GRAF_PAUSE.
 import fs from "node:fs";
 import os from "node:os";
@@ -24,7 +24,7 @@ function apiKey(): string {
   throw new GarminError(`Fant ingen API-nøkkel. Sett GARMIN_PERSONAL_API_KEY eller lag ${file}.`);
 }
 
-/** Samme tokenbuffer som Python-biblioteket (fila er bare lesbar for deg). */
+/** Tokenbufferen (fila er bare lesbar for deg). */
 const tokenFile = path.join(config, "connect-personal-api-bearer-token.json");
 const tokenCache: TokenCache = {
   read: async () => (fs.existsSync(tokenFile) ? JSON.parse(fs.readFileSync(tokenFile, "utf-8")) : null),
@@ -56,8 +56,8 @@ try {
     only: a.only?.split(","),
     log: console.log,
   });
-  // Enkeltbiter som feiler (f.eks. midlertidig feil hos Garmin) hentes neste gang; som i
-  // Python-versjonen stopper ikke det byggingen.
+  // Enkeltbiter som feiler (f.eks. midlertidig feil hos Garmin) hentes neste gang; det
+  // stopper ikke byggingen.
   if (result.failed) console.warn(`Advarsel: ${result.failed} kall feilet og prøves igjen neste gang.`);
 } catch (err) {
   console.error(`Feil ved henting fra Garmin: ${(err as Error).message}`);
