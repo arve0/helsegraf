@@ -1,6 +1,6 @@
-// Det som er forskjellig i Tauri-appen og i nettleseren under utvikling:
+// Det som er forskjellig i Tauri-appen og i nettleseren (bare testene kjører siden der):
 //
-//                 Tauri                               Nettleser (mise run dev)
+//                 Tauri                               Nettleser (testene)
 //   HTTP          @tauri-apps/plugin-http, direkte    fetch via Vite-proxyen /garmin
 //                 til Garmin (ingen CORS-sperre)      (vite.config.ts)
 //   API-nøkkel    macOS-nøkkelringen (Rust, keyring)  IndexedDB i nettleseren

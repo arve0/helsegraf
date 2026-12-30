@@ -122,7 +122,7 @@
 
   <section class="panel">
     <h2>Hendelser</h2>
-    <p class="muted small"><span id="events-mode">Fra <code>events.csv</code>.</span> Score er gjennomsnittlig helsescore; positiv er bedre enn normalt.</p>
+    <p class="muted small"><span id="events-mode"></span> Score er gjennomsnittlig helsescore; positiv er bedre enn normalt.</p>
     <form id="event-form" class="event-form">
       <input type="date" name="start" required aria-label="Start">
       <span class="muted">–</span>
@@ -135,8 +135,6 @@
       <input type="text" name="label" placeholder="Beskrivelse" required maxlength="200">
       <button type="submit" id="event-submit">Legg til</button>
       <button type="button" id="event-cancel" class="ghost" hidden>Avbryt</button>
-      <button type="button" id="copy-csv" class="ghost" hidden>Kopier nettleserhendelser som CSV</button>
-      <button type="button" id="move-local" class="ghost" hidden>Flytt nettleserhendelser til events.csv</button>
     </form>
     <div id="events-io" class="events-io" hidden>
       <label class="ghost button">Importer CSV<input type="file" id="import-csv" accept=".csv,text/csv" hidden></label>

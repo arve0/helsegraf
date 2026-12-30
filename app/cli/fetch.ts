@@ -1,4 +1,4 @@
-// Hent rådata fra Garmin Personal API til en mappe på disk.
+// Hent rådata fra Garmin Personal API til en mappe på disk, med samme kode som appen. Brukes av testene.
 //
 //   node app/cli/fetch.ts [--raw data/raw] [--days 730] [--refresh-days 7] [--only hrv,sleep,fit]
 //

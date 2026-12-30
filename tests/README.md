@@ -33,12 +33,12 @@ tests/fixtures/lag_testdata.ts ──► tests/fixtures/raw/        fiktive råd
 | `spec/data.spec.ts` | **Datatester.** Bygger rådataene og sammenligner `daily.json`, `activities.json` og `events.json` med fasiten. I tillegg én navngitt test per regel: datoregler for Dagbok, HRV-estimat, skjermtid, Treningslogg, `events.csv` osv. |
 | `spec/fetch.spec.ts` | **Henting.** Starter et falskt Garmin-API (`support/garmin-fake.ts`) og kjører `app/cli/fetch.ts` mot det. Sjekker innlogging (API-nøkkel → token), at alle dager hentes uten overlapp, hvilke FIT-filer som lastes ned, at ny henting bare tar siste uke, feilmelding ved feil nøkkel, og at henting + bygging gir fasiten. |
 | `spec/skjermtid.spec.ts` | **Skjermtid.** Leser en fiktiv Biome-strøm (`fixtures/biome/`, samme struktur som `~/Library/Biome/streams/restricted/App.InFocus`) med Rust-biblioteket i `app/skjermtid` (samme kode som appen, via `cargo run`) og sammenligner `perioder.json` med `expected/skjermtid.json`. Sjekker også at ny innsamling ikke gir duplikater, at eldre perioder beholdes og at en manglende strøm (eller tilgang) gir feil uten å røre fila. |
-| `spec/ui.spec.ts` | **Nettleser (ende til ende).** Siden med testdata i Chromium: alle grafer med ⓘ, tidsrom, verdier og periodefarge i avlesningen, at hendelsesetiketter ikke overlapper, perioder og varseltegn, zoom, korrelasjon, innstillinger og redigering av hendelser. |
-| `spec/app.spec.ts` | **Appmodus:** innlogging med API-nøkkel, henting fra det falske Garmin-API-et via Vite-proxyen, bygging i nettleseren, lagring i IndexedDB, utlogging, import/eksport av hendelser som CSV, klokkepanelet, nøkkelfangsten og skjermtidspanelet (med Tauri-kommandoene byttet ut med svar i siden, siden nettleseren ikke er Tauri). Kjører mot en egen Vite-server på port 8768 med proxy til det falske API-et på port 8767. |
+| `spec/ui.spec.ts` | **Grensesnittet (ende til ende).** Appen i Chromium, logget inn mot det falske Garmin-API-et med `events.csv` og skjermtiden fra testdataene importert (`support/app-side.ts`): alle grafer med ⓘ, tidsrom, verdier og periodefarge i avlesningen, at hendelsesetiketter ikke overlapper, perioder og varseltegn, zoom, korrelasjon, innstillinger og redigering av hendelser. |
+| `spec/app.spec.ts` | **Appen:** innlogging med API-nøkkel, henting fra det falske Garmin-API-et via Vite-proxyen, bygging i nettleseren, lagring i IndexedDB, utlogging, import/eksport av hendelser som CSV, klokkepanelet, nøkkelfangsten og skjermtidspanelet (med Tauri-kommandoene byttet ut med svar i siden, siden nettleseren ikke er Tauri). Appen er laget for Tauri-vinduet; i testene kjører samme side i Chromium mot Vite på port 8768, som sender Garmin-kallene videre til det falske API-et på port 8767. |
 | `app/klokke/tests/virtuell.rs` | **USB til klokka** (Rust, `mise run test:rust`): installerer, erstatter, lister og sletter filer på en virtuell MTP-klokke (en mappe på disken, fra mtp-rs), og sjekker feilmeldingene. |
 | `app/src-tauri/tests/watch.rs` | **Klokkekommandoene i appen** (Rust, bare lokalt): installerer de innebygde `.prg`-filene på den virtuelle klokka og sjekker meldingene panelet viser. |
 | `support/impl.ts` | Kommandoene testene kjører: `build`, `fetch`, skjermtidsinnsamling og serverne. Det eneste stedet som vet hvordan programmene startes. |
-| `support/prepare.ts` | Bygger testsiden i `tmp/test/` før nettlesertestene (kjøres av `webServer` i `playwright.config.ts`). |
+| `support/app-side.ts` | Åpner appen i testene: fast «i dag», innlogging, og appen med testdataene hentet inn. |
 | `support/garmin-fake.ts` | Falskt Garmin Personal API som serverer testdataene og logger alle forespørsler. |
 
 ## Testdataene
@@ -65,7 +65,7 @@ aldri havner midt mellom to tall, så Pythons regler (bankers rounding, som `pyR
 
 ## Miljøvariabler
 
-Kommandolinjeprogrammene i `app/cli` leser disse (testene setter dem):
+Programmene i `app/cli` (samme logikk som appen, mot filer på disk) leser disse; testene setter dem:
 
 | Variabel | Betydning |
 |---|---|

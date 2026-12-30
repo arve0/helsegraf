@@ -64,11 +64,6 @@ run = "npm install --no-audit --no-fund --silent"
 sources = ["package.json", "package-lock.json"]
 outputs = ["node_modules/.package-lock.json"]
 
-[tasks.dev]
-description = "Start appen i nettleseren med automatisk oppdatering: http://127.0.0.1:5173"
-depends = ["npm"]
-run = "npm run dev"
-
 [tasks."app:dev"]
 description = "Start appen i Tauri-vinduet (bygger Rust-delen på nytt ved endringer)"
 depends = ["npm"]
@@ -85,27 +80,11 @@ description = "Lag ny versjon av appen: velg patch/minor/major, øk versjonen, k
 run = "app/release.sh"
 raw = true # skriptet spør interaktivt
 
-[tasks."app:demo"]
-description = "Bygg demodata til dist/data og vis dem i nettleseren (som på GitHub Pages)"
-depends = ["npm"]
-run = ["node app/cli/build.ts --demo --out tmp/demo-data", "GG_DATA_DIR=tmp/demo-data npm run dev"]
-
-# ---------- Kommandolinje (samme logikk som appen, data på disk) ----------
-[tasks.hent]
-description = "Hent rådata fra Garmin til data/raw (API-nøkkel fra ~/.config/garmin)"
-depends = ["npm"]
-run = "node app/cli/fetch.ts"
-
-[tasks.bygg]
-description = "Bygg JSON-filene fra data/raw og events.csv til tmp/site-data og vis dem på http://127.0.0.1:5173"
-depends = ["npm"]
-run = ["node app/cli/build.ts --out tmp/site-data", "GG_DATA_DIR=tmp/site-data npm run dev"]
-
 # ---------- Tester ----------
 # Se tests/README.md. Ekstra argumenter går videre til Playwright, f.eks.
 # `mise run test --project ui` eller `mise run test -g "Dagbok"`.
 [tasks.test]
-description = "Kjør alle testene: Rust, typesjekk og Playwright (data, nettside og appmodus)"
+description = "Kjør alle testene: Rust, typesjekk og Playwright (data, grensesnitt og app)"
 depends = ["npm"]
 run = ["npx playwright install chromium", "npx tsc -p .", { task = "test:rust" }, "npx playwright test"]
 

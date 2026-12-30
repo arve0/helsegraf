@@ -5,7 +5,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { API_KEY, FakeGarmin } from "../support/garmin-fake.ts";
+import { login, openApp } from "../support/app-side.ts";
+import { FakeGarmin } from "../support/garmin-fake.ts";
 import { FAKE_GARMIN_PORT, FIXTURES, TMP } from "../support/impl.ts";
 
 test.describe.configure({ mode: "serial" });
@@ -18,17 +19,6 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => { await garmin.stop(); });
 
-/** «I dag» = siste dag i testdataene, og ingen pause mellom kallene. */
-async function openApp(page: Page): Promise<void> {
-  await page.clock.setFixedTime(new Date("2026-04-30T12:00:00+02:00"));
-  await page.addInitScript(() => localStorage.setItem("gg:pauseMs", "0"));
-  await page.goto("/");
-}
-
-async function login(page: Page, key = API_KEY): Promise<void> {
-  await page.getByLabel("Personlig API-nøkkel").fill(key);
-  await page.getByRole("button", { name: "Logg inn og hent data" }).click();
-}
 
 test("første gang vises innlogging, og feil nøkkel gir en forståelig melding", async ({ page }) => {
   await openApp(page);

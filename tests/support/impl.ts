@@ -3,7 +3,7 @@
 //
 //   build  – les rådata fra `raw`, hendelser fra `events`, skriv daily/activities/events/meta.json til `out`
 //   fetch  – hent fra Garmin (baseUrl) med API-nøkkel til `raw`, med fast «i dag» og antall dager
-//   serve  – server nettsiden (med data fra tmp/test/site/data) på en port
+//   serve  – appen i Vite (APP_PORT), med proxy til det falske Garmin-API-et
 
 import { spawn, spawnSync, type SpawnSyncReturns } from "node:child_process";
 import path from "node:path";
@@ -12,8 +12,7 @@ export const ROOT = path.resolve(import.meta.dirname, "../..");
 export const TMP = path.join(ROOT, "tmp", "test");
 export const FIXTURES = path.join(ROOT, "tests", "fixtures");
 export const EXPECTED = path.join(ROOT, "tests", "expected");
-export const PORT = Number(process.env.GG_PORT ?? 8766);
-/** Appmodus: Vite uten ferdigbygde data, med proxy til det falske Garmin-API-et. */
+/** Appen i Vite, med proxy til det falske Garmin-API-et. */
 export const APP_PORT = 8768;
 export const FAKE_GARMIN_PORT = 8767;
 /** Siste dag i testdataene, brukt som «i dag» når det hentes. */
@@ -76,19 +75,11 @@ export function fetch(o: FetchOpts): Promise<RunResult> {
 
 type Server = { command: string; env: Record<string, string>; port: number };
 
-/** Playwrights webServer: testsiden fra tmp/test/site, og appmodus. */
+/** Playwrights webServer: appen i Vite. */
 export function serveCommands(): Server[] {
-  const main = { ...serveCommand(), port: PORT };
-  const app = {
+  return [{
     command: `npx vite --config app/vite.config.ts --port ${APP_PORT} --strictPort --bypass-lock`,
     env: { GG_GARMIN_URL: `http://127.0.0.1:${FAKE_GARMIN_PORT}` },
     port: APP_PORT,
-  };
-  return [main, app];
-}
-
-/** Kommando som serverer testsiden fra tmp/test/site. */
-function serveCommand(): { command: string; env: Record<string, string> } {
-  const site = path.join(TMP, "site");
-  return { command: `node tests/support/prepare.ts && npx vite --config app/vite.config.ts --port ${PORT} --strictPort --bypass-lock`, env: { GG_DATA_DIR: path.join(site, "data") } };
+  }];
 }

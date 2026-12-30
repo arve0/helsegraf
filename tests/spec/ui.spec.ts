@@ -1,11 +1,21 @@
-// UI-tester (ende til ende): nettsiden med data bygget fra testdataene, i en ekte nettleser.
+// UI-tester (ende til ende): appen med testdataene hentet fra det falske Garmin-API-et og
+// tests/fixtures/events.csv importert, i en ekte nettleser.
 //
 // Testene bruker bare det brukeren ser og gjør (tekst, knapper, mus), ikke intern kode,
 // slik at de fungerer som spesifikasjon for en ny implementasjon av grensesnittet.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { EXPECTED } from "../support/impl.ts";
+import { openWithData } from "../support/app-side.ts";
+import { FakeGarmin } from "../support/garmin-fake.ts";
+import { EXPECTED, FAKE_GARMIN_PORT } from "../support/impl.ts";
+
+let garmin: FakeGarmin;
+test.beforeAll(async () => {
+  garmin = new FakeGarmin();
+  await garmin.start(FAKE_GARMIN_PORT);
+});
+test.afterAll(async () => { await garmin.stop(); });
 
 const daily: Record<string, number | string>[] = JSON.parse(fs.readFileSync(path.join(EXPECTED, "daily.json"), "utf-8"));
 
@@ -32,8 +42,7 @@ async function open(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-  await page.goto("/");
-  await expect(page.locator(".chart").first()).toBeVisible();
+  await openWithData(page);
   return errors;
 }
 

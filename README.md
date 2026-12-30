@@ -2,7 +2,7 @@
 
 Helsegraf viser søvnkvalitet, HRV og andre helsemetrikker fra Garmin-klokka (laget for Forerunner 955) over tid. Den finner automatisk **gode og dårlige perioder** og legger dem ved siden av **livshendelsene** dine (trening, jobbstress, sykdom, ferie …), slik at det blir enkelt å se sammenhenger.
 
-Helsegraf er en **app for Mac, Windows og Linux** (Tauri). Dataene hentes rett fra Garmin og lagres bare på din maskin. Grafene kan også publiseres som en statisk nettside på GitHub Pages.
+Helsegraf er en **app for Mac, Windows og Linux** (Tauri). Dataene hentes rett fra Garmin og lagres bare på din maskin.
 
 ---
 
@@ -36,7 +36,7 @@ Rådataene, hendelsene og tokenet lagres i appens lokale lager (IndexedDB i appe
 
 ### 4. Hendelser og skjermtid i appen
 
-Under **Hendelser** legger du til, redigerer og sletter livshendelser. De lagres i appen. **Importer CSV** henter inn en `events.csv` (samme format som under; like hendelser hoppes over), og **Eksporter CSV** lagrer dem som fil, f.eks. som sikkerhetskopi eller til GitHub Pages.
+Under **Hendelser** legger du til, redigerer og sletter livshendelser. De lagres i appen. **Importer CSV** henter inn en `events.csv` (samme format som under; like hendelser hoppes over), og **Eksporter CSV** lagrer dem som fil, f.eks. som sikkerhetskopi.
 
 På Mac kan appen også samle inn **skjermtid** fra iPhone og Mac. Det krever at du gir Helsegraf Full disktilgang; se [Skjermtid](#skjermtid-fra-iphone-og-mac-valgfritt-bare-macos).
 
@@ -48,7 +48,7 @@ Panelet **Klokkeapper** nederst i appen installerer [Treningslogg og Dagbok](#kl
 
 ## Utvikling
 
-Alle verktøy (Node, Rust, uv, Java for klokkeappene) installeres isolert i prosjektet med [mise](https://mise.jdx.dev):
+Alle verktøy (Node, Rust, Java for klokkeappene) installeres isolert i prosjektet med [mise](https://mise.jdx.dev):
 
 ```sh
 mise install          # første gang
@@ -57,15 +57,11 @@ mise tasks            # se alle oppgaver
 
 | Kommando | Hva den gjør |
 |---|---|
-| `mise run dev` | Appen i vanlig nettleser på http://127.0.0.1:5173. Endringer i TypeScript, HTML og CSS vises med en gang (Vite) |
-| `mise run app:dev` | Appen i Tauri-vinduet. Vite som over; endringer i Rust (`app/src-tauri/src/`) bygges og startes på nytt automatisk (ca. 2 s) |
+| `mise run app:dev` | Appen i Tauri-vinduet. Endringer i TypeScript, HTML og CSS vises med en gang (Vite); endringer i Rust (`app/src-tauri/src/`) bygges og startes på nytt automatisk (ca. 2 s) |
 | `mise run app:bygg` | Appen i `app/src-tauri/target/release/bundle/`. På Mac bare `.app`; `mise run app:bygg --alle` lager også `.dmg`. Bygges raskere og blir litt større enn versjonene på GitHub, som har full optimalisering |
-| `mise run app:demo` | Demodata i nettleseren, i statisk modus som på GitHub Pages |
-| `mise run hent` | Kommandolinje: hent rådata til `data/raw/` med nøkkelen i `~/.config/garmin/` |
-| `mise run bygg` | Kommandolinje: bygg JSON fra `data/raw/` og `events.csv` og vis dem i nettleseren |
-| `mise run test` | Alle testene mot begge versjonene (se [Tester](#tester)) |
+| `mise run test` | Alle testene (se [Tester](#tester)) |
 
-**Hvordan nettleseren når Garmin:** Garmin tillater ikke kall fra nettsider (CORS). Under `mise run dev` går kallene derfor via en proxy i Vite: siden spør `/garmin/…` på localhost, og Vite sender videre til `personal.connectapi.garmin.com` uten nettsidens Origin. I Tauri-appen går kallene direkte via Tauri sin HTTP-plugin, som bare får lov til å snakke med Garmins domene. I nettleseren lagres nøkkelen i IndexedDB for `127.0.0.1:5173`, ikke i nøkkelringen.
+Helsegraf brukes bare som app, også under utvikling. Siden er laget for Tauri-vinduet: kallene til Garmin går via Tauri sin HTTP-plugin (som bare får snakke med Garmins domene), nøkkelen ligger i nøkkelringen, og skjermtid og klokkeapper går via Rust. Testene kjører den samme siden i Chromium; der går kallene via en proxy i Vite (`app/vite.config.ts`) til et falskt Garmin-API.
 
 **Hvor koden ligger:**
 
@@ -73,23 +69,22 @@ mise tasks            # se alle oppgaver
 app/
   index.html, src/style.css   siden
   src/ui/app.js               grafer, analyse, perioder, korrelasjon, hendelser
-  src/main.ts                 oppstart: statisk modus (data/meta.json finnes) eller appmodus
-  src/app.ts                  appmodus: innlogging, henting, lagring, CSV
-  src/platform.ts             forskjeller mellom Tauri og nettleser (HTTP, nøkkellagring)
+  src/main.ts, src/app.ts     oppstart: innlogging, henting, lagring, CSV
+  src/platform.ts             Tauri-kommandoene (HTTP, nøkkelring, skjermtid, klokke), og det testene bruker i nettleseren
   src/store.ts                lokalt lager (IndexedDB)
-  src/core/                   ren logikk, brukes av både appen og kommandolinja:
+  src/core/                   ren logikk, brukes av appen og testene:
     garmin.ts                   klient for Garmin Personal API
     sync.ts                     henting i biter, FIT-nedlasting
     build.ts, fit.ts,           normalisering til daily/activities/events
     screen.ts, events.ts
     demo.ts                     demodata
-  cli/                        kommandolinje (Node): fetch.ts, build.ts
+  cli/                        fetch.ts og build.ts: samme logikk mot filer på disk, for testene og fasiten
   src-tauri/                  Rust-skallet: vindu, HTTP-plugin, nøkkelring (src/lib.rs),
                               skjermtid og bakgrunnsjobb (src/screen.rs),
                               klokkeappene over USB (src/watch.rs, filene i klokkeapper/)
   skjermtid/                  Rust-bibliotek som leser skjermtid fra Biome, + kommandolinje
   klokke/                     Rust-bibliotek for filer på klokka over USB (MTP), + kommandolinje
-  vite.config.ts              utviklingsserver, proxy til Garmin
+  vite.config.ts              utviklingsserver for Tauri-vinduet (og proxy til Garmin for testene)
 ```
 
 ---
@@ -109,23 +104,6 @@ app/
 
 Appene er ikke signert. For å slippe advarselen på Mac trengs et Apple Developer-medlemskap: legg sertifikatet og innloggingen inn som secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) og send dem som `env` til `tauri-action`. Se [Tauri: macOS Code Signing](https://v2.tauri.app/distribute/sign/macos/).
 
-### Publiser grafene på GitHub Pages
-
-> ⚠️ **Personvern:** GitHub Pages-sider er offentlige, også fra private repoer (unntatt på GitHub Enterprise). Helsedataene og hendelsene dine blir lesbare for alle som har lenken.
-
-1. Push repoet til GitHub.
-2. Under **Settings → Secrets and variables → Actions**, legg til secret `GARMIN_PERSONAL_API_KEY` med nøkkelen din.
-3. Under **Settings → Pages**, velg **Source: GitHub Actions**.
-4. Kjør arbeidsflyten **«Oppdater data og publiser»** manuelt én gang (Actions-fanen → Run workflow).
-
-Arbeidsflyten (`.github/workflows/pages.yml`) kjører hver morgen, ved push til `main` og manuelt. Den bygger appen med Vite, henter nye data med `node app/cli/fetch.ts`, bygger JSON-filene til `dist/data/` og publiserer `dist/`. Siden ser `data/meta.json` og starter i statisk modus: samme grafer, men uten innlogging, og nye hendelser lagres bare i nettleseren. Rådata caches mellom kjøringer, så helsedata sjekkes **ikke** inn i repoet. Mangler secreten, publiseres demodata. Valgfritt: sett repo-variabelen `GARMIN_DAYS` for å hente lenger historikk. Husk å oppdatere secreten når nøkkelen utløper.
-
-Hendelser fra appen kommer med hvis du eksporterer dem til `events.csv` og sjekker inn fila (den er ignorert av git som standard, fordi den er personlig).
-
-### Kommandolinja
-
-`mise run hent` henter rådata til `data/raw/` og `mise run bygg` bygger JSON-filene og viser dem i nettleseren, uten appen. Nøkkelen leses fra `~/.config/garmin/connect-personal-api-key` (eller `GARMIN_PERSONAL_API_KEY`), og tokenet lagres i `~/.config/garmin/connect-personal-api-bearer-token.json`.
-
 ---
 
 ## Funksjoner
@@ -138,9 +116,7 @@ I appen redigeres hendelsene under **Hendelser** (se over). Der kan du:
 - **redigere** en hendelse (den fylles inn i skjemaet; trykk «Lagre endring»),
 - **slette** en hendelse med ✕ (med «Angre» rett etterpå).
 
-Endringene skrives direkte til `events.csv`, og grafene og periodeanalysen oppdateres med en gang. Du trenger ikke kjøre `build`.
-
-Du kan også redigere `events.csv` for hånd:
+Endringene lagres i appen, og grafene og periodeanalysen oppdateres med en gang. Med **Importer CSV** og **Eksporter CSV** kan du flytte hendelsene inn og ut som en `events.csv`:
 
 ```csv
 start,slutt,kategori,beskrivelse
@@ -149,9 +125,7 @@ start,slutt,kategori,beskrivelse
 2026-10-04,,trening,Oslo maraton
 ```
 
-Kategorier: `trening`, `jobb`, `liv`, `sykdom`, `reise`, `ferie`, `familie`, `annet`. Tom `slutt` betyr én dag. Linjer som starter med `#` er kommentarer. Etter endringer i fila: kjør `mise run bygg` for å se dem lokalt, eller push for den publiserte siden.
-
-**På den publiserte siden** (GitHub Pages) finnes det ingen server som kan skrive fila. Da lagres nye hendelser bare i nettleseren (localStorage) og merkes med kilde «nettleser». Bruk «Kopier nettleserhendelser som CSV» og lim inn i `events.csv`.
+Kategorier: `trening`, `jobb`, `liv`, `sykdom`, `reise`, `ferie`, `familie`, `annet`. Tom `slutt` betyr én dag. Linjer som starter med `#` er kommentarer.
 
 Treningsøkter fra klokka hentes automatisk og vises som treningsbelastning per dag. Du trenger ikke legge dem inn som hendelser, men det kan være nyttig å merke treningsblokker og konkurranser. Økter fra klokkeappen under blir hendelser automatisk.
 
@@ -285,32 +259,30 @@ Treningsbelastning regnes som 0 på dager uten økt, men bare etter første regi
 
 ```
 Garmin Personal API ──sync──▶ rådata (urørte API-svar i biter + FIT-filer fra klokkeappene)
-                                 appen: IndexedDB     kommandolinja: data/raw/<type>/<fra>_<til>.json
+                                 appen: IndexedDB     testene: <mappe>/<type>/<fra>_<til>.json
                                        │
 hendelser ─────────────────────── build ──▶ daily     (én rad per dag)
-(appen eller events.csv)               ├──▶ activities (én rad per økt)
+(appen, CSV-import)                    ├──▶ activities (én rad per økt)
                                        ├──▶ events
                                        └──▶ meta
                                                │
-                    grafer og analyse ◀────────┘  (app.js, i appen eller på GitHub Pages)
+                    grafer og analyse ◀────────┘  (app.js)
 ```
 
-Appen gjør alt dette selv. Kommandolinja (og GitHub Pages) skriver resultatet som JSON-filer som siden leser i statisk modus.
+Appen gjør alt dette selv. Testene kjører samme kode mot filer på disk (`app/cli/`) og sammenligner resultatet med en fasit.
 
 ### Prosjektstruktur
 
 | Fil | Innhold |
 |---|---|
 | `app/` | Appen (TypeScript, Vite, Tauri). Se [Utvikling](#utvikling) |
-| `app/src/core/` | Felles logikk for appen og kommandolinja: henting (`sync.ts`, `garmin.ts`), normalisering (`build.ts`, tolerant uttrekk av feltnavn, se under), FIT-filer fra klokkeappene (`fit.ts`), skjermtid per dag (`screen.ts`) og demodata (`demo.ts`) |
-| `app/cli/` | Kommandolinja: `fetch.ts` (`mise run hent`) og `build.ts` (`mise run bygg`) |
+| `app/src/core/` | Logikken i appen (og testene): henting (`sync.ts`, `garmin.ts`), normalisering (`build.ts`, tolerant uttrekk av feltnavn, se under), FIT-filer fra klokkeappene (`fit.ts`), skjermtid per dag (`screen.ts`) og demodata (`demo.ts`) |
+| `app/cli/` | `fetch.ts` og `build.ts`: samme logikk mot filer på disk, brukt av testene og til fasiten |
 | `app/skjermtid/` | Rust-biblioteket som leser skjermtid fra macOS (Biome) |
 | `klokke/` | Connect IQ-appene *Treningslogg* og *Dagbok* (Monkey C) og byggeskriptet `bygg.sh`. Filoverføringen over USB ligger i `app/klokke` |
-| `events.csv` | Livshendelsene dine |
-| `.github/workflows/pages.yml` | Planlagt henting og publisering til GitHub Pages |
 | `.github/workflows/release.yml` | Bygger appen for macOS, Windows og Linux når en `v*`-tag pushes |
 | `.github/workflows/test.yml` | Kjører testene ved hver push |
-| `tests/` | Tester med fiktive testdata (Playwright): data, henting mot et falskt Garmin-API, nettsiden og appmodus. Se [tests/README.md](tests/README.md) |
+| `tests/` | Tester med fiktive testdata (Playwright): data, henting mot et falskt Garmin-API, grensesnittet og appen. Se [tests/README.md](tests/README.md) |
 | `playwright.config.ts`, `package.json` | Testoppsett |
 
 ### Tester
@@ -321,7 +293,7 @@ mise run test
 
 kjører alle testene mot fiktive testdata i `tests/fixtures/`. Tar rundt et halvt minutt,
 uten å røre dine egne data eller kontakte Garmin. For appen testes også innlogging, henting via
-Vite-proxyen, lagring, CSV-import/-eksport og klokkepanelet (`tests/spec/app.spec.ts`). Rust-testene
+Vite-proxyen (testene kjører siden i Chromium), lagring, CSV-import/-eksport og klokkepanelet (`tests/spec/app.spec.ts`). Rust-testene
 (`mise run test:rust`) kjører USB-overføringen mot en virtuell klokke, en mappe på disken. Testene sammenligner byggeresultatet med en fasit i
 `tests/expected/`, henter fra et falskt Garmin-API og klikker seg gjennom siden i Chromium. Se
 [tests/README.md](tests/README.md) for hvordan de henger sammen og hvordan du endrer testdata.
@@ -358,7 +330,7 @@ API-et har flere endepunkter som ikke brukes ennå (SpO2, VO2 maks, vekt, hydrer
 
 `app/src/core/build.ts` leser alle rådatafilene og lager én rad per dag med feltene `hrv`, `hrvWeekly`, `hrvLow`/`hrvHigh` (Garmins baseline), `sleepScore`, `sleepH`, `deepH`, `remH`, `rhr`, `stress`, `bbHigh`/`bbLow`, `steps`, `load` (sum treningsbelastning) og `activeMin`.
 
-Garmin dokumenterer ikke alle feltnavn i svarene like godt. Derfor bruker uttrekket en tolerant funksjon `find()`, som leter rekursivt etter første kjente feltnavn (for eksempel `overallSleepScore`, `sleepScores.overall.value` eller `sleepScore`). Etter bygging skriver kommandoen hvor mange dager hvert felt har verdi. Er en kolonne tom, åpne en fil i `data/raw/<type>/`, finn riktig feltnavn og legg det til i listen i `build.ts`.
+Garmin dokumenterer ikke alle feltnavn i svarene like godt. Derfor bruker uttrekket en tolerant funksjon `find()`, som leter rekursivt etter første kjente feltnavn (for eksempel `overallSleepScore`, `sleepScores.overall.value` eller `sleepScore`). Er en graf tom, finn riktig feltnavn i Garmins svar og legg det til i listen i `app/src/core/build.ts`.
 
 ### Manglende HRV-netter
 
@@ -374,7 +346,7 @@ Det gir de 6 siste nettene i hvert hull. Testet mot 1 554 kjente netter er media
 
 ### Analysen
 
-Alt regnes ut i nettleseren (`analyse()` i `app/src/ui/app.js`), så du kan justere innstillingene og se resultatet med en gang. Den fullstendige beskrivelsen med formler finner du bak ⓘ-ikonet ved «Helsescore».
+Alt regnes ut i appen (`analyse()` i `app/src/ui/app.js`), så du kan justere innstillingene og se resultatet med en gang. Den fullstendige beskrivelsen med formler finner du bak ⓘ-ikonet ved «Helsescore».
 
 1. **Normalen er din vanlige hverdag:** median og MAD per metrikk over de siste 180 dagene, **uten dager som er markert dårlige**. Beregningen går i to runder: første runde finner dårlige dager, andre runde regner normalen uten dem. Da blir ikke en lang dårlig periode «den nye normalen», og du får ikke en falsk god periode når du er tilbake.
 2. **Robust z-avvik per metrikk:** `z = retning × (verdi − median) / (1,4826 × MAD)`, begrenset til ±3. Retningen er +1 for HRV, søvnscore og Body Battery og −1 for hvilepuls og stress.
@@ -396,6 +368,4 @@ Dette er et verktøy for egen refleksjon og mønstergjenkjenning, ikke en medisi
 ### Personvern
 
 - I appen ligger API-nøkkelen i nøkkelringen på maskinen, og dataene i appens lokale lager. Tauri-appen får bare lov til å kontakte `personal.connectapi.garmin.com` (HTTP-pluginen og CSP).
-- For kommandolinja ligger nøkkelen i `~/.config/garmin/`, og som GitHub-secret i CI. Den sjekkes aldri inn.
 - `data/raw/` og bygde data (`tmp/`, `dist/`) er ignorert av git.
-- Det du publiserer på GitHub Pages er offentlig.

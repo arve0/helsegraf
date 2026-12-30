@@ -1,11 +1,9 @@
-// Grensesnittet: grafer, perioder, korrelasjon og hendelser. Samme kode som site/app.js,
-// men som modul: start(backend) får dataene og lagringen av hendelser fra main.ts.
+// Grensesnittet: grafer, perioder, korrelasjon og hendelser. start(backend) får dataene og
+// lagringen av hendelser fra app.ts.
 //
 // backend = {
 //   load():   Promise<{daily, activities, events, meta}>
-//   events?:  { name, mode (HTML), load(): Promise<Event[]>, save(events): Promise<Event[]> }
-//             – finnes når hendelser kan lagres permanent (appen); ellers lagres nye
-//             hendelser bare i nettleseren (localStorage), som på GitHub Pages.
+//   events:   { name, mode (HTML), load(): Promise<Event[]>, save(events): Promise<Event[]> }
 //   emptyHtml: tekst når det ikke finnes data
 // }
 let backend = null;
@@ -122,7 +120,7 @@ const INFO = {
     "Dager uten registrering får 0 fra første Dagbok-registrering. Sammenlign med <i>Oppvåkninger (klokka)</i> for å se om klokka fanger dem opp."),
   _events: info("Hendelser",
     "Livshendelser som kan forklare gode og dårlige perioder: sykdom, reiser, ferie, jobb og lignende. Båndene går gjennom alle grafene, så du ser hva som skjedde samtidig.",
-    "Hendelsene kommer fra tre steder: <code>events.csv</code>, som du redigerer under «Hendelser» lenger ned (lokalt lagres endringene rett i fila, på GitHub Pages bare i nettleseren), øktene fra Treningslogg-appen og reiser registrert i Dagbok-appen på klokka.",
+    "Hendelsene kommer fra tre steder: de du legger til under «Hendelser» lenger ned (eller importerer fra en <code>events.csv</code>), øktene fra Treningslogg-appen og reiser registrert i Dagbok-appen på klokka.",
     "Fargen viser kategorien. Hold over et bånd for navn og datoer. Periodekortene lister hendelser i perioden og de 14 dagene før."),
   load: info("Treningsbelastning",
     "Sum av Garmins treningsbelastning (EPOC) for øktene den dagen, anslått ut fra pulsen. Dager uten økt får 0, men bare etter første registrerte økt.",
@@ -133,16 +131,13 @@ for (const m of METRICS) if (!m.info && INFO[m.key]) m.info = INFO[m.key];
 const CATS = {
   trening: "Trening", jobb: "Jobb", liv: "Liv", sykdom: "Sykdom", reise: "Reise", ferie: "Ferie", familie: "Familie", annet: "Annet",
 };
-const LS_EVENTS = "helsegraf:events";
 const LS_SETTINGS = "helsegraf:settings";
-// Før omdøpingen (30.12.2026) het nøklene garmin-graf:…; flytt dem én gang.
-for (const k of [LS_EVENTS, LS_SETTINGS]) {
-  try {
-    const old = k.replace("helsegraf:", "garmin-graf:"), v = localStorage.getItem(old);
-    if (v != null && localStorage.getItem(k) == null) localStorage.setItem(k, v);
-    localStorage.removeItem(old);
-  } catch { /* ignorer */ }
-}
+// Før omdøpingen (30.12.2026) het nøkkelen garmin-graf:settings; flytt den én gang.
+try {
+  const old = "garmin-graf:settings", v = localStorage.getItem(old);
+  if (v != null && localStorage.getItem(LS_SETTINGS) == null) localStorage.setItem(LS_SETTINGS, v);
+  localStorage.removeItem(old);
+} catch { /* ignorer */ }
 const DAY = 86400000;
 
 // ---------- Hjelpere ----------
@@ -174,11 +169,9 @@ const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const state = {
   days: [],        // kontinuerlig dagsliste {date, t, ...metrikker}
   activities: [],
-  api: false,        // true i appen, der hendelsene lagres permanent (backend.events)
-  fileEvents: [],    // events.csv
+  fileEvents: [],    // hendelsene lagret i appen
   demoEvents: [],    // demohendelser (skrivebeskyttet)
   watchEvents: [],   // økter fra klokkeappen (skrivebeskyttet)
-  localEvents: lsGet(LS_EVENTS, []), // lagret i nettleseren
   editing: null,     // {source, idx} når en hendelse redigeres
   meta: {},
   settings: Object.assign(
@@ -202,7 +195,6 @@ if (state.settings.version < 3) {
 }
 const allEvents = () => [
   ...state.fileEvents.map((e, i) => ({ ...e, source: "fil", idx: i })),
-  ...state.localEvents.map((e, i) => ({ ...e, source: "nettleser", idx: i })),
   ...state.demoEvents.map((e, i) => ({ ...e, source: "demo", idx: i })),
   ...state.watchEvents.map((e, i) => ({ ...e, source: "klokke", idx: i })),
 ].sort((a, b) => a.start.localeCompare(b.start));
@@ -963,14 +955,13 @@ function renderPeriods() {
 function renderEvents() {
   const events = allEvents().reverse();
   const cell = (v) => `<td class="num ${v > 0.15 ? "pos" : v < -0.15 ? "neg" : ""}">${signed(v, 2)}</td>`;
-  const srcLabel = { fil: backend.events?.name ?? "events.csv", nettleser: "nettleser", demo: "demo", klokke: "klokke" };
+  const srcLabel = { fil: backend.events.name, demo: "demo", klokke: "klokke" };
   const rows = events.map((e) => {
     const s = eventScore(e);
-    const editable = e.source === "fil" ? state.api : e.source === "nettleser";
+    const editable = e.source === "fil";
     const isEditing = state.editing && state.editing.source === e.source && state.editing.idx === e.idx;
     const actions = editable
       ? `<button class="act" data-act="edit" data-src="${e.source}" data-idx="${e.idx}" title="Rediger">Rediger</button>` +
-        (e.source === "nettleser" && state.api ? `<button class="act" data-act="move" data-idx="${e.idx}" title="Flytt til events.csv">→ csv</button>` : "") +
         `<button class="act del" data-act="del" data-src="${e.source}" data-idx="${e.idx}" title="Slett" aria-label="Slett">✕</button>`
       : "";
     return `<tr class="${isEditing ? "editing" : ""}">
@@ -985,14 +976,10 @@ function renderEvents() {
   $("#events-table").innerHTML = `<thead><tr><th>Dato</th><th>Kategori</th><th>Beskrivelse</th><th class="num">2 uker før</th><th class="num">Under</th><th class="num">2 uker etter</th><th>Kilde</th><th></th></tr></thead>
     <tbody>${rows || `<tr><td colspan="8" class="muted">Ingen hendelser ennå.</td></tr>`}</tbody>`;
   document.querySelectorAll("#events-table .act").forEach((b) => b.addEventListener("click", () => eventAction(b.dataset)));
-
-  const hasLocal = state.localEvents.length > 0;
-  $("#copy-csv").hidden = state.api || !hasLocal;
-  $("#move-local").hidden = !state.api || !hasLocal;
 }
 
 // ---------- Redigering av hendelser ----------
-const listFor = (src) => (src === "fil" ? state.fileEvents : state.localEvents);
+const listFor = () => state.fileEvents;
 let undo = null;
 
 function status(html, kind = "") {
@@ -1007,10 +994,9 @@ async function saveFile(events) {
   state.fileEvents = await backend.events.save(events);
 }
 
-// Lagre en ny versjon av en liste (events.csv eller nettleseren) og tegn på nytt.
+// Lagre en ny versjon av hendelsene og tegn på nytt.
 async function commit(src, events) {
-  if (src === "fil") await saveFile(events);
-  else { state.localEvents = events; lsSet(LS_EVENTS, events); }
+  await saveFile(events);
   refresh();
 }
 
@@ -1033,22 +1019,10 @@ async function eventAction({ act, src, idx }) {
       if (state.editing?.source === src) cancelEdit();
       undo = () => commit(src, before).then(() => status("Gjenopprettet."));
       status(`Slettet «${esc(removed.label)}». <button class="link" data-undo>Angre</button>`);
-    } else if (act === "move") {
-      await moveLocal([idx]);
     }
   } catch (err) {
     status(`Kunne ikke lagre: ${esc(err.message)}`, "error");
   }
-}
-
-async function moveLocal(indexes) {
-  const moving = indexes.map((i) => state.localEvents[i]);
-  await saveFile([...state.fileEvents, ...moving]);
-  state.localEvents = state.localEvents.filter((_, i) => !indexes.includes(i));
-  lsSet(LS_EVENTS, state.localEvents);
-  cancelEdit();
-  refresh();
-  status(`Flyttet ${moving.length} ${moving.length === 1 ? "hendelse" : "hendelser"} til events.csv.`);
 }
 
 function cancelEdit() {
@@ -1126,7 +1100,7 @@ function initControls() {
     const start = f.get("start");
     const end = f.get("end") && f.get("end") >= start ? f.get("end") : start;
     const item = { start, end, category: f.get("category"), label: f.get("label").trim() };
-    const src = state.editing ? state.editing.source : state.api ? "fil" : "nettleser";
+    const src = "fil";
     const list = [...listFor(src)];
     if (state.editing) list[state.editing.idx] = item; else list.push(item);
     try {
@@ -1134,24 +1108,12 @@ function initControls() {
       const verb = state.editing ? "Oppdatert" : "La til";
       cancelEdit();
       refresh();
-      status(`${verb} «${esc(item.label)}»${src === "fil" ? " i events.csv" : " i nettleseren"}.`);
+      status(`${verb} «${esc(item.label)}».`);
     } catch (err) {
       status(`Kunne ikke lagre: ${esc(err.message)}`, "error");
     }
   });
   $("#event-cancel").addEventListener("click", () => { cancelEdit(); renderEvents(); });
-  $("#move-local").addEventListener("click", () =>
-    moveLocal(state.localEvents.map((_, i) => i)).catch((err) => status(`Kunne ikke lagre: ${esc(err.message)}`, "error")));
-  $("#copy-csv").addEventListener("click", async () => {
-    const q = (v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-    const csv = state.localEvents.map((e) => [e.start, e.end === e.start ? "" : e.end, e.category, q(e.label)].join(",")).join("\n");
-    try {
-      await navigator.clipboard.writeText(csv);
-      status("Kopiert – lim inn nederst i events.csv og kjør <code>mise run bygg</code>.");
-    } catch {
-      status("Kunne ikke kopiere til utklippstavlen.", "error");
-    }
-  });
 
   $("#zoom-back").addEventListener("click", zoomBack);
   window.addEventListener("keydown", (ev) => {
@@ -1681,14 +1643,8 @@ export async function start(b) {
   state.demoEvents = events.filter((e) => e.demo);
   state.watchEvents = events.filter((e) => e.watch);
   state.fileEvents = events.filter((e) => !e.demo && !e.watch);
-  // I appen lagres hendelsene permanent; på en statisk side bare i nettleseren.
-  if (backend.events) {
-    state.fileEvents = await backend.events.load();
-    state.api = true;
-  }
-  $("#events-mode").innerHTML = backend.events
-    ? backend.events.mode
-    : "Fra <code>events.csv</code>. Hendelser du legger til her lagres bare i denne nettleseren.";
+  state.fileEvents = await backend.events.load();
+  $("#events-mode").innerHTML = backend.events.mode;
   state.meta = meta;
   $("#demo-badge").hidden = !meta.demo;
   $("#subtitle").textContent = `${fmtDate(daily[0].date)} – ${fmtDate(daily[daily.length - 1].date)} · oppdatert ${meta.built ? new Date(meta.built).toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" }) : "ukjent"}`;
