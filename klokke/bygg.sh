@@ -61,6 +61,11 @@ if [[ ! -f "$KEY" ]]; then
   chmod 600 "${KEY%.der}.pem" "$KEY"
 fi
 
+# Trenger <prg> å bygges på nytt? Ja hvis den mangler eller en fil i appmappa (kildekode,
+# manifest.xml, monkey.jungle, ressurser) er nyere. Bytte av SDK eller utviklernøkkel
+# fanges ikke opp; slett klokke/bin/ for å tvinge fram ny bygging.
+utdatert() { [[ ! -f "$2" ]] || [[ -n "$(find "$1" -type f -newer "$2" -print -quit)" ]]; }
+
 # Start simulatoren hvis den ikke kjører (monkeydo trenger den).
 start_sim() {
   if ! pgrep -qf "ConnectIQ.app/Contents/MacOS/simulator"; then
@@ -79,7 +84,9 @@ if [[ "$MODUS" == test ]]; then
   FEIL=0
   for app in "${APPER[@]}"; do
     ut="bin/${app}-test.prg"
-    "$SDK/bin/monkeyc" -f "$app/monkey.jungle" -d "$DEVICE" -y "$KEY" -o "$ut" -w --unit-test
+    if utdatert "$app" "$ut"; then
+      "$SDK/bin/monkeyc" -f "$app/monkey.jungle" -d "$DEVICE" -y "$KEY" -o "$ut" -w --unit-test
+    fi
     LOGG=$("$SDK/bin/monkeydo" "$ut" "$DEVICE" -t 2>&1) || true
     echo "$LOGG"
     # monkeydo gir ikke feilkode når en test feiler; se etter resultatlinja.
@@ -89,8 +96,12 @@ if [[ "$MODUS" == test ]]; then
 fi
 
 for app in "${APPER[@]}"; do
-  "$SDK/bin/monkeyc" -f "$app/monkey.jungle" -d "$DEVICE" -y "$KEY" -o "bin/$(prg "$app")" -w
-  echo "Bygget klokke/bin/$(prg "$app")"
+  if utdatert "$app" "bin/$(prg "$app")"; then
+    "$SDK/bin/monkeyc" -f "$app/monkey.jungle" -d "$DEVICE" -y "$KEY" -o "bin/$(prg "$app")" -w
+    echo "Bygget klokke/bin/$(prg "$app")"
+  else
+    echo "klokke/bin/$(prg "$app") er oppdatert (ingen endringer i klokke/$app/)"
+  fi
   # Helsegraf-appen bygger inn denne kopien og installerer den fra panelet «Klokkeapper».
   cp "bin/$(prg "$app")" "../app/src-tauri/klokkeapper/$(prg "$app")"
 done
