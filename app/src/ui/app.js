@@ -858,27 +858,59 @@ function drawHover() {
   const out = $("#readout");
   const d = i == null ? null : state.days[i];
   const sc = d ? state.analysis.score[i] : null;
+  const period = i == null ? null : state.analysis.periods.find((p) => p.start <= i && i <= p.end);
+  const head = `<span class="day">${drag ? dragLabel(drag) : d ? fmtDate(d.date) : "Ingen dag valgt"}</span>` +
+    (d && !drag ? dayVerdict(i, period) : "");
   const cells = [
-    `<span class="day">${drag ? dragLabel(drag) : d ? fmtDate(d.date) : "Ingen dag valgt"}</span>`,
     `<span class="cell"><span class="lbl">Score</span> <b>${d ? signed(sc, 2) : "–"}</b></span>`,
     ...METRICS.map((m) => `<span class="cell"><span class="lbl">${esc(short(m))}</span> <b>${d ? (m.signed ? signed(d[m.key], m.dec) : fmt(d[m.key], m.dec)) : "–"}</b>${m.unit ? " " + esc(m.unit) : ""}${d && d[m.key + "Est"] ? ` <span class="lbl" title="Estimert fra Garmins 7-dagers snitt">(est.)</span>` : ""}</span>`),
   ];
   let extra = `<span class="muted">Hold over en graf for å se dagsverdier</span>`;
   if (d) {
     const bits = [];
-    const sg = state.analysis.signs?.[i] || [];
-    if (sg.length) bits.push(`<span class="sign-txt">⚠ ${sg.map((k) => esc(SIGNS[k])).join(" · ")}</span>`);
     const acts = state.activities.filter((a) => a.date === d.date);
     if (acts.length) bits.push(`<span class="muted">${acts.map((a) => esc(a.name) + (a.min ? ` ${fmt(a.min)} min` : "")).join(", ")}</span>`);
     for (const e of allEvents().filter((e) => e.start <= d.date && e.end >= d.date))
       bits.push(`<span class="ev"><span class="dot" style="background:var(--cat-${CATS[e.category] ? e.category : "annet"})"></span>${esc(e.label)}</span>`);
     extra = bits.length ? bits.join("") : `<span class="muted">Ingen aktiviteter eller hendelser</span>`;
   }
-  out.innerHTML = `<div class="vals">${cells.join("")}</div><div class="extra">${extra}</div>`;
+  out.innerHTML = `<div class="head">${head}</div><div class="vals">${cells.join("")}</div><div class="extra">${extra}</div>`;
   // Samme farge som periodebåndet i grafene, så det er lett å se om dagen er i en god eller dårlig periode.
-  const period = i == null ? null : state.analysis.periods.find((p) => p.start <= i && i <= p.end);
   out.classList.toggle("good", period?.kind === "good");
   out.classList.toggle("bad", !!period && period.kind !== "good");
+}
+
+// Vurderingen ved siden av datoen: gjennomsnittlig, bedre eller verre, og hvorfor –
+// samme regler som periodene (terskel, sluttgrense, varseltegn, minste lengde).
+function dayVerdict(i, period) {
+  const { smooth, signs } = state.analysis;
+  const { threshold: T, smoothWindow: w, baseline, minLen, showGood } = state.settings;
+  const v = smooth[i], sg = signs[i] || [];
+  const win = w === 1 ? "Helsescoren" : `Helsescoren (${w}-dagers snitt)`;
+  const ref = baseline === "global" ? "hele datasettet" : `siste ${BASELINE_DAYS} dager`;
+  const dist = (x) => `${fmt(Math.abs(x), 2)} σ ${x < 0 ? "under" : "over"} normalen (${ref})`;
+  const signTxt = sg.length ? `${sg.length} varseltegn: ${sg.map((k) => SIGNS[k]).join(", ")}` : "";
+  const why = [];
+  let kind = "", label = "Gjennomsnittlig";
+  if (period) {
+    const bad = period.kind !== "good", s = bad ? -1 : 1;
+    kind = bad ? "bad" : "good";
+    label = bad ? "▼ Verre" : "▲ Bedre";
+    if (v != null && s * v >= T) why.push(`${win} er ${dist(v)}, terskel ${fmt(T, 2)}`);
+    else if (v != null && s * v >= T / 2) why.push(`${win} er ${dist(v)}. Perioden varer til den er ${bad ? "over −" : "under +"}${fmt(T / 2, 2)}`);
+    if (bad && sg.length >= 2) why.push(signTxt);
+    if (!why.length) why.push(`Kort opphold i en ${bad ? "dårlig" : "god"} periode (helsescoren ${signed(v, 2)} σ)`);
+    if (!bad && sg.length) why.push(signTxt);
+  } else {
+    if (v != null) why.push(`${win} er ${dist(v)}`);
+    const wouldBad = sg.length >= 2 || (v != null && v <= -T);
+    const wouldGood = showGood && !sg.length && v != null && v >= T;
+    if (wouldBad || wouldGood) why.push(`over terskelen, men for kort til en periode (under ${minLen} dager)`);
+    else if (v != null && Math.abs(v) < T) why.push(`innenfor ±${fmt(T, 2)}`);
+    if (sg.length) why.push(signTxt);
+  }
+  const txt = why.join(" · ");
+  return `<span class="verdict ${kind}" title="${esc(label + ": " + txt)}"><b>${label}</b> <span class="why">${esc(txt)}</span></span>`;
 }
 
 function dragLabel(drag) {

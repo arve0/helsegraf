@@ -65,6 +65,15 @@ code { font-size: 12px; }
 /* Dag i en periode: båndfargen over den vanlige bakgrunnen (readouten må være dekkende). */
 .readout.good { background: linear-gradient(var(--good-band), var(--good-band)), var(--surface); border-color: var(--good); }
 .readout.bad { background: linear-gradient(var(--bad-band), var(--bad-band)), var(--surface); border-color: var(--bad); }
+/* Dato og vurdering på én linje med fast høyde; lang forklaring kuttes (hele står i title). */
+.readout .head {
+  display: flex; gap: 12px; align-items: baseline; height: 1.45em; overflow: hidden;
+  padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--grid); box-sizing: content-box;
+}
+.readout .head .day { flex: none; }
+.readout .verdict { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.readout .verdict.bad > b { color: var(--bad); }
+.readout .verdict.good > b { color: var(--good); }
 .readout .vals {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 16px;
 }
