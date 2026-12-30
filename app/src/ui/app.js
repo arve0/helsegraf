@@ -150,6 +150,33 @@ const iso = (t) => new Date(t).toISOString().slice(0, 10);
 const dFmt = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const dShort = new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short", timeZone: "UTC" });
 const fmtDate = (s) => dFmt.format(toDate(s));
+
+const pad2 = (n) => String(n).padStart(2, "0");
+/** Dagens dato (lokal tid) som ÅÅÅÅ-MM-DD. */
+const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+/** ÅÅÅÅ-MM-DD → «22.03.2026», slik datofeltene i hendelsesskjemaet viser den. */
+const isoToInput = (s) => (s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.${s.slice(0, 4)}` : "");
+
+/**
+ * Dato skrevet i hendelsesskjemaet → ÅÅÅÅ-MM-DD, med det som mangler hentet fra `base`
+ * (ÅÅÅÅ-MM-DD): «» → base, «22.» → den 22. i basens måned, «22.03» → 22. mars i basens år,
+ * «22.3.26» og «22.03.2026» → hele datoen. ÅÅÅÅ-MM-DD godtas også. Ugyldig dato → null.
+ */
+function parseDateInput(text, base) {
+  const s = String(text ?? "").trim();
+  if (!s) return base;
+  let y = +base.slice(0, 4), m = +base.slice(5, 7), d;
+  let p;
+  if ((p = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) [y, m, d] = [+p[1], +p[2], +p[3]];
+  else if ((p = s.match(/^(\d{1,2})(?:[./](\d{1,2})?(?:[./](\d{2}|\d{4})?)?)?$/))) {
+    d = +p[1];
+    if (p[2]) m = +p[2];
+    if (p[3]) y = p[3].length === 2 ? 2000 + +p[3] : +p[3];
+  } else return null;
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;
+  return `${y}-${pad2(m)}-${pad2(d)}`;
+}
 // Kort navn der det er trangt (avlesning, korrelasjon); grafens tittel bruker hele label.
 const short = (m) => m.short || m.label;
 // Timer fra midnatt (−1,25) som klokkeslett («22:45»).
@@ -1007,7 +1034,7 @@ async function eventAction({ act, src, idx }) {
       const e = listFor(src)[idx];
       state.editing = { source: src, idx };
       const f = $("#event-form");
-      f.start.value = e.start; f.end.value = e.end !== e.start ? e.end : ""; f.category.value = e.category; f.label.value = e.label;
+      f.start.value = isoToInput(e.start); f.end.value = e.end !== e.start ? isoToInput(e.end) : ""; f.category.value = e.category; f.label.value = e.label;
       $("#event-submit").textContent = "Lagre endring";
       $("#event-cancel").hidden = false;
       f.label.focus();
@@ -1097,8 +1124,14 @@ function initControls() {
   $("#event-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const f = new FormData(ev.target);
-    const start = f.get("start");
-    const end = f.get("end") && f.get("end") >= start ? f.get("end") : start;
+    // Det som mangler i datoen, er i dag; for slutten hentes måned og år fra starten.
+    const start = parseDateInput(f.get("start"), todayIso());
+    const end0 = start && parseDateInput(f.get("end"), start);
+    if (!start || !end0) {
+      status(`Forstår ikke datoen «${esc(String(!start ? f.get("start") : f.get("end")).trim())}». Skriv f.eks. 22.03.2026, 22.03 eller 22.`, "error");
+      return;
+    }
+    const end = end0 >= start ? end0 : start;
     const item = { start, end, category: f.get("category"), label: f.get("label").trim() };
     const src = "fil";
     const list = [...listFor(src)];

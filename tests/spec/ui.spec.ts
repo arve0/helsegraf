@@ -219,6 +219,36 @@ test("hendelser fra events.csv og klokkeappene vises i tabellen og på grafen", 
   await expect(chart(page, "Hendelser").locator(":scope > svg text", { hasText: "Influensa" })).toHaveCount(1);
 });
 
+test("datoer i hendelsesskjemaet: det som mangler er i dag, og slutten arver fra starten", async ({ page }) => {
+  await open(page);
+  await page.clock.setFixedTime(new Date("2026-04-15T12:00:00+02:00"));
+  const form = page.locator("#event-form");
+  const add = async (start: string, end: string, label: string) => {
+    await form.locator('[name="start"]').fill(start);
+    await form.locator('[name="end"]').fill(end);
+    await form.locator('[name="label"]').fill(label);
+    await form.locator("#event-submit").click();
+  };
+  const row = (label: string) => page.locator("#events-table tbody tr", { hasText: label });
+  await add("", "", "Tom dato");
+  await expect(row("Tom dato")).toContainText("15. apr. 2026");
+  await add("22.", "", "Bare dag");
+  await expect(row("Bare dag")).toContainText("22. apr. 2026");
+  await add("2.3", "5.", "Dag og måned");
+  await expect(row("Dag og måned")).toContainText("2. mars 2026 – 5. mars 2026");
+  await add("1.2.25", "", "Kort år");
+  await expect(row("Kort år")).toContainText("1. feb. 2025");
+
+  await add("31.02", "", "Ugyldig");
+  await expect(page.locator("#event-status")).toContainText("Forstår ikke datoen «31.02»");
+  await expect(row("Ugyldig")).toHaveCount(0);
+
+  // Redigering viser datoen slik den skrives.
+  await row("Dag og måned").getByRole("button", { name: "Rediger" }).click();
+  await expect(form.locator('[name="start"]')).toHaveValue("02.03.2026");
+  await expect(form.locator('[name="end"]')).toHaveValue("05.03.2026");
+});
+
 test("legge til, redigere og slette en hendelse, og angre", async ({ page }) => {
   await open(page);
   const form = page.locator("#event-form");

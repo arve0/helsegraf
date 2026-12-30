@@ -124,9 +124,11 @@
     <h2>Hendelser</h2>
     <p class="muted small"><span id="events-mode"></span> Score er gjennomsnittlig helsescore; positiv er bedre enn normalt.</p>
     <form id="event-form" class="event-form">
-      <input type="date" name="start" required aria-label="Start">
+      <input type="text" name="start" class="date" inputmode="numeric" placeholder="dd.mm.åååå" aria-label="Start"
+             title="Start. Tomt: i dag. «22.»: den 22. denne måneden. «22.03»: 22. mars i år.">
       <span class="muted">–</span>
-      <input type="date" name="end" aria-label="Slutt (valgfri)" title="Slutt (valgfri)">
+      <input type="text" name="end" class="date" inputmode="numeric" placeholder="slutt (valgfri)" aria-label="Slutt (valgfri)"
+             title="Slutt (valgfri). Måned og år som mangler, hentes fra starten.">
       <select name="category" aria-label="Kategori">
         <option value="trening">Trening</option><option value="jobb">Jobb</option>
         <option value="liv">Liv</option><option value="sykdom">Sykdom</option>

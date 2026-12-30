@@ -117,6 +117,7 @@ svg text.gap-label { font-size: 10.5px; font-style: italic; }
 
 .event-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
 .event-form input[type=text] { flex: 1 1 180px; }
+.event-form input.date { flex: 0 0 9em; }
 button { font: inherit; }
 .event-form button, .period-zoom { background: var(--ink); color: var(--surface); border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
 .event-form button.ghost { background: none; color: var(--ink); border: 1px solid var(--border); }
