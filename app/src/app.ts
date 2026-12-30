@@ -179,7 +179,14 @@ async function setupScreenTime(): Promise<Period[] | null> {
     ];
     if (a?.error) lines.push(`Siste forsøk ${fmtTime(a.at)} (${a.by}) feilet: ${a.error}`);
     if (!status.access) {
-      lines.push("Helsegraf har ikke Full disktilgang. Trykk «Åpne Full disktilgang», slå på Helsegraf, og start appen på nytt.");
+      const prog = status.program;
+      if (prog && status.via_parent) {
+        lines.push(`Helsegraf er startet fra ${prog}, og da gir macOS tilgangen til det programmet. ` +
+          `Trykk «Åpne Full disktilgang», slå på ${appName(prog)} (eller legg til ${prog} med +), og start den på nytt.`);
+      } else {
+        lines.push(`${prog ?? "Helsegraf"} har ikke Full disktilgang. ` +
+          "Trykk «Åpne Full disktilgang», slå på Helsegraf (eller legg den til med +), og start appen på nytt.");
+      }
     }
     $("#screen-status").textContent = lines.join(" ");
     $("#screen-status").classList.toggle("error", !!a?.error || !status.access);
@@ -271,6 +278,9 @@ async function setupWatch(): Promise<void> {
     }
   }, 2000);
 }
+
+/** «/Applications/Ghostty.app» → «Ghostty». */
+const appName = (path: string) => path.replace(/\/+$/, "").split("/").pop()!.replace(/\.app$/, "");
 
 export async function startApp(): Promise<void> {
   $("#account").hidden = false;

@@ -228,7 +228,7 @@ macOS logger hvilken app som er i forgrunnen i den lokale Biome-databasen, både
 
 macOS tar bare vare på iPhone-dataene i rundt en uke, så bakgrunnsjobben er det som gir lang historikk. Bruksperiodene lagres i appens datamappe (`~/Library/Application Support/no.garmingraf.helsegraf/skjermtid/perioder.json`) og forlater aldri maskinen; grafene viser bare summer per dag. Har du historikk fra Python-versjonen, henter **Importer perioder.json** inn `data/raw/skjermtid/perioder.json` (perioder som finnes fra før, hoppes over).
 
-**Om tilgangen:** macOS knytter Full disktilgang til akkurat denne versjonen av appen. Etter en oppdatering (eller `mise run app:bygg`) kan du måtte slå den på igjen. Under utvikling (`mise run app:dev`) er det et annet program enn den installerte appen, så det trenger egen tilgang.
+**Om tilgangen:** macOS knytter Full disktilgang til akkurat denne versjonen av appen. Etter en oppdatering (eller `mise run app:bygg`) kan du måtte slå den på igjen. Under utvikling (`mise run app:dev`) er appen ikke en .app-pakke, og da gir macOS tilgangen til programmet som startet den, altså terminalen (f.eks. Ghostty). Panelet viser stien til programmet som trenger tilgangen.
 
 **Python-versjonen** samler inn med et eget lite Swift-program: `./skjermtid/installer.sh` bygger `~/.local/bin/garmin-graf-skjermtid` og en launchd-jobb som kopierer strømmen til `data/raw/skjermtid/biome/` hver 6. time, og `uv run garmin-graf skjermtid` (og `update`) leser kopien. Bruker du appen, trenger du ikke dette; avinstaller med `./skjermtid/installer.sh avinstaller` og fjern `garmin-graf-skjermtid` fra Full disktilgang.
 

@@ -58,6 +58,10 @@ export type ScreenStatus = {
   last: number | null;
   /** Siste forsøk, også mislykkede (fra appen eller bakgrunnsjobben). */
   attempt: ScreenAttempt | null;
+  /** Programmet som trenger Full disktilgang (når tilgangen mangler). */
+  program?: string | null;
+  /** `program` er et annet program enn Helsegraf, f.eks. terminalen ved `mise run app:dev`. */
+  via_parent?: boolean;
 };
 export type ScreenSummary = { added: number; total: number };
 

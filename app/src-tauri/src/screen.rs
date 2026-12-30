@@ -6,7 +6,9 @@
 //! ~/Library/Application Support/no.garmingraf.helsegraf/skjermtid/perioder.json.
 //!
 //! Full disktilgang gis til Helsegraf.app. Bakgrunnsjobben kjører samme program med
-//! `--samle-skjermtid`, så den bruker samme tilgang.
+//! `--samle-skjermtid`, så den bruker samme tilgang. Kjøres appen uten .app-pakke
+//! (`mise run app:dev`), gir macOS tilgangen til programmet som startet den, typisk
+//! terminalen; se [`access_holder`].
 
 use serde::{Deserialize, Serialize};
 use skjermtid::{Period, Summary};
@@ -90,6 +92,44 @@ pub struct Status {
     last: Option<u64>,
     /// Siste forsøk, vellykket eller ikke.
     attempt: Option<Attempt>,
+    /// Programmet macOS sjekker Full disktilgang for (se [`access_holder`]).
+    program: Option<String>,
+    /// `program` er et annet program enn Helsegraf (f.eks. terminalen ved `app:dev`).
+    via_parent: bool,
+}
+
+/// .app-pakken en kjørbar fil ligger i («/X.app/Contents/MacOS/x» → «/X.app»).
+fn bundle_of(exe: &str) -> Option<String> {
+    let i = exe.find(".app/Contents/MacOS/")?;
+    Some(exe[..i + 4].to_string())
+}
+
+/// Forelderprosessen og stien til programmet for en prosess, fra `ps`.
+fn parent_of(pid: u32) -> Option<(u32, String)> {
+    let out = std::process::Command::new("ps").args(["-o", "ppid=,comm=", "-p", &pid.to_string()]).output().ok()?;
+    let line = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    let (ppid, comm) = line.split_once(char::is_whitespace)?;
+    Some((ppid.trim().parse().ok()?, comm.trim().to_string()))
+}
+
+/// Programmet som trenger Full disktilgang. macOS gir tilgangen til det «ansvarlige»
+/// programmet: Helsegraf.app når appen er installert, men ved `mise run app:dev` er det
+/// .app-en som startet prosessen (terminalen). Gir (sti, om det er et annet program).
+pub fn access_holder() -> (Option<String>, bool) {
+    let exe = std::env::current_exe().ok().map(|p| p.to_string_lossy().into_owned());
+    if let Some(app) = exe.as_deref().and_then(bundle_of) {
+        return (Some(app), false);
+    }
+    // Gå oppover i prosesstreet til første program i en .app-pakke.
+    let mut pid = parent_of(std::process::id()).map(|(ppid, _)| ppid).unwrap_or(0);
+    for _ in 0..32 {
+        let Some((ppid, comm)) = (pid > 1).then(|| parent_of(pid)).flatten() else { break };
+        if let Some(app) = bundle_of(&comm) {
+            return (Some(app), true);
+        }
+        pid = ppid;
+    }
+    (exe, false)
 }
 
 pub fn status() -> Status {
@@ -105,7 +145,8 @@ pub fn status() -> Status {
             .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
             .map(|d| d.as_millis() as u64)
     });
-    Status { supported, access, auto: plist().exists(), total, last, attempt: runs.attempt }
+    let (program, via_parent) = if supported && !access { access_holder() } else { (None, false) };
+    Status { supported, access, auto: plist().exists(), total, last, attempt: runs.attempt, program, via_parent }
 }
 
 /// Samler inn og husker resultatet (`by`: «appen» eller «bakgrunnsjobben»).
@@ -200,5 +241,24 @@ pub fn run_headless() -> i32 {
             eprintln!("{now} skjermtid: {e}");
             1
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finner_app_pakken() {
+        assert_eq!(bundle_of("/Applications/Helsegraf.app/Contents/MacOS/helsegraf").as_deref(), Some("/Applications/Helsegraf.app"));
+        assert_eq!(bundle_of("/Applications/Ghostty.app/Contents/MacOS/ghostty").as_deref(), Some("/Applications/Ghostty.app"));
+        assert_eq!(bundle_of("/Users/x/garmin-graf/app/src-tauri/target/debug/helsegraf"), None);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn finner_et_program() {
+        // Under cargo test er det testprogrammet selv eller terminalen/IDE-en som startet det.
+        assert!(access_holder().0.is_some());
     }
 }

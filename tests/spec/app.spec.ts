@@ -263,6 +263,7 @@ test("skjermtid i Tauri: knapp for synkronisering og status for siste synk og si
     const at = new Date("2026-04-30T10:00:00+02:00").getTime();
     w.__access = false;
     w.__status = { supported: true, access: false, auto: true, total: 0, last: null,
+      program: "/Applications/Helsegraf.app", via_parent: false,
       attempt: { at, by: "bakgrunnsjobben", error: "Ingen tilgang til App.InFocus. Gi Helsegraf Full disktilgang.", added: 0 } };
     w.__TAURI_INTERNALS__ = {
       transformCallback: () => 0,
@@ -277,6 +278,8 @@ test("skjermtid i Tauri: knapp for synkronisering og status for siste synk og si
         if (cmd === "screen_time_collect") {
           if (!w.__access) {
             st.attempt = { at: at + 3600_000, by: "appen", error: "Ingen tilgang til App.InFocus. Gi Helsegraf Full disktilgang.", added: 0 };
+            // Som ved `mise run app:dev`: tilgangen gis til terminalen som startet appen.
+            Object.assign(st, { program: "/Applications/Ghostty.app", via_parent: true });
             throw "Ingen tilgang";
           }
           w.__status = { ...st, access: true, total: 0, last: at + 7200_000, attempt: { at: at + 7200_000, by: "appen", error: null, added: 0 } };
@@ -293,12 +296,14 @@ test("skjermtid i Tauri: knapp for synkronisering og status for siste synk og si
   const status = page.locator("#screen-status");
   await expect(status).toContainText("Ikke synkronisert ennå.");
   await expect(status).toContainText("(bakgrunnsjobben) feilet: Ingen tilgang");
-  await expect(status).toContainText("Helsegraf har ikke Full disktilgang");
+  await expect(status).toContainText("/Applications/Helsegraf.app har ikke Full disktilgang");
   await expect(page.getByRole("button", { name: "Åpne Full disktilgang" })).toBeVisible();
 
   const sync = page.getByRole("button", { name: "Synkroniser skjermtid nå" });
   await sync.click();
   await expect(status).toContainText("(appen) feilet: Ingen tilgang");
+  await expect(status).toContainText("Helsegraf er startet fra /Applications/Ghostty.app");
+  await expect(status).toContainText("slå på Ghostty (eller legg til /Applications/Ghostty.app med +)");
 
   await page.evaluate(() => { (window as unknown as Record<string, unknown>).__access = true; });
   await sync.click();
