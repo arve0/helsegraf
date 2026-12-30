@@ -274,6 +274,18 @@ async function setupWatch(): Promise<void> {
 
 export async function startApp(): Promise<void> {
   $("#account").hidden = false;
+  if (isTauri) {
+    // Appvinduet har ingen nettleserknapp for å laste siden på nytt.
+    const reload = $<HTMLButtonElement>("#reload-btn");
+    reload.hidden = false;
+    reload.addEventListener("click", () => location.reload());
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        location.reload();
+      }
+    });
+  }
   const key = await apiKey.get();
 
   const gk = garminKey;

@@ -41,6 +41,8 @@ test("første gang vises innlogging, og feil nøkkel gir en forståelig melding"
   await expect(page.locator("#key-auto")).toBeHidden();
   // Klokkeappene kan bare installeres fra Tauri-appen (nettleseren har ikke USB).
   await expect(page.locator("#watch-panel")).toBeHidden();
+  // Nettleseren har sin egen knapp for å laste siden på nytt.
+  await expect(page.locator("#reload-btn")).toBeHidden();
   await login(page, "feil-nokkel");
   await expect(page.getByRole("alert")).toContainText("Nøkkelen er ugyldig eller utløpt");
   await expect(page.getByRole("heading", { name: "Koble til Garmin" })).toBeVisible();
@@ -209,6 +211,12 @@ test("klokkeappene installeres fra Tauri-appen når klokka kobles til", async ({
   const installs = await page.evaluate(() =>
     ((window as unknown as Record<string, unknown[][]>).__calls).filter((c) => c[0] === "watch_install").map((c) => c[1]));
   expect(installs).toEqual([{ apps: ["treningslogg", "dagbok"] }, { apps: ["dagbok"] }]);
+
+  // Appvinduet mangler nettleserens oppfrisk-knapp, så appen har sin egen.
+  await page.evaluate(() => { (window as unknown as Record<string, unknown>).__lastet = true; });
+  await page.getByRole("button", { name: "↻ Oppfrisk" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as Record<string, unknown>).__lastet ?? false)).toBe(false);
+  await expect(page.getByRole("button", { name: "↻ Oppfrisk" })).toBeVisible();
 });
 
 test("i Tauri hentes nøkkelen fra Garmin-vinduet og fylles inn", async ({ page }) => {
