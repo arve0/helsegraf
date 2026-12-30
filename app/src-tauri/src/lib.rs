@@ -1,12 +1,14 @@
 //! Tauri-skallet rundt Helsegraf. All logikk (henting, bygging, grafer) ligger i
-//! TypeScript i app/src/. Rust-delen gjør bare to ting nettsiden ikke kan selv:
+//! TypeScript i app/src/. Rust-delen gjør bare det nettsiden ikke kan selv:
 //!
 //! - HTTP til Garmin uten CORS-sperre (tauri-plugin-http, avgrenset til Garmins domene
 //!   i capabilities/default.json).
 //! - Lagrer den personlige API-nøkkelen i operativsystemets nøkkelring.
 //! - Samler inn skjermtid fra macOS (screen.rs), også i bakgrunnen.
+//! - Installerer klokkeappene på Garmin-klokka over USB (watch.rs).
 
 pub mod screen;
+pub mod watch;
 
 use keyring::Entry;
 use skjermtid::{Period, Summary};
@@ -75,6 +77,21 @@ fn screen_time_open_settings() -> Result<(), String> {
     screen::open_settings()
 }
 
+#[tauri::command]
+fn watch_status() -> watch::Status {
+    watch::status()
+}
+
+#[tauri::command]
+async fn watch_install(apps: Vec<String>) -> Result<String, String> {
+    watch::install(apps).await
+}
+
+#[tauri::command]
+async fn watch_uninstall(app: String) -> Result<String, String> {
+    watch::uninstall(app).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -88,7 +105,10 @@ pub fn run() {
             screen_time_periods,
             screen_time_import,
             screen_time_auto,
-            screen_time_open_settings
+            screen_time_open_settings,
+            watch_status,
+            watch_install,
+            watch_uninstall
         ])
         .run(tauri::generate_context!())
         .expect("kunne ikke starte Helsegraf");

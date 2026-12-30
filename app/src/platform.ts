@@ -4,6 +4,8 @@
 //   HTTP          @tauri-apps/plugin-http, direkte    fetch via Vite-proxyen /garmin
 //                 til Garmin (ingen CORS-sperre)      (vite.config.ts)
 //   API-nøkkel    macOS-nøkkelringen (Rust, keyring)  IndexedDB i nettleseren
+//   Skjermtid     samles inn av Rust (screen.rs)      bare import av perioder.json
+//   Klokkeapper   installeres over USB (watch.rs)     ikke mulig
 import type { FetchFn } from "./core/garmin.ts";
 import { DEFAULT_BASE_URL } from "./core/garmin.ts";
 import type { Period } from "./core/screen.ts";
@@ -46,5 +48,18 @@ export const screenTime = isTauri
       import: (periods: Period[]) => invoke<ScreenSummary>("screen_time_import", { periods }),
       setAuto: (enable: boolean) => invoke<void>("screen_time_auto", { enable }),
       openSettings: () => invoke<void>("screen_time_open_settings"),
+    }
+  : null;
+
+// ---------- Klokkeappene (bare Tauri; over USB med MTP i app/klokke) ----------
+
+export type WatchStatus = { connected: string | null; apps: { id: string; name: string; size: number }[] };
+
+/** Installerer klokkeappene på Garmin-klokka (app/src-tauri/src/watch.rs). Null i nettleseren. */
+export const watch = isTauri
+  ? {
+      status: () => invoke<WatchStatus>("watch_status"),
+      install: (apps: string[]) => invoke<string>("watch_install", { apps }),
+      uninstall: (app: string) => invoke<string>("watch_uninstall", { app }),
     }
   : null;

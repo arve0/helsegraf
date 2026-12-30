@@ -10,9 +10,6 @@ rust = "1"
 java = "temurin-17"
 # Uoffisiell CLI for Garmins SDK Manager: laster ned Connect IQ SDK og enhetsfiler.
 "github:lindell/connect-iq-sdk-manager-cli" = "0.8.4"
-# OpenMTP: kopierer filer til klokka over USB (Mac ser ikke klokka som disk).
-# Ligger isolert i mise, ikke i Programmer. Start med `mise run openmtp`.
-"github:ganeshrvel/openmtp" = { version = "3.3.0", bin_path = "OpenMTP.app/Contents/MacOS" }
 
 [env]
 CIQ_SDK_VERSION = "9.3.1"
@@ -52,11 +49,13 @@ run = "./klokke/bygg.sh avinstaller ${usage_app:-}"
 
 [tasks."klokke:logg"]
 description = "Hent Connect IQ-krasjlogger fra klokka til tmp/klokke-logg"
-run = ["python3 klokke/mtp.py hent GARMIN/APPS/LOGS tmp/klokke-logg", "find tmp/klokke-logg -type f"]
+run = ["cargo run --quiet --manifest-path app/klokke/Cargo.toml -- hent GARMIN/APPS/LOGS tmp/klokke-logg", "find tmp/klokke-logg -type f"]
 
-[tasks.openmtp]
-description = "Start OpenMTP for å bla i filene på klokka"
-run = "open \"$(mise where github:ganeshrvel/openmtp)/OpenMTP.app\""
+# Filene på klokka over USB (MTP), med app/klokke: `mise run klokke:filer GARMIN/APPS`.
+[tasks."klokke:filer"]
+description = "List filer på klokka over USB, f.eks. mise run klokke:filer GARMIN/APPS"
+usage = 'arg "[sti]" help="Mappe på klokka (uten: rota)" default=""'
+run = "cargo run --quiet --manifest-path app/klokke/Cargo.toml -- ls ${usage_sti:-}"
 
 # ---------- Appen (TypeScript + Tauri, mappen app/) ----------
 [tasks.npm]
@@ -115,7 +114,7 @@ depends = ["npm"]
 run = [
   "npx playwright install chromium",
   "npx tsc -p .",
-  "cargo test --quiet --manifest-path app/skjermtid/Cargo.toml",
+  { task = "test:rust" },
   "npx playwright test",
   "GG_IMPL=ts npx playwright test",
 ]
@@ -129,7 +128,15 @@ run = ["npx playwright install chromium", "npx playwright test"]
 description = "Kjør testene bare mot TypeScript/Tauri-versjonen (app/), inkludert appmodus"
 depends = ["npm"]
 env = { GG_IMPL = "ts" }
-run = ["npx playwright install chromium", "npx tsc -p .", "cargo test --quiet --manifest-path app/skjermtid/Cargo.toml", "npx playwright test"]
+run = ["npx playwright install chromium", "npx tsc -p .", { task = "test:rust" }, "npx playwright test"]
+
+[tasks."test:rust"]
+description = "Rust-testene: skjermtid, klokke (mot en virtuell klokke) og klokkekommandoene i appen"
+run = [
+  "cargo test --quiet --manifest-path app/skjermtid/Cargo.toml",
+  "cargo test --quiet --manifest-path app/klokke/Cargo.toml --features virtuell",
+  "cargo test --quiet --manifest-path app/src-tauri/Cargo.toml --features virtuell-klokke --test watch",
+]
 
 [tasks."test:testdata"]
 description = "Lag de fiktive testdataene i tests/fixtures/ på nytt"

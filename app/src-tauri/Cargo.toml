@@ -22,6 +22,13 @@ serde = { version = "1", features = ["derive"] }
 # Skjermtid fra macOS (Biome), delt med kommandolinjeprogrammet i app/skjermtid.
 skjermtid = { path = "../skjermtid" }
 dirs = "6"
+# Klokkeappene installeres over USB (MTP), delt med kommandolinjeprogrammet i app/klokke.
+klokke = { path = "../klokke" }
+
+[features]
+# `cargo tauri dev --features virtuell-klokke` + GG_KLOKKE_VIRTUELL=<mappe>: prøv
+# klokkepanelet mot en mappe i stedet for en klokke.
+virtuell-klokke = ["klokke/virtuell"]
 
 [profile.dev]
 # Raskere ny kompilering under `mise run app:dev`.
@@ -32,3 +39,6 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 strip = true
+
+[dev-dependencies]
+serde_json = "1"

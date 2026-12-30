@@ -40,6 +40,10 @@ Under **Hendelser** legger du til, redigerer og sletter livshendelser. De lagres
 
 På Mac kan appen også samle inn **skjermtid** fra iPhone og Mac. Det krever at du gir Helsegraf Full disktilgang; se [Skjermtid](#skjermtid-fra-iphone-og-mac-valgfritt-bare-macos).
 
+### 5. Klokkeappene
+
+Panelet **Klokkeapper** nederst i appen installerer [Treningslogg og Dagbok](#klokkeapper-treningslogg-og-dagbok) på klokka. Koble klokka til med USB-kabel, vent til panelet viser «Koblet til», og trykk **Installer begge**. Koble fra, så ligger appene i aktivitetslista. Appene er bygget for Forerunner 955. Du trenger verken Connect IQ SDK eller andre programmer; appene er bygget inn i Helsegraf og kopieres over USB med MTP. Lukk OpenMTP og Garmin Express først, ellers kan de holde klokka. På Linux trenger du kanskje en udev-regel for å få lov til å bruke USB-enheten (se [mtp-rs](https://github.com/vdavid/mtp-rs#linux)).
+
 ---
 
 ## Utvikling
@@ -81,8 +85,10 @@ app/
     demo.ts                     demodata
   cli/                        kommandolinje (Node): fetch.ts, build.ts
   src-tauri/                  Rust-skallet: vindu, HTTP-plugin, nøkkelring (src/lib.rs),
-                              skjermtid og bakgrunnsjobb (src/screen.rs)
+                              skjermtid og bakgrunnsjobb (src/screen.rs),
+                              klokkeappene over USB (src/watch.rs, filene i klokkeapper/)
   skjermtid/                  Rust-bibliotek som leser skjermtid fra Biome, + kommandolinje
+  klokke/                     Rust-bibliotek for filer på klokka over USB (MTP), + kommandolinje
   vite.config.ts              utviklingsserver, proxy til Garmin
 ```
 
@@ -198,10 +204,12 @@ Hendelsestypene står i `klokke/dagbok/source/Hendelser.mc` og `garmin_graf/fit.
 
 #### Installasjon (én gang)
 
-1. Installer verktøyene med [mise](https://mise.jdx.dev/): `mise install` (Java 17, uv, en kommandolinjeversjon av SDK Manager og OpenMTP, se `mise.toml`). Les og godta lisensavtalen (`mise run klokke:avtale`, deretter `connect-iq-sdk-manager agreement accept --agreement-hash=<hash>`), logg inn (`connect-iq-sdk-manager login`, åpner Garmins innlogging i nettleseren) og last ned SDK og enhetsfil med `mise run klokke:sdk`. Alternativt: last ned [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/) med grafisk grensesnitt, installer nyeste SDK og enheten *Forerunner 955*.
-2. Bygg begge appene: `mise run klokke:bygg` (eller `./klokke/bygg.sh`). Alle `klokke:`-oppgavene tar valgfritt et appnavn, f.eks. `mise run klokke:installer dagbok`. Appnavnet kan fullføres med Tab (fish får mise-fullføring fra Homebrew automatisk; i zsh/bash, se `mise completion --help`). Skriptet lager en utviklernøkkel i `~/.config/garmin/connectiq-developer-key.der` første gang. Nøkkelen skal ikke inn i git.
+Vil du bare bruke appene, installerer du dem fra Helsegraf-appen (se [Klokkeappene](#5-klokkeappene)). Stegene under er for å endre og bygge dem selv.
+
+1. Installer verktøyene med [mise](https://mise.jdx.dev/): `mise install` (Java 17, Rust, uv og en kommandolinjeversjon av SDK Manager, se `mise.toml`). Les og godta lisensavtalen (`mise run klokke:avtale`, deretter `connect-iq-sdk-manager agreement accept --agreement-hash=<hash>`), logg inn (`connect-iq-sdk-manager login`, åpner Garmins innlogging i nettleseren) og last ned SDK og enhetsfil med `mise run klokke:sdk`. Alternativt: last ned [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/) med grafisk grensesnitt, installer nyeste SDK og enheten *Forerunner 955*.
+2. Bygg begge appene: `mise run klokke:bygg` (eller `./klokke/bygg.sh`). Alle `klokke:`-oppgavene tar valgfritt et appnavn, f.eks. `mise run klokke:installer dagbok`. Appnavnet kan fullføres med Tab (fish får mise-fullføring fra Homebrew automatisk; i zsh/bash, se `mise completion --help`). Skriptet lager en utviklernøkkel i `~/.config/garmin/connectiq-developer-key.der` første gang. Nøkkelen skal ikke inn i git. Byggingen kopierer også `.prg`-filene til `app/src-tauri/klokkeapper/`, som Helsegraf-appen bygger inn. Commit dem når appene er endret, så får neste versjon av appen dem med (filene inneholder bare signaturen, ikke nøkkelen).
 3. Test i simulatoren (valgfritt): `mise run klokke:sim treningslogg` eller `mise run klokke:sim dagbok`.
-4. Koble klokka til med USB og kjør `mise run klokke:installer`. Det bygger appene og kopierer dem til `GARMIN/APPS` på klokka (klokka flytter dem inn i sitt eget lager, så filene forsvinner fra mappa). Mac ser ikke klokka som disk, så skriptet `klokke/mtp.py` bruker MTP-biblioteket som følger med OpenMTP (installert isolert av `mise install`). Koble fra, så ligger appene i aktivitetslista. Andre kommandoer: `mise run klokke:avinstaller` sletter appene, `mise run klokke:logg` henter krasjlogger til `tmp/klokke-logg`, og `python3 klokke/mtp.py ls GARMIN/APPS` lister filer. Står OpenMTP og blar i klokka samtidig, kan den holde den opptatt. Vil du heller bla i filene selv: `mise run openmtp`.
+4. Koble klokka til med USB og kjør `mise run klokke:installer`. Det bygger appene og kopierer dem til `GARMIN/APPS` på klokka (klokka flytter dem inn i sitt eget lager, så filene forsvinner fra mappa). Mac ser ikke klokka som disk (den er en MTP-enhet, som en Android-telefon), så filene kopieres med `app/klokke`, et lite Rust-program oppå [mtp-rs](https://github.com/vdavid/mtp-rs) (MTP i ren Rust, ingen libmtp eller OpenMTP). Det er det samme Helsegraf-appen bruker. Koble fra, så ligger appene i aktivitetslista. Andre kommandoer: `mise run klokke:avinstaller` sletter appene, `mise run klokke:logg` henter krasjlogger til `tmp/klokke-logg`, og `mise run klokke:filer GARMIN/APPS` lister filer. Har et annet program (OpenMTP, Garmin Express) klokka åpen, kan det holde den opptatt.
 
 Appen må ikke publiseres i Connect IQ Store for å virke. Vil du slippe USB ved oppdateringer, kan den lastes opp som en beta-app som bare du ser.
 
@@ -308,7 +316,7 @@ Appen gjør alt dette selv. Kommandolinja (og GitHub Pages) skriver resultatet s
 | `garmin_graf/skjermtid.py` | Leser skjermtid for iPhone og Mac fra kopien av Biome og lager sammendrag per dag |
 | `skjermtid/` | Python-versjonens kopieringsprogram (`kopi.swift`) og `installer.sh` for launchd-jobben. Appen bruker `app/skjermtid` i stedet |
 | `garmin_graf/fit.py` | Laster ned og leser FIT-filer fra klokkeappene (øvelser med tid per øvelse, Dagbok-hendelser) |
-| `klokke/` | Connect IQ-appene *Treningslogg* og *Dagbok* (Monkey C), byggeskriptet `bygg.sh` og `mtp.py` for filoverføring over USB |
+| `klokke/` | Connect IQ-appene *Treningslogg* og *Dagbok* (Monkey C) og byggeskriptet `bygg.sh`. Filoverføringen over USB ligger i `app/klokke` |
 | `garmin_graf/demo.py` | Syntetiske data i samme form som API-et |
 | `garmin_graf/cli.py` | Kommandoene `fetch`, `build`, `update`, `demo`, `serve` |
 | `garmin_graf/server.py` | Lokal webserver med API for å lese og skrive `events.csv` (`GET`/`PUT /api/events`) |
@@ -330,7 +338,8 @@ mise run test
 kjører alle testene mot fiktive testdata i `tests/fixtures/`, først mot Python-versjonen og så mot
 den nye appen (`mise run test:python` / `mise run test:ts` for én av dem). Tar under et halvt minutt,
 uten å røre dine egne data eller kontakte Garmin. For appen testes også innlogging, henting via
-Vite-proxyen, lagring og CSV-import/-eksport (`tests/spec/app.spec.ts`). Testene sammenligner byggeresultatet med en fasit i
+Vite-proxyen, lagring, CSV-import/-eksport og klokkepanelet (`tests/spec/app.spec.ts`). Rust-testene
+(`mise run test:rust`) kjører USB-overføringen mot en virtuell klokke, en mappe på disken. Testene sammenligner byggeresultatet med en fasit i
 `tests/expected/`, henter fra et falskt Garmin-API og klikker seg gjennom siden i Chromium. De er
 skrevet som spesifikasjon, slik at en ny implementasjon kan testes med de samme testene. Se
 [tests/README.md](tests/README.md) for hvordan de henger sammen og hvordan du endrer testdata.

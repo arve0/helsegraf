@@ -5,7 +5,7 @@ import { demoData } from "./core/demo.ts";
 import { cleanEvents, csvHeader, type Event, parseEventsCsv, toEventsCsv } from "./core/events.ts";
 import { Garmin, GarminError, type TokenCache } from "./core/garmin.ts";
 import { sync } from "./core/sync.ts";
-import { apiKey, http, isTauri, type ScreenStatus, screenTime } from "./platform.ts";
+import { apiKey, http, isTauri, type ScreenStatus, screenTime, watch, type WatchStatus } from "./platform.ts";
 import type { Period } from "./core/screen.ts";
 import { IdbStore, kv } from "./store.ts";
 import { start } from "./ui/app.js";
@@ -175,6 +175,61 @@ async function setupScreenTime(): Promise<Period[] | null> {
   return status.total ? st.periods() : null;
 }
 
+/** Panelet «Klokkeapper»: installer Treningslogg og Dagbok på klokka over USB (bare i Tauri). */
+async function setupWatch(): Promise<void> {
+  const w = watch;
+  if (!w) return; // Nettleseren har ikke USB-tilgang.
+  $("#watch-panel").hidden = false;
+  $("#watch-help").innerHTML =
+    "<b>Treningslogg</b> logger løse treningsøkter med øvelsene du velger underveis, og <b>Dagbok</b> registrerer hendelser " +
+    "som hodepine, trøtthet og alkohol rett fra klokka. Begge havner i grafene her etter neste oppdatering fra Garmin. " +
+    "Appene er bygget for Forerunner 955. Koble klokka til med USB-kabel og trykk «Installer». " +
+    "Lukk OpenMTP og Garmin Express først hvis de er åpne.";
+  let status: WatchStatus = await w.status();
+  let busy = false;
+  const buttons: HTMLButtonElement[] = [];
+  const button = (label: string, action: () => Promise<string>) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ghost";
+    b.textContent = label;
+    b.addEventListener("click", async () => {
+      busy = true;
+      show();
+      $("#watch-result").textContent = "Kopierer …";
+      try {
+        $("#watch-result").textContent = await action();
+      } catch (err) {
+        $("#watch-result").textContent = String(err);
+      }
+      busy = false;
+      status = await w.status();
+      show();
+    });
+    buttons.push(b);
+    $("#watch-apps").append(b);
+  };
+  button("Installer begge", () => w.install(status.apps.map((a) => a.id)));
+  for (const a of status.apps) button(`Installer ${a.name}`, () => w.install([a.id]));
+  for (const a of status.apps) button(`Fjern ${a.name}`, () => w.uninstall(a.id));
+  const show = () => {
+    $("#watch-status").textContent = status.connected
+      ? `Koblet til: ${status.connected}.`
+      : "Ingen Garmin-klokke er koblet til.";
+    for (const b of buttons) b.disabled = busy || !status.connected;
+  };
+  show();
+  // Se etter klokka mens vinduet er synlig, så knappene våkner når den kobles til.
+  setInterval(async () => {
+    if (busy || document.hidden) return;
+    const next = await w.status();
+    if (next.connected !== status.connected) {
+      status = next;
+      show();
+    }
+  }, 2000);
+}
+
 export async function startApp(): Promise<void> {
   $("#account").hidden = false;
   const key = await apiKey.get();
@@ -232,6 +287,7 @@ export async function startApp(): Promise<void> {
   });
   const demo = !!(await kv.get("demo"));
   const screen = demo ? null : await setupScreenTime();
+  await setupWatch();
   const lastSync = await kv.get<string>("lastSync");
   wireEventFiles();
   await start({

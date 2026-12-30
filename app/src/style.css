@@ -218,4 +218,6 @@ svg text.best-label { font-size: 11px; fill: var(--ink); paint-order: stroke; st
 .login-error { min-height: 1.45em; margin: 8px 0 4px; }
 .events-io { display: flex; gap: 6px; margin: -2px 0 10px; }
 /* Uten data vises bare innlogging og en kort melding. */
-.no-data .controls, .no-data .readout, .no-data main > .panel { display: none; }
+.no-data .controls, .no-data .readout, .no-data main > .panel:not(.watch-panel) { display: none; }
+.events-io .ghost:disabled { opacity: .5; cursor: default; }
+.watch-panel .events-io { flex-wrap: wrap; }

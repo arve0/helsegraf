@@ -10,6 +10,8 @@ MODUS="${1:-bygg}"
 APPER=("${@:2}")
 [[ ${#APPER[@]} -gt 0 ]] || APPER=(treningslogg dagbok)
 # Filnavnet på klokka er appnavnet med stor forbokstav: treningslogg → Treningslogg.prg
+# Filer kopieres over USB med app/klokke (MTP i Rust), det samme Helsegraf-appen bruker.
+klokke() { cargo run --quiet --manifest-path ../app/klokke/Cargo.toml -- "$@"; }
 prg() { echo "$(tr '[:lower:]' '[:upper:]' <<<"${1:0:1}")${1:1}.prg"; }
 
 for app in "${APPER[@]}"; do
@@ -17,7 +19,7 @@ for app in "${APPER[@]}"; do
 done
 
 if [[ "$MODUS" == avinstaller ]]; then
-  for app in "${APPER[@]}"; do python3 mtp.py slett "GARMIN/APPS/$(prg "$app")"; done
+  for app in "${APPER[@]}"; do klokke slett "GARMIN/APPS/$(prg "$app")"; done
   exit
 fi
 
@@ -54,6 +56,8 @@ mkdir -p bin
 for app in "${APPER[@]}"; do
   "$SDK/bin/monkeyc" -f "$app/monkey.jungle" -d "$DEVICE" -y "$KEY" -o "bin/$(prg "$app")" -w
   echo "Bygget klokke/bin/$(prg "$app")"
+  # Helsegraf-appen bygger inn denne kopien og installerer den fra panelet «Klokkeapper».
+  cp "bin/$(prg "$app")" "../app/src-tauri/klokkeapper/$(prg "$app")"
 done
 
 case "$MODUS" in
@@ -75,6 +79,6 @@ case "$MODUS" in
     open "$SDK/bin/ConnectIQ.app"
     wait $MD ;;
   installer)
-    for app in "${APPER[@]}"; do python3 mtp.py send "bin/$(prg "$app")" GARMIN/APPS; done ;;
+    for app in "${APPER[@]}"; do klokke send "bin/$(prg "$app")" GARMIN/APPS; done ;;
   *) echo "Ukjent valg: $MODUS (bygg, sim, installer, avinstaller)"; exit 1 ;;
 esac

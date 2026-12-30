@@ -1,0 +1,28 @@
+[package]
+name = "klokke"
+version = "0.1.0"
+description = "Kopierer filer til og fra Garmin-klokka over USB (MTP), f.eks. Connect IQ-apper til GARMIN/APPS"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "klokke"
+path = "src/main.rs"
+
+[features]
+# En «klokke» som er en vanlig mappe på disken. Brukes av testene og for å prøve
+# appen uten klokke (GG_KLOKKE_VIRTUELL=<mappe>).
+virtuell = ["mtp-rs/virtual-device"]
+
+[dependencies]
+# MTP i ren Rust (over nusb): ingen libmtp/libusb, virker på macOS, Windows og Linux.
+mtp-rs = "0.43"
+bytes = "1"
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+mtp-rs = { version = "0.43", features = ["virtual-device"] }

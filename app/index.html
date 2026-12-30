@@ -155,6 +155,14 @@
     <label class="ctl check" id="screen-auto-label" hidden><input type="checkbox" id="screen-auto"> Samle inn hver 6. time, også når appen er lukket</label>
   </section>
 
+  <section class="panel watch-panel" id="watch-panel" hidden aria-labelledby="watch-title">
+    <h2 id="watch-title">Klokkeapper</h2>
+    <p class="muted small" id="watch-help"></p>
+    <p class="small" id="watch-status" aria-live="polite"></p>
+    <div class="events-io" id="watch-apps"></div>
+    <p class="small" id="watch-result" aria-live="polite"></p>
+  </section>
+
   <p class="panel muted small about">Helsescoren er appens egen formel, ikke et tall fra Garmin. Trykk ⓘ ved «Helsescore» for detaljer. Dette er et verktøy for egen refleksjon, ikke en medisinsk vurdering.</p>
 </main>
 <script type="module" src="/src/main.ts"></script>

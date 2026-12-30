@@ -16,3 +16,4 @@ dist/
 app/src-tauri/target/
 app/src-tauri/gen/
 app/skjermtid/target/
+app/klokke/target/

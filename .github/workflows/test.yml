@@ -18,9 +18,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Typesjekk
         run: npx tsc -p .
-      # Rust-biblioteket for skjermtid (app/skjermtid). Rust er forhåndsinstallert på GitHub sine Linux-maskiner.
-      - name: Enhetstester i Rust
-        run: cargo test --quiet --manifest-path app/skjermtid/Cargo.toml
+      # Rust-bibliotekene for skjermtid og klokka (MTP mot en virtuell klokke). Rust er
+      # forhåndsinstallert på GitHub sine Linux-maskiner. Tauri-skallet testes lokalt (mise run test:rust).
+      - name: Tester i Rust
+        run: |
+          cargo test --quiet --manifest-path app/skjermtid/Cargo.toml
+          cargo test --quiet --manifest-path app/klokke/Cargo.toml --features virtuell
       - name: Tester mot Python-versjonen
         run: npx playwright test
       - name: Tester mot TypeScript/Tauri-versjonen

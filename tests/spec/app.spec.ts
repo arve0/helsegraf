@@ -35,6 +35,8 @@ test("første gang vises innlogging, og feil nøkkel gir en forståelig melding"
   await openApp(page);
   await expect(page.getByRole("heading", { name: "Koble til Garmin" })).toBeVisible();
   await expect(page.locator("#charts")).toContainText("Logg inn med den personlige API-nøkkelen");
+  // Klokkeappene kan bare installeres fra Tauri-appen (nettleseren har ikke USB).
+  await expect(page.locator("#watch-panel")).toBeHidden();
   await login(page, "feil-nokkel");
   await expect(page.getByRole("alert")).toContainText("Nøkkelen er ugyldig eller utløpt");
   await expect(page.getByRole("heading", { name: "Koble til Garmin" })).toBeVisible();
@@ -139,4 +141,50 @@ test("demodata kan prøves uten nøkkel, og forsvinner når du logger inn", asyn
   await login(page);
   await expect(page.locator("#subtitle")).toContainText("1. jan. 2026 – 30. apr. 2026", { timeout: 30_000 });
   await expect(page.locator("#demo-badge")).toBeHidden();
+});
+
+test("klokkeappene installeres fra Tauri-appen når klokka kobles til", async ({ page }) => {
+  // Later som siden kjører i Tauri. Rust-kommandoene (watch.rs) svarer som en klokke som
+  // kobles til underveis; selve USB-overføringen testes mot en virtuell klokke i app/klokke.
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    const calls: unknown[] = [];
+    w.__calls = calls;
+    w.__klokke = null;
+    const apps = [{ id: "treningslogg", name: "Treningslogg", size: 1 }, { id: "dagbok", name: "Dagbok", size: 1 }];
+    const answers: Record<string, (a: Record<string, unknown>) => unknown> = {
+      api_key_get: () => null,
+      screen_time_status: () => ({ supported: false, access: false, auto: false, total: 0, last: null }),
+      watch_status: () => ({ connected: w.__klokke, apps }),
+      watch_install: (a) => `${(a.apps as string[]).join(" og ")} er kopiert til ${w.__klokke}.`,
+      watch_uninstall: (a) => { throw `Fant ikke ${a.app}`; },
+    };
+    w.__TAURI_INTERNALS__ = {
+      invoke: async (cmd: string, args: Record<string, unknown>) => {
+        calls.push([cmd, args]);
+        if (!answers[cmd]) throw `ukjent kommando ${cmd}`;
+        return answers[cmd](args);
+      },
+      transformCallback: () => 0,
+    };
+  });
+  await page.goto("/");
+  const panel = page.locator("#watch-panel");
+  // Synlig også før innlogging, når det ikke finnes data.
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText("Ingen Garmin-klokke er koblet til.");
+  const all = panel.getByRole("button", { name: "Installer begge" });
+  await expect(all).toBeDisabled();
+
+  await page.evaluate(() => { (window as unknown as Record<string, unknown>).__klokke = "Forerunner 955"; });
+  await expect(panel).toContainText("Koblet til: Forerunner 955.", { timeout: 5000 });
+  await all.click();
+  await expect(panel.locator("#watch-result")).toHaveText("treningslogg og dagbok er kopiert til Forerunner 955.");
+  await panel.getByRole("button", { name: "Installer Dagbok" }).click();
+  await expect(panel.locator("#watch-result")).toHaveText("dagbok er kopiert til Forerunner 955.");
+  await panel.getByRole("button", { name: "Fjern Treningslogg" }).click();
+  await expect(panel.locator("#watch-result")).toHaveText("Fant ikke treningslogg");
+  const installs = await page.evaluate(() =>
+    ((window as unknown as Record<string, unknown[][]>).__calls).filter((c) => c[0] === "watch_install").map((c) => c[1]));
+  expect(installs).toEqual([{ apps: ["treningslogg", "dagbok"] }, { apps: ["dagbok"] }]);
 });
