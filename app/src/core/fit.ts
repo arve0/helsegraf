@@ -119,7 +119,7 @@ export function watchEvents(activities: Activity[], fits: FitFile[]): Event[] {
 
 // ---------- Dagbok ----------
 
-const DAGBOK_CODES: Record<string, string> = { h: "headache", t: "fatigue", a: "alcohol", v: "wakeup", r: "travel" };
+const DAGBOK_CODES: Record<string, string> = { h: "headache", t: "fatigue", a: "alcohol", v: "wakeup", r: "travel", e: "event" };
 // Reise: verdien er kategori × 100 + antall dager (samme som klokke/dagbok/source/Hendelser.mc).
 const TRAVEL_KINDS: Record<number, string> = { 1: "Hytta", 2: "Familie", 3: "Hotell", 4: "Annet" };
 
@@ -154,10 +154,15 @@ export function allDagbokEvents(fits: FitFile[], keep?: Set<string>): DagbokEven
 
 export const dagbokIds = (fits: FitFile[]): Set<string> => new Set(fits.filter((f) => f.info?.app === "dagbok").map((f) => f.id));
 
-/** Reiser fra Dagbok som hendelser i kategori «reise». */
-export function dagbokTrips(fits: FitFile[], keep?: Set<string>): Event[] {
+/** Reiser (kategori «reise») og egne hendelser (kategori «annet», én dag) fra Dagbok. */
+export function dagbokCalendar(fits: FitFile[], keep?: Set<string>): Event[] {
   const out: Event[] = [];
   for (const e of allDagbokEvents(fits, keep)) {
+    if (e.kind === "event") {
+      const day = osloDate(e.time);
+      out.push({ start: day, end: day, category: "annet", label: e.text ?? "Hendelse", watch: true });
+      continue;
+    }
     if (e.kind !== "travel") continue;
     const kind = Math.floor(e.value / 100), n = e.value % 100;
     const start = osloDate(e.time);

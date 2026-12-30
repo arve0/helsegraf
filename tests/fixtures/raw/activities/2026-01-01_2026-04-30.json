@@ -456,6 +456,20 @@
   "aerobicTrainingEffect": 2.8
  },
  {
+  "activityId": 900010,
+  "activityName": "Ny sykkel",
+  "startTimeLocal": "2026-03-08 01:30:00",
+  "startTimeGMT": "2026-03-08 00:30:00",
+  "activityType": {
+   "typeId": 1,
+   "typeKey": "other",
+   "parentTypeId": 17
+  },
+  "duration": 2.0,
+  "elapsedDuration": 2.0,
+  "movingDuration": 2.0
+ },
+ {
   "activityId": 700072,
   "activityName": "Løping",
   "startTimeLocal": "2026-03-14 17:15:00",

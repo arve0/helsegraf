@@ -54,7 +54,7 @@ test("innlogging henter alt fra Garmin og viser grafene, perioder og klokkehende
   expect(garmin.requests.length).toBeGreaterThan(20);
   expect(garmin.requests.every((r) => r.origin === undefined)).toBe(true);
   const downloads = garmin.requests.filter((r) => r.path.startsWith("/download-service/"));
-  expect(downloads).toHaveLength(12);
+  expect(downloads).toHaveLength(13);
 });
 
 test("en avbrutt første henting fortsetter når appen åpnes igjen", async ({ page }) => {
@@ -106,7 +106,7 @@ test("hendelser: importer events.csv, rediger i appen, og eksporter", async ({ p
   await page.locator("#import-csv").setInputFiles(path.join(FIXTURES, "events.csv"));
   const rows = page.locator("#events-table tbody tr");
   await expect(rows.filter({ hasText: "Påske, på fjellet" })).toContainText("appen");
-  await expect(rows).toHaveCount(7);
+  await expect(rows).toHaveCount(8);
 
   // Importerer du samme fil igjen, blir det ikke dobbelt.
   await page.locator("#import-csv").setInputFiles(path.join(FIXTURES, "events.csv"));
@@ -131,6 +131,7 @@ test("hendelser: importer events.csv, rediger i appen, og eksporter", async ({ p
   // Klokkehendelsene kommer fra Garmin og eksporteres ikke.
   expect(csv).not.toContain("Hytta");
   expect(csv).not.toContain("Bryllup");
+  expect(csv).not.toContain("Ny sykkel");
 });
 
 test("skjermtid kan importeres fra perioder.json", async ({ page }) => {

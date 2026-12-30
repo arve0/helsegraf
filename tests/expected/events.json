@@ -54,6 +54,13 @@
   ]
  },
  {
+  "start": "2026-03-07",
+  "end": "2026-03-07",
+  "category": "annet",
+  "label": "Ny sykkel",
+  "watch": true
+ },
+ {
   "start": "2026-03-19",
   "end": "2026-03-21",
   "category": "reise",

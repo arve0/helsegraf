@@ -6,7 +6,7 @@ module Hendelser {
 
     //! [kode, navn, nivåer]. Hvert nivå er [tekst, verdi] eller [tekst, verdi, beskrivelse].
     //! Beskrivelsen vises når du blir stående på nivået. Uten nivåer: verdi 1.
-    //! Våknet og Reise har egen tekst: det siste nivået lar deg skrive den, og tekster du
+    //! Våknet, Reise og Hendelse har egen tekst: det siste nivået lar deg skrive den, og tekster du
     //! har brukt før (Lager.egne) vises rett over det.
     function typer() as Array<Array> {
         return [
@@ -25,19 +25,23 @@ module Hendelser {
             // Reise: verdien er kategori × 100 + antall dager, f.eks. 203 = familie i 3 dager.
             // «Annet»: du skriver beskrivelsen selv (sendes etter kolon, se Lager.kod).
             ["r", "Reise", [["Hytta", 1], ["Familie", 2], ["Hotell", 3],
-                            ["Annet", REISE_ANNET, "Skriv inn beskrivelsen selv, f.eks. jobbreise"]]]
+                            ["Annet", REISE_ANNET, "Skriv inn beskrivelsen selv, f.eks. jobbreise"]]],
+            // Hendelse: hva som helst, du gir den navn selv. Uten tidligere navn går du
+            // rett til tastaturet (se HovedDelegate).
+            ["e", "Hendelse", [["Ny hendelse", NY_HENDELSE, "Skriv inn hva som skjedde, f.eks. flyttet eller ny jobb"]]]
         ];
     }
 
     const MAKS_DAGER = 14;
     const REISE_ANNET = 4;
     const NY_ARSAK = 2;      // bare menyvalget; oppvåkning lagres alltid med verdi 1
+    const NY_HENDELSE = 1;   // hendelse lagres alltid med verdi 1 og navnet som tekst
     const EGEN_ID = 1000;    // menyvalg for tidligere tekster: EGEN_ID + plass i lista
     const MAKS_TEGN = 40;   // beskrivelsen må få plass i FIT-feltet (Lager.MAKS_BYTES, æøå tar 2 byte)
 
     //! Har typen egen tekst (siste nivå er «skriv selv»)?
     function harFritekst(kode as String) as Boolean {
-        return kode.equals("r") || kode.equals("v");
+        return kode.equals("r") || kode.equals("v") || kode.equals("e");
     }
 
     //! Nivåene i menyen, med tidligere tekster satt inn før «skriv selv».
@@ -72,6 +76,7 @@ module Hendelser {
     function tekst(kode as String, verdi as Number, fritekst as String?) as String {
         var t = type(kode);
         if (t == null) { return kode + verdi; }
+        if (kode.equals("e")) { return fritekst != null ? "Hendelse: " + fritekst : "Hendelse"; }
         if (kode.equals("r")) {
             var d = verdi % 100;
             var hva = fritekst != null ? fritekst : nivanavn(t, verdi / 100);
@@ -84,6 +89,7 @@ module Hendelser {
     //! Kort navn på aktiviteten i Garmin Connect, så den er lett å finne og slette:
     //! «Hodepine lett», «Veldig trøtt», «Alkohol 3 enh.», «Våknet 03:10», «Hytta 4 dager».
     //! Garmin anbefaler maks 15 tegn. Reise med egen beskrivelse: «Bryllup i Åle 2 d».
+    //! Hendelse: navnet, forkortet til 15 tegn.
     function navn(kode as String, verdi as Number, tid as Number, fritekst as String?) as String {
         var t = type(kode);
         if (t == null) { return "Dagbok"; }
@@ -91,6 +97,9 @@ module Hendelser {
         if (kode.equals("t")) { return nivanavn(t, verdi); }
         if (kode.equals("a")) { return "Alkohol " + verdi + " enh."; }
         if (kode.equals("v")) { return "Våknet " + klokkeslett(tid); }
+        if (kode.equals("e") && fritekst != null) {
+            return fritekst.length() > 15 ? fritekst.substring(0, 15) as String : fritekst;
+        }
         if (kode.equals("r")) {
             var d = verdi % 100;
             if (fritekst != null) {

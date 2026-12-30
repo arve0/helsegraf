@@ -125,6 +125,7 @@ test.describe("Dagbok (klokkeappen)", () => {
 
   test("reise med egen beskrivelse (Reise → Annet) bruker beskrivelsen", () => {
     expect(events).toContainEqual({ start: "2026-04-02", end: "2026-04-03", category: "reise", label: "Bryllup, Ålesund (2 dager)", watch: true });
+    expect(events).toContainEqual({ start: "2026-03-07", end: "2026-03-07", category: "annet", label: "Ny sykkel", watch: true });
   });
 
   test("Dagbok-aktivitetene holdes utenfor activities.json", () => {

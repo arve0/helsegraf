@@ -55,6 +55,10 @@ class HovedDelegate extends WatchUi.Menu2InputDelegate {
             var t = Hendelser.type(id as String) as Array;
             var kode = t[0] as String;
             var nivaer = Hendelser.menynivaer(kode);
+            if (kode.equals("e") && nivaer.size() == 1) {
+                visTastatur(kode);   // ingen tidligere hendelser: rett til tastaturet
+                return;
+            }
             if (nivaer.size() == 0) {
                 registrer(kode, 1, 0, null);   // typer uten nivåer registreres med en gang
                 return;
@@ -173,10 +177,9 @@ class NivaDelegate extends WatchUi.Menu2InputDelegate {
             medFritekst(_kode, _egne[verdi - Hendelser.EGEN_ID]);
             return;
         }
-        if ((_kode.equals("r") && verdi == Hendelser.REISE_ANNET) || (_kode.equals("v") && verdi == Hendelser.NY_ARSAK)) {
-            var mottaker = new Fritekst(_kode);
-            var view = new TastaturView(Hendelser.MAKS_TEGN, mottaker.method(:ferdig));
-            WatchUi.pushView(view, new TastaturDelegate(view), WatchUi.SLIDE_LEFT);
+        if ((_kode.equals("r") && verdi == Hendelser.REISE_ANNET) || (_kode.equals("v") && verdi == Hendelser.NY_ARSAK)
+            || _kode.equals("e")) {
+            visTastatur(_kode);
             return;
         }
         if (_kode.equals("v")) {
@@ -187,16 +190,26 @@ class NivaDelegate extends WatchUi.Menu2InputDelegate {
     }
 }
 
-//! Videre med en egen tekst: reise spør når den startet og hvor lenge; våknet registreres nå.
+//! Skriv en ny tekst på tastaturet (Tastatur.mc).
+function visTastatur(kode as String) as Void {
+    var mottaker = new Fritekst(kode);
+    var view = new TastaturView(Hendelser.MAKS_TEGN, mottaker.method(:ferdig));
+    WatchUi.pushView(view, new TastaturDelegate(view), WatchUi.SLIDE_LEFT);
+}
+
+//! Videre med en egen tekst: reise spør når den startet og hvor lenge, hendelse spør når;
+//! våknet registreres nå.
 function medFritekst(kode as String, tekst as String) as Void {
     if (kode.equals("r")) {
         visTidsmeny("r", Hendelser.REISE_ANNET, tekst);
+    } else if (kode.equals("e")) {
+        visTidsmeny("e", Hendelser.NY_HENDELSE, tekst);
     } else {
         registrer(kode, 1, 0, tekst);
     }
 }
 
-//! Ny tekst (Reise → Annet, Våknet → Ny årsak), skrevet på tastaturet (Tastatur.mc).
+//! Ny tekst (Reise → Annet, Våknet → Ny årsak, Hendelse), skrevet på tastaturet (Tastatur.mc).
 //! Teksten huskes og vises i menyen neste gang. Tom tekst: tilbake til menyen.
 class Fritekst {
 
@@ -272,7 +285,7 @@ class TidDelegate extends WatchUi.Menu2InputDelegate {
             }
             WatchUi.pushView(meny, new DagerDelegate(_verdi, minSiden, _fritekst), WatchUi.SLIDE_LEFT);
         } else {
-            registrer(_kode, _verdi, minSiden, null);
+            registrer(_kode, _verdi, minSiden, _fritekst);
         }
     }
 }

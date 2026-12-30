@@ -7,7 +7,7 @@
 // Garmin dokumenterer ikke alle feltnavn like godt, så uttrekket er tolerant: `find()`
 // leter rekursivt etter første kjente feltnavn.
 import { parseEventsCsv, type Event } from "./events.ts";
-import { type Activity, DAGBOK_NAME, dagbokFields, dagbokIds, dagbokTrips, type FitFile, parseFit, watchEvents } from "./fit.ts";
+import { type Activity, DAGBOK_NAME, dagbokFields, dagbokIds, dagbokCalendar, type FitFile, parseFit, watchEvents } from "./fit.ts";
 import { type Period, screenFields, sleepStarts } from "./screen.ts";
 import { addDays, byCode, isNum, pyRound, type Rec } from "./util.ts";
 
@@ -239,7 +239,7 @@ export function build(raw: RawData, eventsCsv = "", opts: { demo?: boolean; demo
   const activities = buildActivities(raw, fits);
   const daily = buildDaily(raw, fits, activities);
   const keep = new Set(activities.map((a) => String(a.id)));
-  let events = [...parseEventsCsv(eventsCsv), ...watchEvents(activities, fits), ...dagbokTrips(fits, keep)];
+  let events = [...parseEventsCsv(eventsCsv), ...watchEvents(activities, fits), ...dagbokCalendar(fits, keep)];
   if (opts.demo && opts.demoEventsCsv) events = events.concat(parseEventsCsv(opts.demoEventsCsv).map((e) => ({ ...e, demo: true })));
   const built = (opts.now ?? new Date()).toISOString().slice(0, 19) + "+00:00";
   return {

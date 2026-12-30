@@ -340,6 +340,7 @@ function activitiesAndFit() {
     [900007, "Hytta 3 dager", local("2026-03-20", 12, 0), "r103-1440"], // startet 19.3., 3 dager
     [900008, "Dagbok", local("2026-04-25", 21, 0), "h1-30,a2-0,x9-0"], // gammelt format, ukjent kode
     [900009, "Bryllup, Åle 2 d", local("2026-04-03", 9, 0), "r402-1440:Bryllup, Ålesund"], // egen beskrivelse, startet 2.4.
+    [900010, "Ny sykkel", local("2026-03-08", 1, 30), "e1-120:Ny sykkel"], // egen hendelse, 23:30 7.3.
   ];
   for (const [aid, name, when, text] of dagbok) {
     acts.push(activity(aid, name, "other", when, 2));
