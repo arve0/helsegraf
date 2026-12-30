@@ -24,10 +24,12 @@
   <h2 id="login-title">Koble til Garmin</h2>
   <p>Helsegraf henter dataene dine med en <b>personlig API-nøkkel</b> fra Garmin Connect. Slik lager du en:</p>
   <ol>
-    <li>Logg inn på Garmin Connect i nettleseren og gå til <b>Innstillinger → Personal API Key</b> (<code>connect.garmin.com/app/settings/personalApiToken</code>).</li>
+    <li>Logg inn på Garmin Connect og gå til <b>Innstillinger → Personal API Key</b> (<a id="key-link" href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">connect.garmin.com/app/settings/personalApiToken</a>).</li>
     <li>Velg <b>Create Key</b>, godta vilkårene og velg hvor lenge nøkkelen skal vare.</li>
-    <li>Kopier nøkkelen (den vises bare én gang) og lim den inn her.</li>
+    <li id="key-step-copy">Kopier nøkkelen (den vises bare én gang) og lim den inn her.</li>
   </ol>
+  <p id="key-auto" hidden><button type="button" id="key-open">Åpne Garmin Connect og hent nøkkelen</button>
+    <span class="muted small">Garmin åpnes i et eget vindu. Når nøkkelen vises eller du trykker kopier, fyller appen den inn og logger inn.</span></p>
   <form id="login-form" class="login-form">
     <input type="password" id="login-key" name="key" autocomplete="off" spellcheck="false" placeholder="Personlig API-nøkkel" aria-label="Personlig API-nøkkel" required>
     <button type="submit" id="login-submit">Logg inn og hent data</button>

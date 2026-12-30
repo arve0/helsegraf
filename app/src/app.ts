@@ -5,7 +5,7 @@ import { demoData } from "./core/demo.ts";
 import { cleanEvents, csvHeader, type Event, parseEventsCsv, toEventsCsv } from "./core/events.ts";
 import { Garmin, GarminError, type TokenCache } from "./core/garmin.ts";
 import { sync } from "./core/sync.ts";
-import { apiKey, http, isTauri, type ScreenStatus, screenTime, watch, type WatchStatus } from "./platform.ts";
+import { apiKey, garminKey, http, isTauri, type ScreenStatus, screenTime, watch, type WatchStatus } from "./platform.ts";
 import type { Period } from "./core/screen.ts";
 import { IdbStore, kv } from "./store.ts";
 import { start } from "./ui/app.js";
@@ -235,6 +235,20 @@ export async function startApp(): Promise<void> {
   $("#account").hidden = false;
   const key = await apiKey.get();
 
+  const gk = garminKey;
+  if (gk) {
+    // I Tauri åpnes Garmin i et eget vindu som fanger nøkkelen (se garmin_key.rs).
+    $("#key-auto").hidden = false;
+    $("#key-step-copy").textContent = "Appen fanger nøkkelen når den vises. Du kan også kopiere den og lime den inn her.";
+    const openGarmin = (ev: MouseEvent) => { ev.preventDefault(); gk.open().catch((err) => { $("#login-error").textContent = String(err); }); };
+    $("#key-link").addEventListener("click", openGarmin);
+    $("#key-open").addEventListener("click", openGarmin);
+    await gk.onKey((k) => {
+      $<HTMLInputElement>("#login-key").value = k;
+      $<HTMLFormElement>("#login-form").requestSubmit();
+    }).catch((err) => console.warn("garmin-key:", err));
+  }
+
   $("#login-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const value = $<HTMLInputElement>("#login-key").value.trim();
@@ -245,6 +259,7 @@ export async function startApp(): Promise<void> {
       // Sjekk nøkkelen før den lagres.
       await new Garmin({ apiKey: value, ...(await http()), tokenCache }).login();
       await apiKey.set(value);
+      await garminKey?.close();
       await kv.delete("demo");
       $("#login").hidden = true;
       $("#logout-btn").hidden = false;

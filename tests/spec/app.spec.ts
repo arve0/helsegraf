@@ -35,6 +35,10 @@ test("første gang vises innlogging, og feil nøkkel gir en forståelig melding"
   await openApp(page);
   await expect(page.getByRole("heading", { name: "Koble til Garmin" })).toBeVisible();
   await expect(page.locator("#charts")).toContainText("Logg inn med den personlige API-nøkkelen");
+  // Lenken til Garmins nøkkelside åpnes i ny fane; vinduet som fanger nøkkelen finnes bare i Tauri.
+  await expect(page.getByRole("link", { name: "connect.garmin.com/app/settings/personalApiToken" }))
+    .toHaveAttribute("href", "https://connect.garmin.com/app/settings/personalApiToken");
+  await expect(page.locator("#key-auto")).toBeHidden();
   // Klokkeappene kan bare installeres fra Tauri-appen (nettleseren har ikke USB).
   await expect(page.locator("#watch-panel")).toBeHidden();
   await login(page, "feil-nokkel");
@@ -154,6 +158,7 @@ test("klokkeappene installeres fra Tauri-appen når klokka kobles til", async ({
     const apps = [{ id: "treningslogg", name: "Treningslogg", size: 1 }, { id: "dagbok", name: "Dagbok", size: 1 }];
     const answers: Record<string, (a: Record<string, unknown>) => unknown> = {
       api_key_get: () => null,
+      "plugin:event|listen": () => 1,
       screen_time_status: () => ({ supported: false, access: false, auto: false, total: 0, last: null }),
       watch_status: () => ({ connected: w.__klokke, apps }),
       watch_install: (a) => `${(a.apps as string[]).join(" og ")} er kopiert til ${w.__klokke}.`,
@@ -187,4 +192,41 @@ test("klokkeappene installeres fra Tauri-appen når klokka kobles til", async ({
   const installs = await page.evaluate(() =>
     ((window as unknown as Record<string, unknown[][]>).__calls).filter((c) => c[0] === "watch_install").map((c) => c[1]));
   expect(installs).toEqual([{ apps: ["treningslogg", "dagbok"] }, { apps: ["dagbok"] }]);
+});
+
+test("i Tauri hentes nøkkelen fra Garmin-vinduet og fylles inn", async ({ page }) => {
+  // Etterligner Tauri: «garmin_key_open» åpner Garmin-vinduet, og Rust sender hendelsen
+  // «garmin-key» når nøkkelen er fanget (garmin_key.rs).
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    const calls: string[] = [];
+    const callbacks: Record<number, (e: unknown) => void> = {};
+    let next = 1;
+    w.__calls = calls;
+    w.__emit = (event: string, payload: unknown) => {
+      for (const cb of Object.values(callbacks)) cb({ event, payload, id: 1 });
+    };
+    w.__TAURI_INTERNALS__ = {
+      transformCallback: (cb: (e: unknown) => void) => { const id = next++; callbacks[id] = cb; return id; },
+      invoke: async (cmd: string) => {
+        calls.push(cmd);
+        if (cmd === "api_key_get") return null;
+        if (cmd === "screen_time_status") return { supported: false, access: false, auto: false, total: 0, last: null };
+        if (cmd === "watch_status") return { connected: null, apps: [] };
+        if (cmd === "garmin_key_open" || cmd === "plugin:event|listen") return 1;
+        throw `ikke tilgjengelig i testen: ${cmd}`;
+      },
+    };
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Åpne Garmin Connect og hent nøkkelen" }).click();
+  await page.getByRole("link", { name: "connect.garmin.com/app/settings/personalApiToken" }).click();
+  const calls = () => page.evaluate(() => (window as unknown as Record<string, string[]>).__calls);
+  await expect.poll(async () => (await calls()).filter((c) => c === "garmin_key_open").length).toBe(2);
+
+  await page.evaluate(() => (window as unknown as Record<string, (e: string, p: string) => void>).__emit("garmin-key", "fanget-nokkel"));
+  await expect(page.getByLabel("Personlig API-nøkkel")).toHaveValue("fanget-nokkel");
+  // Innloggingen startet med den fangede nøkkelen (Garmin-kallet går via HTTP-pluginen, som testen ikke har).
+  await expect(page.locator("#login-error")).not.toBeEmpty();
+  expect(await calls()).toContain("plugin:http|fetch");
 });

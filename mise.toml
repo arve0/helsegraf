@@ -131,11 +131,11 @@ env = { GG_IMPL = "ts" }
 run = ["npx playwright install chromium", "npx tsc -p .", { task = "test:rust" }, "npx playwright test"]
 
 [tasks."test:rust"]
-description = "Rust-testene: skjermtid, klokke (mot en virtuell klokke) og klokkekommandoene i appen"
+description = "Rust-testene: skjermtid, klokke (mot en virtuell klokke), klokkekommandoene og nøkkelfangsten i appen"
 run = [
   "cargo test --quiet --manifest-path app/skjermtid/Cargo.toml",
   "cargo test --quiet --manifest-path app/klokke/Cargo.toml --features virtuell",
-  "cargo test --quiet --manifest-path app/src-tauri/Cargo.toml --features virtuell-klokke --test watch",
+  "cargo test --quiet --manifest-path app/src-tauri/Cargo.toml --features virtuell-klokke",
 ]
 
 [tasks."test:testdata"]

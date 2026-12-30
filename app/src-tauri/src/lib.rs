@@ -3,10 +3,12 @@
 //!
 //! - HTTP til Garmin uten CORS-sperre (tauri-plugin-http, avgrenset til Garmins domene
 //!   i capabilities/default.json).
-//! - Lagrer den personlige API-nøkkelen i operativsystemets nøkkelring.
+//! - Lagrer den personlige API-nøkkelen i operativsystemets nøkkelring, og kan hente den
+//!   fra Garmin Connect i et eget vindu (garmin_key.rs).
 //! - Samler inn skjermtid fra macOS (screen.rs), også i bakgrunnen.
 //! - Installerer klokkeappene på Garmin-klokka over USB (watch.rs).
 
+pub mod garmin_key;
 pub mod screen;
 pub mod watch;
 
@@ -45,6 +47,16 @@ fn api_key_delete() -> Result<(), String> {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(e) => Err(e.to_string()),
     }
+}
+
+#[tauri::command]
+fn garmin_key_open(app: tauri::AppHandle) -> Result<(), String> {
+    garmin_key::open(&app)
+}
+
+#[tauri::command]
+fn garmin_key_close(app: tauri::AppHandle) {
+    garmin_key::close(&app)
 }
 
 #[tauri::command]
@@ -95,6 +107,8 @@ pub fn run() {
             api_key_get,
             api_key_set,
             api_key_delete,
+            garmin_key_open,
+            garmin_key_close,
             screen_time_status,
             screen_time_collect,
             screen_time_periods,

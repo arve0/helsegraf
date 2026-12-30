@@ -34,6 +34,21 @@ export const apiKey = {
   delete: (): Promise<unknown> => (isTauri ? invoke("api_key_delete") : kv.delete("apiKey")),
 };
 
+/**
+ * «Hent nøkkel fra Garmin» (bare Tauri): Garmin Connect i et eget vindu; nøkkelen kommer
+ * tilbake som hendelsen «garmin-key» når den vises eller kopieres (src-tauri/src/garmin_key.rs).
+ */
+export const garminKey = isTauri
+  ? {
+      open: () => invoke<void>("garmin_key_open"),
+      close: () => invoke<void>("garmin_key_close"),
+      onKey: async (fn: (key: string) => void) => {
+        const { listen } = await import("@tauri-apps/api/event");
+        return listen<string>("garmin-key", (e) => fn(e.payload));
+      },
+    }
+  : null;
+
 // ---------- Skjermtid (bare Tauri; innsamlingen bare på Mac) ----------
 
 export type ScreenStatus = { supported: boolean; access: boolean; auto: boolean; total: number; last: number | null };

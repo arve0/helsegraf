@@ -18,6 +18,8 @@ Appen er ikke signert med et Apple-sertifikat ennå. På Mac sier macOS derfor a
 
 ### 2. Lag en personlig API-nøkkel hos Garmin
 
+**Enklest:** trykk **Åpne Garmin Connect og hent nøkkelen** på innloggingssiden i appen. Garmin Connect åpnes i et eget vindu; logg inn, velg *Create Key* og godta vilkårene. Når nøkkelen vises (eller du trykker kopier), fyller appen den inn, logger inn og lukker vinduet. Garmin-vinduet har ingen tilgang til resten av appen: et lite skript ser etter nøkkelen på Garmins side og gir den til appen, som sjekker den hos Garmin før den lagres. Virker det ikke (f.eks. hvis Garmin endrer siden), kopier og lim inn selv:
+
 1. Logg inn på [Garmin Connect](https://connect.garmin.com) i nettleseren.
 2. Gå til **Innstillinger → Personal API Key** (`connect.garmin.com/app/settings/personalApiToken`).
 3. Velg **Create Key**, godta vilkårene og velg varighet (30 dager, 90 dager, 180 dager eller 1 år).
@@ -32,7 +34,7 @@ Start Helsegraf, lim inn nøkkelen og trykk **Logg inn og hent data**. Appen sje
 - **Nøkkelen utløper** etter perioden du valgte (maks 1 år). Da sier appen fra at nøkkelen er ugyldig eller utløpt. Lag en ny i Garmin Connect og logg inn med den.
 - **Prøv med demodata** på innloggingssiden viser 2 år med syntetiske data, uten nøkkel.
 
-Rådataene, hendelsene og tokenet lagres i appens lokale lager (IndexedDB i appens datamappe). Appen kontakter bare `personal.connectapi.garmin.com`.
+Rådataene, hendelsene og tokenet lagres i appens lokale lager (IndexedDB i appens datamappe). Appen henter data bare fra `personal.connectapi.garmin.com` (Garmin-vinduet for å lage nøkkel viser Garmin Connect sine egne sider).
 
 ### 4. Hendelser og skjermtid i appen
 
