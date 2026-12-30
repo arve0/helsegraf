@@ -19,7 +19,15 @@ for app in "${APPER[@]}"; do
 done
 
 if [[ "$MODUS" == avinstaller ]]; then
-  for app in "${APPER[@]}"; do klokke slett "GARMIN/APPS/$(prg "$app")"; done
+  # Etter frakobling flytter klokka appene inn i sitt interne lager, som ikke kan nås over
+  # USB. Da finnes ikke fila lenger, og appen må fjernes på klokka.
+  UT=$(for app in "${APPER[@]}"; do klokke slett "GARMIN/APPS/$(prg "$app")"; done)
+  echo "$UT"
+  if grep -q "^Fantes ikke" <<<"$UT"; then
+    echo
+    echo "Klokka har allerede tatt appen inn i sitt interne lager, og der kan den ikke slettes over USB."
+    echo "Fjern den på klokka: hold inne OPP-knappen (MENU), velg Aktiviteter og apper, velg appen og Fjern."
+  fi
   exit
 fi
 

@@ -43,7 +43,7 @@ usage = 'arg "[app]" help="Appen: treningslogg eller dagbok (uten: begge)" { cho
 run = "./klokke/bygg.sh installer ${usage_app:-}"
 
 [tasks."klokke:avinstaller"]
-description = "Slett klokkeappene fra klokka over USB"
+description = "Slett klokkeappene som venter i GARMIN/APPS (installerte apper fjernes på klokka)"
 usage = 'arg "[app]" help="Appen: treningslogg eller dagbok (uten: begge)" { choices "treningslogg" "dagbok" }'
 run = "./klokke/bygg.sh avinstaller ${usage_app:-}"
 

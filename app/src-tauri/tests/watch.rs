@@ -23,8 +23,6 @@ fn installerer_de_innebygde_klokkeappene() {
         assert_eq!(fs::read(dir.join("GARMIN/APPS/Dagbok.prg")).unwrap(), built);
         assert!(dir.join("GARMIN/APPS/Treningslogg.prg").exists());
 
-        assert_eq!(watch::uninstall("dagbok".into()).await.unwrap(), "Dagbok er slettet fra klokka.");
-        assert!(watch::uninstall("dagbok".into()).await.unwrap().starts_with("Fant ikke Dagbok.prg"));
         assert_eq!(watch::install(vec!["ukjent".into()]).await.unwrap_err(), "Ukjent klokkeapp: ukjent");
     });
 

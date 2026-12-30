@@ -184,7 +184,9 @@ async function setupWatch(): Promise<void> {
     "<b>Treningslogg</b> logger løse treningsøkter med øvelsene du velger underveis, og <b>Dagbok</b> registrerer hendelser " +
     "som hodepine, trøtthet og alkohol rett fra klokka. Begge havner i grafene her etter neste oppdatering fra Garmin. " +
     "Appene er bygget for Forerunner 955. Koble klokka til med USB-kabel og trykk «Installer». " +
-    "Lukk OpenMTP og Garmin Express først hvis de er åpne.";
+    "Lukk OpenMTP og Garmin Express først hvis de er åpne. " +
+    "Vil du fjerne en app senere, gjør du det på klokka: hold inne OPP-knappen (MENU), velg Aktiviteter og apper, velg appen og Fjern. " +
+    "(Klokka tar appene inn i sitt eget lager når du kobler fra, og der kan de ikke slettes over USB.)";
   let status: WatchStatus = await w.status();
   let busy = false;
   const buttons: HTMLButtonElement[] = [];
@@ -211,7 +213,6 @@ async function setupWatch(): Promise<void> {
   };
   button("Installer begge", () => w.install(status.apps.map((a) => a.id)));
   for (const a of status.apps) button(`Installer ${a.name}`, () => w.install([a.id]));
-  for (const a of status.apps) button(`Fjern ${a.name}`, () => w.uninstall(a.id));
   const show = () => {
     $("#watch-status").textContent = status.connected
       ? `Koblet til: ${status.connected}.`

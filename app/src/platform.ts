@@ -60,6 +60,5 @@ export const watch = isTauri
   ? {
       status: () => invoke<WatchStatus>("watch_status"),
       install: (apps: string[]) => invoke<string>("watch_install", { apps }),
-      uninstall: (app: string) => invoke<string>("watch_uninstall", { app }),
     }
   : null;

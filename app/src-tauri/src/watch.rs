@@ -3,6 +3,9 @@
 //! De ferdig bygde .prg-filene ligger i klokkeapper/ og bygges inn i programmet, så
 //! brukeren trenger verken Connect IQ SDK, Java eller OpenMTP. `mise run klokke:bygg`
 //! oppdaterer dem.
+//!
+//! Avinstallering går ikke over USB: etter frakobling flytter klokka appene inn i sitt
+//! interne lager, som MTP ikke viser. De må fjernes på klokka.
 
 use klokke::{Klokke, Target, APPS};
 use serde::Serialize;
@@ -88,17 +91,3 @@ pub async fn install(ids: Vec<String>) -> Result<String, String> {
     Ok(msg)
 }
 
-pub async fn uninstall(id: String) -> Result<String, String> {
-    let a = app(&id)?;
-    let (_, removed) = with_watch(async |k| k.delete(&format!("{APPS}/{}", a.file)).await).await?;
-    Ok(if removed {
-        format!("{} er slettet fra klokka.", a.name)
-    } else {
-        // Klokka flytter appene inn i sitt eget lager etter frakobling.
-        format!(
-            "Fant ikke {} i GARMIN/APPS. Klokka har trolig tatt den inn i sitt eget lager; \
-             fjern den da på klokka eller i Connect IQ-appen på telefonen.",
-            a.file
-        )
-    })
-}

@@ -157,7 +157,6 @@ test("klokkeappene installeres fra Tauri-appen når klokka kobles til", async ({
       screen_time_status: () => ({ supported: false, access: false, auto: false, total: 0, last: null }),
       watch_status: () => ({ connected: w.__klokke, apps }),
       watch_install: (a) => `${(a.apps as string[]).join(" og ")} er kopiert til ${w.__klokke}.`,
-      watch_uninstall: (a) => { throw `Fant ikke ${a.app}`; },
     };
     w.__TAURI_INTERNALS__ = {
       invoke: async (cmd: string, args: Record<string, unknown>) => {
@@ -182,8 +181,9 @@ test("klokkeappene installeres fra Tauri-appen når klokka kobles til", async ({
   await expect(panel.locator("#watch-result")).toHaveText("treningslogg og dagbok er kopiert til Forerunner 955.");
   await panel.getByRole("button", { name: "Installer Dagbok" }).click();
   await expect(panel.locator("#watch-result")).toHaveText("dagbok er kopiert til Forerunner 955.");
-  await panel.getByRole("button", { name: "Fjern Treningslogg" }).click();
-  await expect(panel.locator("#watch-result")).toHaveText("Fant ikke treningslogg");
+  // Avinstallering skjer på klokka; panelet forklarer hvordan i stedet for å ha en knapp som ikke virker.
+  await expect(panel.getByRole("button", { name: /Fjern/ })).toHaveCount(0);
+  await expect(panel).toContainText("Vil du fjerne en app senere, gjør du det på klokka");
   const installs = await page.evaluate(() =>
     ((window as unknown as Record<string, unknown[][]>).__calls).filter((c) => c[0] === "watch_install").map((c) => c[1]));
   expect(installs).toEqual([{ apps: ["treningslogg", "dagbok"] }, { apps: ["dagbok"] }]);

@@ -87,11 +87,6 @@ async fn watch_install(apps: Vec<String>) -> Result<String, String> {
     watch::install(apps).await
 }
 
-#[tauri::command]
-async fn watch_uninstall(app: String) -> Result<String, String> {
-    watch::uninstall(app).await
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -107,8 +102,7 @@ pub fn run() {
             screen_time_auto,
             screen_time_open_settings,
             watch_status,
-            watch_install,
-            watch_uninstall
+            watch_install
         ])
         .run(tauri::generate_context!())
         .expect("kunne ikke starte Helsegraf");
