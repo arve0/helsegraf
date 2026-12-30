@@ -51,7 +51,14 @@ export const garminKey = isTauri
 
 // ---------- Skjermtid (bare Tauri; innsamlingen bare på Mac) ----------
 
-export type ScreenStatus = { supported: boolean; access: boolean; auto: boolean; total: number; last: number | null };
+export type ScreenAttempt = { at: number; by: string; error: string | null; added: number };
+export type ScreenStatus = {
+  supported: boolean; access: boolean; auto: boolean; total: number;
+  /** Siste vellykkede innsamling (ms). */
+  last: number | null;
+  /** Siste forsøk, også mislykkede (fra appen eller bakgrunnsjobben). */
+  attempt: ScreenAttempt | null;
+};
 export type ScreenSummary = { added: number; total: number };
 
 /** Skjermtid lagret og samlet inn av Rust-delen (app/src-tauri/src/screen.rs). Null i nettleseren. */

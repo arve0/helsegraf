@@ -19,6 +19,7 @@ tauri-plugin-http = "2"
 # Credential Manager, Secret Service på Linux).
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 # Skjermtid fra macOS (Biome), delt med kommandolinjeprogrammet i app/skjermtid.
 skjermtid = { path = "../skjermtid" }
 dirs = "6"
@@ -40,5 +41,3 @@ lto = true
 opt-level = "s"
 strip = true
 
-[dev-dependencies]
-serde_json = "1"

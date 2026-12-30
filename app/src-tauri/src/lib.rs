@@ -66,7 +66,7 @@ fn screen_time_status() -> screen::Status {
 
 #[tauri::command]
 async fn screen_time_collect() -> Result<Summary, String> {
-    screen::collect()
+    screen::collect("appen")
 }
 
 #[tauri::command]

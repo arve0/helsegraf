@@ -247,3 +247,54 @@ test("i Tauri hentes nøkkelen fra Garmin-vinduet og fylles inn", async ({ page 
   await expect(page.locator("#login-error")).not.toBeEmpty();
   expect(await calls()).toContain("plugin:http|fetch");
 });
+
+test("skjermtid i Tauri: knapp for synkronisering og status for siste synk og siste forsøk", async ({ page }) => {
+  // Etterligner Rust-delen (screen.rs): først uten Full disktilgang, så med.
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    const at = new Date("2026-04-30T10:00:00+02:00").getTime();
+    w.__access = false;
+    w.__status = { supported: true, access: false, auto: true, total: 0, last: null,
+      attempt: { at, by: "bakgrunnsjobben", error: "Ingen tilgang til App.InFocus. Gi Helsegraf Full disktilgang.", added: 0 } };
+    w.__TAURI_INTERNALS__ = {
+      transformCallback: () => 0,
+      invoke: async (cmd: string) => {
+        const st = w.__status as Record<string, unknown>;
+        if (cmd === "api_key_get") return null;
+        if (cmd === "plugin:event|listen") return 1;
+        if (cmd === "watch_status") return { connected: null, apps: [] };
+        if (cmd === "screen_time_status") return st;
+        if (cmd === "screen_time_auto") return null;
+        if (cmd === "screen_time_periods") return [];
+        if (cmd === "screen_time_collect") {
+          if (!w.__access) {
+            st.attempt = { at: at + 3600_000, by: "appen", error: "Ingen tilgang til App.InFocus. Gi Helsegraf Full disktilgang.", added: 0 };
+            throw "Ingen tilgang";
+          }
+          w.__status = { ...st, access: true, total: 0, last: at + 7200_000, attempt: { at: at + 7200_000, by: "appen", error: null, added: 0 } };
+          return { added: 0, total: 0 };
+        }
+        throw `ikke tilgjengelig i testen: ${cmd}`;
+      },
+    };
+  });
+  await page.goto("/");
+  // Panelet vises bare når det finnes data; uten innlogging/data er det skjult, så vis det for testen.
+  await expect(page.locator("body")).toHaveClass(/no-data/);
+  await page.evaluate(() => document.body.classList.remove("no-data"));
+  const status = page.locator("#screen-status");
+  await expect(status).toContainText("Ikke synkronisert ennå.");
+  await expect(status).toContainText("(bakgrunnsjobben) feilet: Ingen tilgang");
+  await expect(status).toContainText("Helsegraf har ikke Full disktilgang");
+  await expect(page.getByRole("button", { name: "Åpne Full disktilgang" })).toBeVisible();
+
+  const sync = page.getByRole("button", { name: "Synkroniser skjermtid nå" });
+  await sync.click();
+  await expect(status).toContainText("(appen) feilet: Ingen tilgang");
+
+  await page.evaluate(() => { (window as unknown as Record<string, unknown>).__access = true; });
+  await sync.click();
+  await expect(status).toContainText("Sist synkronisert");
+  await expect(status).not.toContainText("feilet");
+  await expect(page.getByRole("button", { name: "Åpne Full disktilgang" })).toBeHidden();
+});

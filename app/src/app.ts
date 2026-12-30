@@ -167,13 +167,22 @@ async function setupScreenTime(): Promise<Period[] | null> {
     "macOS sletter iPhone-dataene etter rundt en uke, så la appen samle inn automatisk for å ta vare på historikken. " +
     "Periodene blir på maskinen; grafene viser bare sum per dag.";
   const show = () => {
-    $("#screen-collect").hidden = !status.access;
+    $("#screen-collect").hidden = false;
     $("#screen-settings").hidden = status.access;
-    $("#screen-auto-label").hidden = !status.access;
+    $("#screen-auto-label").hidden = false;
     $<HTMLInputElement>("#screen-auto").checked = status.auto;
-    $("#screen-status").textContent = status.access
-      ? `${status.total} bruksperioder lagret${status.last ? ` · sist samlet inn ${fmtTime(status.last)}` : ""}.`
-      : "Helsegraf har ikke Full disktilgang ennå.";
+    const a = status.attempt;
+    const lines = [
+      status.last
+        ? `Sist synkronisert ${fmtTime(status.last)} · ${status.total} bruksperioder lagret.`
+        : "Ikke synkronisert ennå.",
+    ];
+    if (a?.error) lines.push(`Siste forsøk ${fmtTime(a.at)} (${a.by}) feilet: ${a.error}`);
+    if (!status.access) {
+      lines.push("Helsegraf har ikke Full disktilgang. Trykk «Åpne Full disktilgang», slå på Helsegraf, og start appen på nytt.");
+    }
+    $("#screen-status").textContent = lines.join(" ");
+    $("#screen-status").classList.toggle("error", !!a?.error || !status.access);
   };
   if (status.access) {
     try { await st.collect(); } catch (err) { console.warn("Skjermtid:", err); }
@@ -184,13 +193,19 @@ async function setupScreenTime(): Promise<Period[] | null> {
   show();
   $("#screen-settings").addEventListener("click", () => st.openSettings());
   $("#screen-collect").addEventListener("click", async () => {
+    const btn = $<HTMLButtonElement>("#screen-collect");
+    btn.disabled = true;
+    $("#screen-status").textContent = "Synkroniserer …";
+    let added = 0;
     try {
-      const r = await st.collect();
-      if (r.added) location.reload();
-      else { status = await st.status(); show(); }
-    } catch (err) {
-      $("#screen-status").textContent = String(err);
+      added = (await st.collect()).added;
+    } catch {
+      // Feilen er lagret av Rust-delen og vises av show() under.
     }
+    btn.disabled = false;
+    if (added) return location.reload(); // nye perioder: tegn grafene på nytt
+    status = await st.status();
+    show();
   });
   $<HTMLInputElement>("#screen-auto").addEventListener("change", async (ev) => {
     const on = (ev.target as HTMLInputElement).checked;

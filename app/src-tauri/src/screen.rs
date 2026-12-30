@@ -8,7 +8,7 @@
 //! Full disktilgang gis til Helsegraf.app. Bakgrunnsjobben kjører samme program med
 //! `--samle-skjermtid`, så den bruker samme tilgang.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use skjermtid::{Period, Summary};
 use std::path::PathBuf;
 use std::time::UNIX_EPOCH;
@@ -27,6 +27,52 @@ pub fn store() -> PathBuf {
     data_dir().join("perioder.json")
 }
 
+/// Resultatet av siste innsamling (fra appen eller bakgrunnsjobben).
+fn last_file() -> PathBuf {
+    data_dir().join("sist.json")
+}
+
+#[derive(Serialize, Deserialize, Default, Clone)]
+pub struct Attempt {
+    /// Når forsøket ble gjort (ms siden 1970).
+    at: u64,
+    /// «appen» eller «bakgrunnsjobben».
+    by: String,
+    /// Feilmeldingen hvis forsøket feilet.
+    error: Option<String>,
+    added: usize,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct LastRuns {
+    attempt: Option<Attempt>,
+    success: Option<Attempt>,
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+fn read_last() -> LastRuns {
+    std::fs::read(last_file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+fn record(by: &str, result: &Result<Summary, String>) {
+    let attempt = Attempt {
+        at: now_ms(),
+        by: by.into(),
+        error: result.as_ref().err().cloned(),
+        added: result.as_ref().map(|s| s.added).unwrap_or(0),
+    };
+    let mut last = read_last();
+    if result.is_ok() {
+        last.success = Some(attempt.clone());
+    }
+    last.attempt = Some(attempt);
+    let _ = std::fs::create_dir_all(data_dir());
+    let _ = std::fs::write(last_file(), serde_json::to_vec(&last).unwrap_or_default());
+}
+
 fn plist() -> PathBuf {
     dirs::home_dir().unwrap_or_default().join("Library/LaunchAgents").join(format!("{LABEL}.plist"))
 }
@@ -40,27 +86,36 @@ pub struct Status {
     /// Bakgrunnsjobben er installert.
     auto: bool,
     total: usize,
-    /// Sist perioder.json ble skrevet (ms siden 1970).
+    /// Siste vellykkede innsamling (ms siden 1970).
     last: Option<u64>,
+    /// Siste forsøk, vellykket eller ikke.
+    attempt: Option<Attempt>,
 }
 
 pub fn status() -> Status {
     let supported = cfg!(target_os = "macos");
     let access = supported && std::fs::read_dir(skjermtid::default_stream()).is_ok();
     let total = skjermtid::load(&store()).map(|p| p.len()).unwrap_or(0);
-    let last = std::fs::metadata(store())
-        .and_then(|m| m.modified())
-        .ok()
-        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-        .map(|d| d.as_millis() as u64);
-    Status { supported, access, auto: plist().exists(), total, last }
+    let runs = read_last();
+    // Eldre versjoner skrev ikke sist.json: bruk tidspunktet perioder.json ble skrevet.
+    let last = runs.success.as_ref().map(|a| a.at).or_else(|| {
+        std::fs::metadata(store())
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+            .map(|d| d.as_millis() as u64)
+    });
+    Status { supported, access, auto: plist().exists(), total, last, attempt: runs.attempt }
 }
 
-pub fn collect() -> Result<Summary, String> {
+/// Samler inn og husker resultatet (`by`: «appen» eller «bakgrunnsjobben»).
+pub fn collect(by: &str) -> Result<Summary, String> {
     if !cfg!(target_os = "macos") {
         return Err("Skjermtid kan bare samles inn på Mac.".into());
     }
-    skjermtid::collect(&skjermtid::default_stream(), &store()).map_err(|e| e.to_string())
+    let result = skjermtid::collect(&skjermtid::default_stream(), &store()).map_err(|e| e.to_string());
+    record(by, &result);
+    result
 }
 
 pub fn periods() -> Result<Vec<Period>, String> {
@@ -136,7 +191,7 @@ pub fn open_settings() -> Result<(), String> {
 /// Bakgrunnsjobben: samle inn, skriv én linje i loggen og avslutt.
 pub fn run_headless() -> i32 {
     let now = std::time::SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    match collect() {
+    match collect("bakgrunnsjobben") {
         Ok(s) => {
             println!("{now} skjermtid: {} nye, totalt {}", s.added, s.total);
             0
